@@ -1,0 +1,177 @@
+.body {
+  padding: vh(18) vw(20) vh(28);
+  display: flex;
+  flex-direction: column;
+  gap: vh(14);
+  background: linear-gradient(180deg, #fff 0%, #f8faff 100%);
+  min-height: 100%;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: vh(12);
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(16);
+  padding: vh(12);
+  background: #fff;
+}
+
+.avatar {
+  width: vh(56);
+  height: vh(56);
+  border-radius: 50%;
+  border: vh(1) solid rgba(0, 0, 0, 0.2);
+  background: linear-gradient(145deg, rgba(255, 115, 74, 0.2) 0%, rgba(82, 96, 255, 0.22) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: vh(18);
+  font-weight: 800;
+}
+
+.heroText {
+  h1 {
+    margin: 0;
+    font-size: vh(18);
+    font-weight: 800;
+  }
+
+  p {
+    margin: vh(4) 0 0;
+    font-size: vh(12);
+    color: rgba(0, 0, 0, 0.62);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: vh(10);
+}
+
+.statCard {
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(14);
+  background: #fff;
+  padding: vh(10);
+}
+
+.statValue {
+  font-size: vh(20);
+  font-weight: 800;
+  color: #ff734a;
+}
+
+.statLabel {
+  margin-top: vh(2);
+  font-size: vh(11);
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.card {
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(16);
+  background: #fff;
+  padding: vh(12);
+  display: flex;
+  flex-direction: column;
+  gap: vh(10);
+
+  h2 {
+    margin: 0;
+    font-size: vh(14);
+    text-transform: uppercase;
+    letter-spacing: vh(0.4);
+    color: rgba(0, 0, 0, 0.62);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: vh(6);
+
+  span {
+    font-size: vh(12);
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    border: vh(1) solid rgba(0, 0, 0, 0.18);
+    border-radius: vh(12);
+    background: rgba(248, 250, 255, 0.9);
+    padding: vh(10);
+    font-size: vh(14);
+    outline: none;
+  }
+}
+
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vh(8);
+}
+
+.languageBtn {
+  border: vh(1) solid rgba(0, 0, 0, 0.16);
+  border-radius: vh(24);
+  background: #fff;
+  padding: vh(7) vh(12);
+  display: inline-flex;
+  align-items: center;
+  gap: vh(6);
+  font-size: vh(12);
+  font-weight: 600;
+}
+
+.languageBtnActive {
+  border-color: #ff734a;
+  color: #ff734a;
+  background: rgba(255, 115, 74, 0.1);
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: vh(8);
+  font-size: vh(13);
+  font-weight: 500;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: vh(10);
+}
+
+.primaryBtn,
+.secondaryBtn {
+  min-height: vh(42);
+  border-radius: vh(12);
+  border: vh(1) solid rgba(0, 0, 0, 0.2);
+  font-size: vh(13);
+  font-weight: 700;
+}
+
+.primaryBtn {
+  background: #ff734a;
+  color: #fff;
+}
+
+.secondaryBtn {
+  background: #fff;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.savedMessage {
+  border: vh(1) solid rgba(45, 211, 111, 0.4);
+  border-radius: vh(12);
+  background: rgba(45, 211, 111, 0.14);
+  color: #1f9a53;
+  padding: vh(10);
+  font-size: vh(12);
+  font-weight: 600;
+  text-align: center;
+}

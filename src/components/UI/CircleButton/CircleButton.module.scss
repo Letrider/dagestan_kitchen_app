@@ -1,0 +1,30 @@
+.CircleButton {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	width: vw(60);
+	height: vw(60);
+
+	border: vw(1) solid #000;
+
+	background-color: #FF734A;
+  	border-radius: vw(1000);
+
+	position: relative;
+
+	&.active::after {
+		content: "";
+		width: 100%;
+		height: 100%;
+		position: absolute;
+		background: #00000094;
+		transform: scale(1);
+	  	border-radius: vw(1000);
+
+	}
+	&>* {
+		position: relative;
+		z-index: 10;
+	}
+}

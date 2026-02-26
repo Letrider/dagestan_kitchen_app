@@ -1,0 +1,14 @@
+.container {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: vh(2) vh(16);
+	font-size: vh(12);
+	height: vh(20);
+	color: white;
+	background-color: #FF734A;
+
+	border-radius: vh(100);
+
+	border: vh(1) solid #000;
+}

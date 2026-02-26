@@ -1,0 +1,24 @@
+import { Preferences } from "@capacitor/preferences";
+import { I18N_setLanguage } from "./i18n";
+import { LANGUAGE_KEY, Languages } from "../types";
+import { Device } from "@capacitor/device";
+import { useGetSystemLang } from "../hooks/use-get-system-language";
+import { runMobileCode } from "../utils/check-platform";
+
+export const initLanguage = async () => {
+	const { value } = await Preferences.get({ key: LANGUAGE_KEY });
+	if (value) {
+		I18N_setLanguage(value as Languages);
+	} else {
+		runMobileCode(async () => {
+			const { systemLanguage } = useGetSystemLang();
+			I18N_setLanguage(systemLanguage?.value! as Languages);
+			await Preferences.set({ key: LANGUAGE_KEY, value: systemLanguage?.value! });
+		});
+	}
+};
+
+export const changeLanguageInStorage = async (lang: Languages) => {
+	I18N_setLanguage(lang);
+	await Preferences.set({ key: LANGUAGE_KEY, value: lang });
+};

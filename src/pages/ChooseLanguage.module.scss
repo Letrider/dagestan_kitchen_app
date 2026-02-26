@@ -1,0 +1,83 @@
+.body {
+	position: relative;
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+	flex-direction: column;
+
+	font-family: 'Montserrat', 'Roboto', 'sans-serif', 'system-ui', '.AppleSystemUIFont';
+	color: var(--text-color);
+	width: 100vw;
+	height: 100%;
+
+	background-color: #fff;
+	
+
+	padding-top: vh(80);
+}
+
+.logoContainer {
+	width: vh(140);
+	height: vh(140);
+	background-color: #FF8A68;
+	border-radius: vh(40);
+}
+
+.choosetext {
+	margin-top: vh(30);
+	font-size: vh(32);
+	font-weight: 700;
+}
+
+.languages {
+	width: 100%;
+	margin-top: vh(80);
+	padding-inline: vh(10);
+	gap: vh(25);
+	display: flex;
+	justify-content: center;
+}
+
+.languageBtn {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	min-width: vh(100);
+	min-height: vh(100);
+	font-size: vh(48);
+
+	&.active {
+		border-radius: vh(15);
+		border: vh(1) solid #C6C6C6;
+		background: #EDEDED;
+	}
+}
+
+
+.choosebtn {
+	width: vh(340);
+	height: vh(50);
+
+	background-color: #FF734A;
+	border-radius: vh(10);
+
+	font-size: vh(18);
+	color: white;
+	font-weight: 500;
+
+	position: absolute;
+	bottom: vh(64);
+
+	&:disabled {
+		opacity: 0.6;
+	}
+}
+
+.selectedLanguage {
+	font-size: vh(24);
+	font-weight: 700;
+
+	margin-top: vh(40);
+
+}

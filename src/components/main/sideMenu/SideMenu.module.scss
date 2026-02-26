@@ -1,0 +1,44 @@
+.menuContent {
+  --background: #fff;
+}
+
+.menuHeader {
+  padding: calc(env(safe-area-inset-top, 0) + vh(24)) vw(18) vh(14);
+  background: linear-gradient(160deg, rgba(255, 115, 74, 0.2) 0%, rgba(82, 96, 255, 0.18) 100%);
+  border-bottom: vh(1) solid rgba(0, 0, 0, 0.08);
+}
+
+.menuTitle {
+  font-size: vh(20);
+  font-weight: 800;
+}
+
+.menuSubtitle {
+  margin-top: vh(4);
+  font-size: vh(12);
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.menuList {
+  padding: vh(8);
+}
+
+.menuItem {
+  --background: transparent;
+  --border-radius: #{vh(12)};
+  --padding-start: #{vw(14)};
+  --inner-padding-end: #{vw(14)};
+  margin-bottom: vh(6);
+  border-radius: vh(12);
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+
+  ion-label {
+    font-size: vh(14);
+    font-weight: 600;
+  }
+}
+
+.menuItemActive {
+  --background: rgba(255, 115, 74, 0.12);
+  border-color: rgba(255, 115, 74, 0.5);
+}

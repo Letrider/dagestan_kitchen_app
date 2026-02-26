@@ -1,0 +1,9 @@
+@use "sass:math";
+
+@function vw($px, $base-width: 402) {
+  @return #{math.div($px, $base-width) * 100}vw;
+}
+
+@function vh($px, $base-width: 874) {
+  @return #{math.div($px, $base-width) * 100}vh;
+}

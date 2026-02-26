@@ -1,0 +1,8 @@
+{
+  "name": "DagestanKitchen",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite",
+  "id": "4c23ac24"
+}

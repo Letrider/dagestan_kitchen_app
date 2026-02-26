@@ -1,0 +1,16 @@
+.body {
+	position: relative;
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+	flex-direction: column;
+
+	font-family: 'Montserrat', 'Roboto', 'sans-serif', 'system-ui', '.AppleSystemUIFont';
+	color: var(--text-color);
+	width: 100vw;
+
+	background-color: #fff;
+	
+	padding-inline: vh(20);
+	margin-bottom: vh(20);	
+}

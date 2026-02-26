@@ -1,0 +1,15 @@
+.button {
+	display: inline-flex;
+	padding: vh(9) vh(34);
+	background-color: #F5F6FF;
+	border-radius: vh(100);
+
+	font-size: vh(15);
+	font-weight: 500;
+
+}
+
+.active {
+	background-color: #FF734A;
+	color: white;
+}

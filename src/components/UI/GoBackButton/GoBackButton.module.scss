@@ -1,0 +1,13 @@
+.goBackButton {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	min-width: vw(60);
+	min-height: vw(60);
+
+	border: vw(1) solid #000;
+
+	background-color: #FF734A;
+  	border-radius: vw(100);
+}

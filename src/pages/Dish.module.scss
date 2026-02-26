@@ -1,0 +1,111 @@
+.body {
+	position: relative;
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+	flex-direction: column;
+
+	font-family: 'Montserrat', 'Roboto', 'sans-serif', 'system-ui', '.AppleSystemUIFont';
+	color: var(--text-color);
+	width: 100vw;
+
+	background-color: #fff;
+	
+	padding-inline: vh(20);
+	margin-bottom: vh(20);	
+}
+
+.body::-webkit-scrollbar {
+  display: none;
+}
+
+.dishHeader {
+	z-index: 1000;
+	position: sticky;
+	top: 0;
+	left: 0;
+	display: flex;
+	padding-top: calc(env(safe-area-inset-top, 0) + vh(20));
+	padding-inline: vw(20);
+	background: none;
+}
+
+// 
+
+.map {
+	position: relative;
+	width: 100%;
+	height: vh(400);
+	border-radius: vh(20);
+	overflow: hidden;
+	border: vh(3) solid #FF734A;
+	box-shadow: 0 vh(4) vh(12) rgba(0, 0, 0, 0.12);
+}
+
+.nearPanel {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+.nearPlaces {
+	display: flex;
+	flex-direction: column;
+	gap: vh(12);
+	width: 100%;
+	margin-top: vh(16);
+	margin-bottom: vh(16);
+}
+
+.nearPlaceCard {
+	border: vh(1) solid #000;
+	border-radius: vh(14);
+	background: linear-gradient(94deg, #F5F6FF 0%, #EBEEFF 100%);
+	padding: vh(12);
+	box-shadow: 0 vh(2) vh(8) rgba(0, 0, 0, 0.08);
+
+	p {
+		margin: vh(6) 0;
+		font-size: vh(14);
+		line-height: 1.35;
+	}
+}
+
+.nearPlaceTop {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: vh(8);
+
+	h2 {
+		margin: 0;
+		font-size: vh(18);
+		font-weight: 700;
+	}
+
+	span {
+		font-size: vh(14);
+		font-weight: 600;
+		color: #FF734A;
+	}
+}
+
+.nearPlaceMeta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: vh(8);
+	font-size: vh(12);
+	color: rgba(0, 0, 0, 0.75);
+}
+
+.nearEmpty {
+	margin: 0;
+	padding: vh(14);
+	border-radius: vh(12);
+	border: vh(1) dashed rgba(0, 0, 0, 0.25);
+	font-size: vh(13);
+	font-weight: 500;
+	text-align: center;
+	background: rgba(255, 255, 255, 0.7);
+}

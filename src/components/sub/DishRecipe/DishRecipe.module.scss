@@ -1,0 +1,363 @@
+.recipeContainer {
+	width: 100%;
+	height: 100%;
+
+	display: flex;
+	flex-direction: column;
+
+	gap: vh(20);
+}
+
+.dishInfoContainer {
+	display: flex;
+	flex-direction: column;
+	gap: vh(10);
+
+	padding: vh(15);
+
+	width: 100%;
+	// height: vw(100);
+
+	border-radius: vw(20);
+	text-rendering: optimizeSpeed;
+
+	border: vw(1) solid #000;
+	color: #282828;
+	background: linear-gradient(94deg, #F5F6FF 0%, #EBEEFF 100%);
+	box-shadow: vw(4) vw(4) 0 0 rgba(0, 0, 0, 0.25);
+}
+
+.servingsControls {
+	display: inline-flex;
+	align-items: center;
+	gap: vh(10);
+
+	button {
+		width: vh(28);
+		height: vh(28);
+		border-radius: 50%;
+		border: vh(1) solid #000;
+		background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
+		font-size: vh(18);
+		font-weight: 700;
+		line-height: 1;
+		box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.15);
+	}
+
+	span {
+		font-size: vh(13);
+		font-weight: 600;
+	}
+}
+
+.servingsBadge {
+	padding: vh(4) vh(12);
+	border-radius: vh(50);
+	border: vh(1) solid rgba(0, 0, 0, 0.18);
+	background: rgba(255, 255, 255, 0.75);
+	font-size: vh(12);
+	font-weight: 600;
+}
+
+.dishInfoRecept {
+	display: flex;
+	flex-direction: column;
+
+	padding: vh(14);
+
+	width: 100%;
+	// height: vw(100);
+
+	border-radius: vw(20);
+
+	border: vw(1) solid #000;
+	color: #282828;
+	background: linear-gradient(94deg, #F5F6FF 0%, #EBEEFF 100%);
+	box-shadow: vw(4) vw(4) 0 0 rgba(0, 0, 0, 0.25);
+	text-rendering: auto;
+	user-select: text;
+
+	&>.copyContainer {
+		display: flex;
+		justify-content: flex-end;
+
+		&>.copyRecept {
+			display: inline-flex;
+			background-color: #FF734A;
+			padding: vh(4) vh(8);
+
+			font-size: vh(12);
+
+			color: white;
+
+			border-radius: vh(5);
+		}
+	}
+
+	&>h1 {
+		margin: 0;
+		text-rendering: auto;
+		font-size: vh(14);
+		font-weight: bold;
+		user-select: text;
+	}
+
+	&>ul {
+		font-size: vh(14);
+		font-weight: 400;
+		padding-inline-start: vh(20);
+		text-rendering: auto;
+		user-select: text;
+		margin: 0;
+		margin-block: vh(10);
+	}
+
+	&>ol {
+		font-size: vh(14);
+		font-weight: 400;
+		text-rendering: auto;
+		padding-inline-start: vh(20);
+		user-select: text;
+	}
+}
+
+.actionsRow {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: vh(8);
+
+	h1 {
+		margin: 0;
+		font-size: vh(14);
+	}
+}
+
+.activeStepCard {
+	margin-top: vh(10);
+	padding: vh(10);
+	border-radius: vh(12);
+	border: vh(1) solid rgba(0, 0, 0, 0.14);
+	background: rgba(255, 255, 255, 0.86);
+
+	p {
+		margin: vh(6) 0 0;
+		font-size: vh(14);
+		line-height: 1.45;
+		font-weight: 500;
+	}
+}
+
+.activeStepBadge {
+	display: inline-flex;
+	padding: vh(4) vh(9);
+	border-radius: vh(30);
+	background: rgba(255, 115, 74, 0.12);
+	border: vh(1) solid rgba(255, 115, 74, 0.34);
+	font-size: vh(11);
+	font-weight: 700;
+	color: #FF734A;
+}
+
+.actionBtn {
+	border: vh(1) solid #000;
+	border-radius: vh(12);
+	background: #FF734A;
+	color: #fff;
+	font-size: vh(11);
+	font-weight: 600;
+	padding: vh(6) vh(10);
+	box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.18);
+}
+
+.stepSelect {
+	display: inline-flex;
+	align-items: center;
+	gap: vh(6);
+
+	label {
+		font-size: vh(11);
+		font-weight: 600;
+	}
+
+	select {
+		appearance: none;
+	}
+}
+
+.selectWrap {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+
+	select {
+		border: vh(1) solid #000;
+		border-radius: vh(10);
+		background: linear-gradient(180deg, #fff 0%, #F2F5FF 100%);
+		font-size: vh(12);
+		padding: vh(4) vh(24) vh(4) vh(10);
+		font-weight: 600;
+		box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
+	}
+}
+
+.selectArrow {
+	position: absolute;
+	right: vh(8);
+	pointer-events: none;
+	font-size: vh(12);
+	line-height: 1;
+	color: rgba(0, 0, 0, 0.6);
+}
+
+.timerPanel {
+	display: grid;
+	gap: vh(8);
+	margin-top: vh(8);
+	margin-bottom: vh(10);
+	padding: vh(10);
+	border-radius: vh(12);
+	border: vh(1) solid rgba(0, 0, 0, 0.12);
+	background: rgba(255, 255, 255, 0.7);
+
+	strong {
+		font-size: vh(12);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+
+	span {
+		font-size: vh(15);
+		font-weight: 700;
+	}
+}
+
+.timerHead {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.timerActions {
+	display: inline-flex;
+	gap: vh(8);
+
+	button {
+		border: vh(1) solid #000;
+		border-radius: vh(10);
+		background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
+		font-size: vh(11);
+		font-weight: 600;
+		padding: vh(5) vh(10);
+		box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
+	}
+}
+
+.animatedList {
+	font-size: vh(14);
+	font-weight: 500;
+	line-height: 1.5;
+	padding-inline-start: vh(20);
+	text-rendering: auto;
+	user-select: text;
+	margin: 0;
+	margin-block: vh(10);
+
+	li {
+		margin-bottom: vh(10);
+	}
+}
+
+.shoppingList {
+	list-style: none;
+	padding-left: 0;
+	margin-top: vh(12);
+
+	li {
+		margin-bottom: vh(8);
+	}
+
+	label {
+		display: flex;
+		align-items: flex-start;
+		gap: vh(8);
+		font-size: vh(13);
+	}
+}
+
+.shoppingItem {
+	padding: vh(8) vh(10);
+	border-radius: vh(10);
+	border: vh(1) solid rgba(0, 0, 0, 0.1);
+	background: rgba(255, 255, 255, 0.75);
+	box-shadow: 0 vh(1) 0 rgba(0, 0, 0, 0.08);
+}
+
+.checkedItem {
+	span {
+		text-decoration: line-through;
+		opacity: 0.7;
+	}
+}
+
+.emptyText {
+	font-size: vh(13);
+	font-weight: 500;
+	color: rgba($color: #282828, $alpha: 0.7);
+	margin: vh(10) 0 0;
+}
+
+.dishName {
+	font-size: vh(20);
+	font-weight: bold;
+	color: #282828;
+
+	margin: 0;
+}
+
+.stars {
+	display: flex;
+	align-items: center;
+	gap: vh(5);
+}
+
+.dishRateContainer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.ratesText {
+	font-size: vh(12);
+	font-weight: 500;
+	color: #282828;
+}
+
+.cookTimeContainer {
+	display: flex;
+	align-items: center;
+	height: vh(15);
+	gap: vh(5);
+
+	padding-inline: vh(5);
+}
+
+.timeText {
+	font-size: vh(11);
+	font-weight: 600;
+
+	margin: 0;
+
+	color: rgba($color: #282828, $alpha: 0.5);
+}
+
+.circle {
+	width: vh(8);
+	height: vh(8);
+	background-color: #FF734A;
+	border-radius: vh(100);
+}
+
+.servingsBtn {
+	color: #FF734A;
+}

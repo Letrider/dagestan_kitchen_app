@@ -1,0 +1,17 @@
+.icon {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	
+	width: vh(60);
+	height: vh(60);
+
+	border: vh(1) solid #000;
+	border-radius: vh(100);
+	background: #F5F6FF;
+
+	svg {
+		width: vh(26);
+		height: vh(16);
+	}
+}
