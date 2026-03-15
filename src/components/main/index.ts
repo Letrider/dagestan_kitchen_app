@@ -1,4 +1,3 @@
-export * from './activeRecipeTimer/ActiveRecipeTimer';
 export * from './animatedSplash/AnimatedSplash';
 export * from './dishItem/DishItem';
 export * from './header/Header';

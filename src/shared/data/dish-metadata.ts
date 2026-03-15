@@ -104,6 +104,10 @@ export const applyDishFilters = (dishes: DishType[], filters?: DishFilters): Dis
 			return false;
 		}
 
+		if (typeof filters.minRate === 'number' && (dish.rate ?? 0) < filters.minRate) {
+			return false;
+		}
+
 		if (filters.mustTry && !dish.isMustTry) {
 			return false;
 		}

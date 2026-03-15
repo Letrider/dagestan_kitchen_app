@@ -1,6 +1,8 @@
 import LocalizedStrings from "react-localization";
 import { Languages } from "../types";
 
+export const I18N_LANGUAGE_CHANGED_EVENT = 'dagestan:i18n-language-changed';
+
 export const LanguageNameMap: Record<Languages, () => string> = {
     [Languages.ru]: () => i18n.langRu,
     [Languages.en]: () => i18n.langEn,
@@ -64,6 +66,7 @@ export const i18n = new LocalizedStrings({
         categoryDescDefault: 'Подборка традиционных вкусов Дагестана.',
         categoryDescChudu: 'Тонкие лепешки с сочной начинкой — один из главных гастро-символов региона.',
         categoryDescTraditional: 'Классические блюда домашней кухни, которые передаются из поколения в поколение.',
+        filterApply: 'Применить',
         categoryDescCurze: 'Нежные дагестанские пельмени с разными начинками и насыщенным вкусом.',
         categoryDescKebab: 'Ароматные мясные блюда на углях для плотного и сытного обеда.',
 
@@ -110,6 +113,30 @@ export const i18n = new LocalizedStrings({
         profileSaved: 'Профиль сохранён',
         profileReset: 'Сбросить',
 
+        authLoginTitle: 'Вход',
+        authLoginSubtitle: 'Войдите в аккаунт, чтобы синхронизировать профиль и активность',
+        authRegisterTitle: 'Регистрация',
+        authRegisterSubtitle: 'Создайте аккаунт для единой экосистемы приложения',
+        authEmailLabel: 'Почта',
+        authEmailPlaceholder: 'Введите почту',
+        authPasswordLabel: 'Пароль',
+        authPasswordPlaceholder: 'Минимум 8 символов',
+        authRepeatPasswordLabel: 'Повторите пароль',
+        authRepeatPasswordPlaceholder: 'Повторите пароль',
+        authLoginSubmit: 'Войти',
+        authRegisterSubmit: 'Создать аккаунт',
+        authNoAccount: 'Нет аккаунта?',
+        authHasAccount: 'Уже есть аккаунт?',
+        authGoRegister: 'Регистрация',
+        authGoLogin: 'Войти',
+        authLogout: 'Выйти',
+        authLoading: 'Загрузка...',
+        authErrorCommon: 'Не удалось выполнить запрос. Проверьте данные и попробуйте снова.',
+        authPasswordMismatch: 'Пароли не совпадают.',
+        authProfileGuestTitle: 'Гостевой режим',
+        authProfileGuestSubtitle: 'Войдите или зарегистрируйтесь, чтобы сохранить профиль и синхронизировать действия между устройствами.',
+        authProfileAccountTitle: 'Аккаунт',
+
         servings: 'порции',
         ingredientsTitle: 'Ингредиенты:',
         addToShoppingList: 'В список покупок',
@@ -119,9 +146,17 @@ export const i18n = new LocalizedStrings({
         timerPause: 'Пауза',
         timerStart: 'Старт',
         timerReset: 'Сброс',
+        timerRunning: 'Идёт',
+        timerPausedState: 'На паузе',
+        timerDone: 'Готово',
+        timerNextStep: 'Следующий шаг',
         shoppingListTitle: 'Список покупок:',
         removeChecked: 'Удалить отмеченные',
         shoppingListEmpty: 'Список пока пуст.',
+        rateDishTitle: 'Оцените блюдо',
+        rateDishHint: 'Нажмите на звёзды, чтобы поставить оценку',
+        rateDishVotes: 'оценок',
+        rateDishAria: 'Оценка',
 
         nearestNoDish: 'Блюдо',
         distanceKm: 'км',
@@ -191,6 +226,7 @@ export const i18n = new LocalizedStrings({
         langFr: 'French',
 
         noResults: 'Nothing was found',
+        filterApply: 'Apply',
 
         categories: 'Categories',
         categoryDishesCount: 'dishes',
@@ -245,6 +281,30 @@ export const i18n = new LocalizedStrings({
         profileSaved: 'Profile saved',
         profileReset: 'Reset',
 
+        authLoginTitle: 'Login',
+        authLoginSubtitle: 'Sign in to sync your profile and activity',
+        authRegisterTitle: 'Register',
+        authRegisterSubtitle: 'Create an account for a unified app ecosystem',
+        authEmailLabel: 'Email',
+        authEmailPlaceholder: 'Enter your email',
+        authPasswordLabel: 'Password',
+        authPasswordPlaceholder: 'Minimum 8 characters',
+        authRepeatPasswordLabel: 'Repeat password',
+        authRepeatPasswordPlaceholder: 'Repeat your password',
+        authLoginSubmit: 'Sign in',
+        authRegisterSubmit: 'Create account',
+        authNoAccount: 'No account yet?',
+        authHasAccount: 'Already have an account?',
+        authGoRegister: 'Register',
+        authGoLogin: 'Login',
+        authLogout: 'Log out',
+        authLoading: 'Loading...',
+        authErrorCommon: 'Request failed. Check your data and try again.',
+        authPasswordMismatch: 'Passwords do not match.',
+        authProfileGuestTitle: 'Guest mode',
+        authProfileGuestSubtitle: 'Sign in or register to save profile data and sync activity across devices.',
+        authProfileAccountTitle: 'Account',
+
         servings: 'servings',
         ingredientsTitle: 'Ingredients:',
         addToShoppingList: 'Add to shopping list',
@@ -254,9 +314,17 @@ export const i18n = new LocalizedStrings({
         timerPause: 'Pause',
         timerStart: 'Start',
         timerReset: 'Reset',
+        timerRunning: 'Running',
+        timerPausedState: 'Paused',
+        timerDone: 'Done',
+        timerNextStep: 'Next step',
         shoppingListTitle: 'Shopping list:',
         removeChecked: 'Remove checked',
         shoppingListEmpty: 'Shopping list is empty.',
+        rateDishTitle: 'Rate this dish',
+        rateDishHint: 'Tap stars to rate this dish',
+        rateDishVotes: 'votes',
+        rateDishAria: 'Rating',
 
         nearestNoDish: 'Dish',
         distanceKm: 'km',
@@ -330,6 +398,7 @@ export const i18n = new LocalizedStrings({
         categoryDishesCount: 'plats',
         categoryAverageRate: 'note moyenne',
         categoryEmptySubtitle: 'Revenez en arrière et choisissez une autre catégorie.',
+        filterApply: 'Appliquer',
         categoryDescDefault: 'Une sélection des saveurs traditionnelles du Daghestan.',
         categoryDescChudu: 'Fines galettes garnies — lun des symboles culinaires majeurs de la région.',
         categoryDescTraditional: 'Des plats classiques de cuisine familiale transmis de génération en génération.',
@@ -379,6 +448,30 @@ export const i18n = new LocalizedStrings({
         profileSaved: 'Profil enregistré',
         profileReset: 'Réinitialiser',
 
+        authLoginTitle: 'Connexion',
+        authLoginSubtitle: 'Connectez-vous pour synchroniser votre profil et votre activité',
+        authRegisterTitle: 'Inscription',
+        authRegisterSubtitle: 'Créez un compte pour un écosystème unifié de l’application',
+        authEmailLabel: 'Email',
+        authEmailPlaceholder: 'Entrez votre email',
+        authPasswordLabel: 'Mot de passe',
+        authPasswordPlaceholder: '8 caractères minimum',
+        authRepeatPasswordLabel: 'Répétez le mot de passe',
+        authRepeatPasswordPlaceholder: 'Répétez votre mot de passe',
+        authLoginSubmit: 'Se connecter',
+        authRegisterSubmit: 'Créer un compte',
+        authNoAccount: 'Pas encore de compte ?',
+        authHasAccount: 'Vous avez déjà un compte ?',
+        authGoRegister: 'Inscription',
+        authGoLogin: 'Connexion',
+        authLogout: 'Se déconnecter',
+        authLoading: 'Chargement...',
+        authErrorCommon: 'La requête a échoué. Vérifiez vos données et réessayez.',
+        authPasswordMismatch: 'Les mots de passe ne correspondent pas.',
+        authProfileGuestTitle: 'Mode invité',
+        authProfileGuestSubtitle: 'Connectez-vous ou inscrivez-vous pour enregistrer le profil et synchroniser l’activité entre appareils.',
+        authProfileAccountTitle: 'Compte',
+
         servings: 'portions',
         ingredientsTitle: 'Ingrédients :',
         addToShoppingList: 'Ajouter à la liste',
@@ -388,9 +481,17 @@ export const i18n = new LocalizedStrings({
         timerPause: 'Pause',
         timerStart: 'Démarrer',
         timerReset: 'Réinitialiser',
+        timerRunning: 'En cours',
+        timerPausedState: 'En pause',
+        timerDone: 'Terminé',
+        timerNextStep: 'Étape suivante',
         shoppingListTitle: 'Liste de courses :',
         removeChecked: 'Supprimer cochés',
         shoppingListEmpty: 'La liste est vide.',
+        rateDishTitle: 'Évaluez ce plat',
+        rateDishHint: 'Appuyez sur les étoiles pour noter ce plat',
+        rateDishVotes: 'votes',
+        rateDishAria: 'Note',
 
         nearestNoDish: 'Plat',
         distanceKm: 'km',
@@ -425,6 +526,12 @@ export const I18N_getLanguage = () => {
 
 export const I18N_setLanguage = (lang: Languages) => {
     i18n.setLanguage(lang);
+
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(I18N_LANGUAGE_CHANGED_EVENT, {
+            detail: { lang },
+        }));
+    }
 };
 
 export const flagMap: Record<Languages, string> = {

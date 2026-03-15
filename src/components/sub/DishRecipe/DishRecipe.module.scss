@@ -250,6 +250,7 @@
 		font-weight: 600;
 		padding: vh(5) vh(10);
 		box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
+		color: #FF734A;
 	}
 }
 
@@ -360,4 +361,48 @@
 
 .servingsBtn {
 	color: #FF734A;
+}
+
+.ratingSection {
+	display: flex;
+	flex-direction: column;
+	gap: vh(8);
+
+	h1 {
+		margin: 0;
+		font-size: vh(15);
+	}
+
+	p {
+		margin: 0;
+		font-size: vh(12);
+		font-weight: 500;
+		color: rgba(40, 40, 40, 0.72);
+	}
+}
+
+.ratingStars {
+	display: flex;
+	align-items: center;
+	gap: vh(8);
+}
+
+.ratingStarBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	background: transparent;
+	border: none;
+}
+
+.ratingStarIcon {
+	width: vh(24);
+	height: vh(24);
+}
+
+.ratingMeta {
+	font-size: vh(12);
+	font-weight: 600;
+	color: rgba(40, 40, 40, 0.75);
 }

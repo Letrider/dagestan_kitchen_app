@@ -11,9 +11,10 @@ import { dishArrowsConfig } from "../components/sub/DishImageWithArrows/utils/di
 import { DishRecipe } from "../components/sub/DishRecipe/DishRecipe";
 import { DishTabs } from "../components/sub/DishTabs/DishTabs";
 import { productsByLang } from "../shared/data/products";
+import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { useNearData } from "../shared/hooks/use-near-data";
-import { i18n, I18N_getLanguage } from "../shared/i18n/i18n";
+import { i18n } from "../shared/i18n/i18n";
 import s from "./Dish.module.scss";
 
 interface DishParams {
@@ -25,7 +26,7 @@ export const Dish = () => {
 	const [tab, setTab] = useState<"near" | "recipe">("recipe");
 	const { goBack } = useNavigateDish();
 
-	const lang = I18N_getLanguage();
+	const lang = useI18nLanguage();
 	const productList = productsByLang[lang];
 	const dish = productList.find((d) => d.id === dishId)!;
 
@@ -68,7 +69,12 @@ export const Dish = () => {
 									animate={{ opacity: 1, scale: 1 }}
 									transition={{ duration: 0.24 }}
 								>
-									<MapView className={s['map']} userCoords={userCoords} restaurantCoords={restaurantCoords} />
+									<MapView
+										className={s['map']}
+										userCoords={userCoords}
+										restaurantCoords={restaurantCoords}
+										nearbyPlaces={nearbyPlaces}
+									/>
 								</motion.div>
 
 								<motion.div className={s['nearPlaces']} layout>
@@ -91,6 +97,7 @@ export const Dish = () => {
 												<div className={s['nearPlaceMeta']}>
 													<span>{place.hours}</span>
 													<span>{i18n.avgCheckLabel}: {place.avgCheck}₽</span>
+													<span>{i18n.nearTaxi}: {place.taxiMinutes} {i18n.minute}, {i18n.priceLabel}: {place.taxiPrice}₽</span>
 												</div>
 											</motion.div>
 										))}

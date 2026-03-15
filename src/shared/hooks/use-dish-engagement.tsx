@@ -1,24 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ReactionSummary, ReactionType } from '../types';
 import { buildApiUrl } from './api/api-url';
+import { buildAuthHeaders, getOrCreateAccessToken } from './api/auth-token';
 
 const FAVORITES_STORAGE_KEY = 'dagestan_favorite_dishes';
 const REACTIONS_STORAGE_KEY = 'dagestan_dish_reactions';
-const USER_ID_STORAGE_KEY = 'dagestan_guest_user_id';
-
-const getOrCreateUserId = () => {
-	const existing = localStorage.getItem(USER_ID_STORAGE_KEY);
-	if (existing) {
-		return existing;
-	}
-
-	const next = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-		? crypto.randomUUID()
-		: `guest-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-
-	localStorage.setItem(USER_ID_STORAGE_KEY, next);
-	return next;
-};
 
 type BackendFavorite = {
 	dishId: string;
@@ -26,7 +12,7 @@ type BackendFavorite = {
 
 type BackendReaction = {
 	dishId: string;
-	type: ReactionType;
+	rating: ReactionType;
 };
 
 const toReactionSummary = (value: unknown): ReactionSummary => {
@@ -38,7 +24,6 @@ const toReactionSummary = (value: unknown): ReactionSummary => {
 };
 
 export const useDishEngagement = (dishIds: string[] = []) => {
-	const userId = useMemo(() => getOrCreateUserId(), []);
 	const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 	const [reactions, setReactions] = useState<Record<string, ReactionType>>({});
 	const [summary, setSummary] = useState<ReactionSummary>({});
@@ -74,9 +59,14 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 	useEffect(() => {
 		const loadRemoteState = async () => {
 			try {
+				const token = await getOrCreateAccessToken();
 				const [favoriteRes, reactionRes] = await Promise.all([
-					fetch(buildApiUrl(`/api/favorites?userId=${userId}`)),
-					fetch(buildApiUrl(`/api/reactions?userId=${userId}`)),
+					fetch(buildApiUrl('/api/favorites'), {
+						headers: buildAuthHeaders(token),
+					}),
+					fetch(buildApiUrl('/api/reactions'), {
+						headers: buildAuthHeaders(token),
+					}),
 				]);
 
 				if (!favoriteRes.ok || !reactionRes.ok) {
@@ -94,7 +84,7 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 
 				if (Array.isArray(reactionData)) {
 					const reactionMap = reactionData.reduce<Record<string, ReactionType>>((acc, current) => {
-						acc[current.dishId] = current.type;
+						acc[current.dishId] = current.rating;
 						return acc;
 					}, {});
 					setReactions(reactionMap);
@@ -105,7 +95,7 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 		};
 
 		loadRemoteState();
-	}, [userId]);
+	}, []);
 
 	useEffect(() => {
 		const loadSummary = async () => {
@@ -126,10 +116,21 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 			} catch {
 				const localSummary = dishIds.reduce<ReactionSummary>((acc, dishId) => {
 					const ownReaction = reactions[dishId];
+					const distribution = {
+						'1': ownReaction === 1 ? 1 : 0,
+						'2': ownReaction === 2 ? 1 : 0,
+						'3': ownReaction === 3 ? 1 : 0,
+						'4': ownReaction === 4 ? 1 : 0,
+						'5': ownReaction === 5 ? 1 : 0,
+					};
+
+					const votes = ownReaction ? 1 : 0;
+					const average = ownReaction ?? 0;
+
 					acc[dishId] = {
-						like: ownReaction === 'like' ? 1 : 0,
-						love: ownReaction === 'love' ? 1 : 0,
-						fire: ownReaction === 'fire' ? 1 : 0,
+						average,
+						votes,
+						distribution,
 					};
 					return acc;
 				}, {});
@@ -153,22 +154,23 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 		});
 
 		try {
+			const token = await getOrCreateAccessToken();
 			await fetch(buildApiUrl('/api/favorites/toggle'), {
 				method: 'POST',
-				headers: {
+				headers: buildAuthHeaders(token, {
 					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({ userId, dishId }),
+				}),
+				body: JSON.stringify({ dishId }),
 			});
 		} catch {
 			// keep optimistic local state
 		}
 	};
 
-	const setReaction = async (dishId: string, type: ReactionType) => {
+	const setReaction = async (dishId: string, rating: ReactionType) => {
 		const current = reactions[dishId];
 
-		if (current === type) {
+		if (current === rating) {
 			setReactions((prev) => {
 				const next = { ...prev };
 				delete next[dishId];
@@ -176,8 +178,10 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 			});
 
 			try {
-				await fetch(buildApiUrl(`/api/reactions?userId=${userId}&dishId=${dishId}`), {
+				const token = await getOrCreateAccessToken();
+				await fetch(buildApiUrl(`/api/reactions?dishId=${dishId}`), {
 					method: 'DELETE',
+					headers: buildAuthHeaders(token),
 				});
 			} catch {
 				// keep local state
@@ -188,16 +192,17 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 
 		setReactions((prev) => ({
 			...prev,
-			[dishId]: type,
+			[dishId]: rating,
 		}));
 
 		try {
+			const token = await getOrCreateAccessToken();
 			await fetch(buildApiUrl('/api/reactions'), {
 				method: 'POST',
-				headers: {
+				headers: buildAuthHeaders(token, {
 					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({ userId, dishId, type }),
+				}),
+				body: JSON.stringify({ dishId, rating }),
 			});
 		} catch {
 			// keep optimistic local state

@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install frontend deps
+        run: npm install
+      - name: Frontend lint
+        run: npm run lint
+      - name: Frontend unit tests
+        run: npm run test.unit -- --run
+      - name: Frontend build
+        run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      JWT_SECRET: test-secret
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dagestan_kitchen_test
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dagestan_kitchen_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install backend deps
+        run: npm install
+      - name: Run prisma migrations
+        run: npx prisma migrate deploy
+      - name: Backend lint
+        run: npm run lint
+      - name: Backend unit tests
+        run: npm test -- --runInBand
+      - name: Backend build
+        run: npm run build

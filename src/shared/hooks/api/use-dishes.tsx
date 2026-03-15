@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { applyDishFilters, enrichDishWithMetadata } from "../../data/dish-metadata";
 import { productsByLang } from "../../data/products";
-import { i18n } from "../../i18n/i18n";
 import { DishFilters, DishType } from "../../types";
+import { useI18nLanguage } from "../use-i18n-language";
 import { buildApiUrl } from "./api-url";
 
 export function useDishes(useApi: boolean = false, filters?: DishFilters) {
 	const [dishes, setDishes] = useState<DishType[]>([]);
+	const language = useI18nLanguage();
 
 	useEffect(() => {
 		async function fetchDishes() {
@@ -20,6 +21,10 @@ export function useDishes(useApi: boolean = false, filters?: DishFilters) {
 
 					if (typeof filters?.maxTime === 'number') {
 						queryParams.set('maxTime', String(filters.maxTime));
+					}
+
+					if (typeof filters?.minRate === 'number') {
+						queryParams.set('minRate', String(filters.minRate));
 					}
 
 					if (filters?.mustTry) {
@@ -40,11 +45,10 @@ export function useDishes(useApi: boolean = false, filters?: DishFilters) {
 
 					const queryString = queryParams.toString();
 					const response = await fetch(buildApiUrl(`/api/dishes${queryString ? `?${queryString}` : ''}`));
-					const data = await response.json();
+					const data = await response.json(); 5;
 					setDishes((data as DishType[]).map(enrichDishWithMetadata));
 				} else {
-					const lang = i18n.getLanguage() as "ru" | "en" | "fr";
-					const localData = productsByLang[lang]
+					const localData = productsByLang[language]
 						.map((dish) => ({
 							id: dish.id,
 							name: dish.name,
@@ -68,7 +72,7 @@ export function useDishes(useApi: boolean = false, filters?: DishFilters) {
 		}
 
 		fetchDishes();
-	}, [filters, useApi]);
+	}, [filters, language, useApi]);
 
 	return {
 		dishes,

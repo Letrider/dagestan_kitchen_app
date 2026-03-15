@@ -1,0 +1,78 @@
+.body {
+  position: relative;
+  min-height: 100%;
+  padding: vh(80) vh(16) vh(140);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: vh(18);
+  background: #fff;
+}
+
+.logoContainer {
+  width: vh(140);
+  height: vh(140);
+  border-radius: vh(40);
+  background: #ff8a68;
+}
+
+.card {
+  width: 100%;
+  max-width: vh(340);
+  border-radius: vh(16);
+  display: flex;
+  flex-direction: column;
+  gap: vh(14);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: vh(8);
+}
+
+.dot {
+  width: vh(8);
+  height: vh(8);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.dotActive {
+  width: vh(22);
+  border-radius: vh(10);
+  background: #ff734a;
+}
+
+.title {
+  margin: 0;
+  font-size: vh(32);
+  line-height: 1.05;
+  font-weight: 700;
+  text-align: center;
+}
+
+.description {
+  margin: 0;
+  font-size: vh(16);
+  line-height: 1.42;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.75);
+  font-weight: 500;
+}
+
+.nextButton {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: vh(64);
+  width: vh(340);
+  height: vh(50);
+  border: none;
+  border-radius: vh(10);
+  background: #ff734a;
+  color: #fff;
+  font-size: vh(18);
+  font-weight: 500;
+}

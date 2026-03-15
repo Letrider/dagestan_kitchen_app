@@ -1,28 +1,26 @@
 import { IonContent, IonImg, IonPage } from '@ionic/react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from "react-router-dom";
 import { DishItem, Header } from "../components/main";
 import { Search } from '../components/main/search/Search';
 import { useDishes } from "../shared/hooks/api/use-dishes";
 import { useDishEngagement } from '../shared/hooks/use-dish-engagement';
+import { useDishFilters } from '../shared/hooks/use-dish-filters';
 import { i18n } from '../shared/i18n/i18n';
 import { DishFilters, PopularItem } from "../shared/types";
 import s from './Home.module.scss';
 
 
 export const Home: React.FC = () => {
-
-  const [activeFilters, setActiveFilters] = useState({
-    fast: false,
-    vegetarian: false,
-    mustTry: false,
-  });
+  const { filters } = useDishFilters();
 
   const dishFilters: DishFilters = useMemo(() => ({
-    maxTime: activeFilters.fast ? 45 : undefined,
-    vegetarianOnly: activeFilters.vegetarian,
-    mustTry: activeFilters.mustTry,
-  }), [activeFilters.fast, activeFilters.mustTry, activeFilters.vegetarian]);
+    maxTime: filters.maxTime,
+    minRate: filters.minRate,
+    vegetarianOnly: filters.vegetarianOnly,
+    mustTry: filters.mustTry,
+    halalOnly: filters.halalOnly,
+  }), [filters.halalOnly, filters.maxTime, filters.minRate, filters.mustTry, filters.vegetarianOnly]);
 
   const popularBlocks: PopularItem[] = [
     { title: i18n.chudu, img: '/images/food/chudu-full.png', category: 'Chudu' },
@@ -36,13 +34,6 @@ export const Home: React.FC = () => {
   const dishIds = useMemo(() => dishes.map((dish) => dish.id), [dishes]);
   const { isFavorite, toggleFavorite } = useDishEngagement(dishIds);
 
-  const toggleFilter = (key: 'fast' | 'vegetarian' | 'mustTry') => {
-    setActiveFilters((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  };
-
   return (
     <IonPage data-route={"/home"}>
       <Header currentState="main" title={i18n.routeHome} />
@@ -54,27 +45,6 @@ export const Home: React.FC = () => {
             </div>
 
             <Search />
-
-            <div className={s['quick-filters']}>
-              <button
-                className={`${s['quick-filter-btn']} ${activeFilters.fast ? s['quick-filter-btn--active'] : ''}`}
-                onClick={() => toggleFilter('fast')}
-              >
-                {i18n.filterFast}
-              </button>
-              <button
-                className={`${s['quick-filter-btn']} ${activeFilters.vegetarian ? s['quick-filter-btn--active'] : ''}`}
-                onClick={() => toggleFilter('vegetarian')}
-              >
-                {i18n.filterVegetarian}
-              </button>
-              <button
-                className={`${s['quick-filter-btn']} ${activeFilters.mustTry ? s['quick-filter-btn--active'] : ''}`}
-                onClick={() => toggleFilter('mustTry')}
-              >
-                {i18n.filterMustTry}
-              </button>
-            </div>
 
             <div className={s['tourist-start']}>
               <div className={s['list-title']}><h1>{i18n.touristStart}</h1></div>

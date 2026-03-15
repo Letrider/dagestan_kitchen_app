@@ -9,8 +9,8 @@ import { useEffect, useState } from 'react';
 import { IonReactRouter } from '@ionic/react-router';
 import { Redirect, Route } from "react-router-dom";
 
-import { ActiveRecipeTimer, SideMenu } from '../components/main';
-import { ChooseLanguage, Dish, DishList, Favorites, Filter, Home, Profile } from "../pages";
+import { SideMenu } from '../components/main';
+import { ChooseLanguage, Dish, DishList, Favorites, Filter, FilteredDishes, Home, Login, Profile, Register } from "../pages";
 import { LANGUAGE_KEY } from '../shared/types';
 
 const InitialRoute = () => {
@@ -72,15 +72,17 @@ const Router = () => {
     return (
         <IonReactRouter>
             <SideMenu />
-            <ActiveRecipeTimer />
             <IonRouterOutlet id="main-router-content" animated animation={pageTransitionAnimation}>
                 <Route exact path="/home" render={() => <Home />} />
                 <Route exact path="/choose-language" render={() => <ChooseLanguage />} />
                 <Route exact path="/dish/:dishId" render={() => <Dish />} />
+                <Route exact path="/dish-list/filtered" render={() => <FilteredDishes />} />
                 <Route exact path="/dish-list/:category" render={({ match }) => (
                     <DishList category={match.params.category} />
                 )} />
                 <Route exact path="/profile" render={() => <Profile />} />
+                <Route exact path="/login" render={() => <Login />} />
+                <Route exact path="/register" render={() => <Register />} />
                 <Route exact path="/favorites" render={() => <Favorites />} />
                 <Route exact path="/filters" render={() => <Filter />} />
 

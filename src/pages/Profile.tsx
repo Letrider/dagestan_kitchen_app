@@ -1,7 +1,10 @@
 import { IonContent, IonPage } from "@ionic/react";
 import { useEffect, useMemo, useState } from "react";
+import { useHistory } from "react-router-dom";
 import { Header } from "../components/main";
 import { RECENT_SEARCHES_KEY, SHOPPING_LIST_KEY } from "../shared/constants/storage-keys";
+import { useAuth } from "../shared/hooks/use-auth";
+import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { flagMap, i18n, I18N_setLanguage, LanguageNameMap } from "../shared/i18n/i18n";
 import { changeLanguageInStorage } from "../shared/i18n/language";
@@ -29,16 +32,23 @@ const defaultSettings = (language: Languages): ProfileSettings => ({
 });
 
 export const Profile = () => {
-	const currentLanguage = (i18n.getLanguage() as Languages) || Languages.en;
+	const history = useHistory();
+	const currentLanguage = useI18nLanguage();
+	const { user, isGuest, logout } = useAuth();
 	const [settings, setSettings] = useState<ProfileSettings>(defaultSettings(currentLanguage));
 	const [isSaving, setIsSaving] = useState(false);
 	const [savedMessageVisible, setSavedMessageVisible] = useState(false);
+	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const { goBack } = useNavigateDish();
 
 	useEffect(() => {
 		const raw = localStorage.getItem(PROFILE_SETTINGS_KEY);
 
 		if (!raw) {
+			setSettings((prev) => ({
+				...prev,
+				preferredLanguage: currentLanguage,
+			}));
 			return;
 		}
 
@@ -47,6 +57,7 @@ export const Profile = () => {
 			setSettings({
 				...defaultSettings(currentLanguage),
 				...parsed,
+				preferredLanguage: currentLanguage,
 			});
 		} catch {
 			setSettings(defaultSettings(currentLanguage));
@@ -77,12 +88,24 @@ export const Profile = () => {
 		};
 	}, []);
 
-	const initials = settings.name
+	const displayedName = settings.name || user?.email || i18n.profileDefaultName;
+
+	const initials = displayedName
 		.split(" ")
 		.filter(Boolean)
 		.slice(0, 2)
 		.map((item) => item[0]?.toUpperCase())
 		.join("") || "DK";
+
+	const handleLogout = async () => {
+		setIsLoggingOut(true);
+
+		try {
+			await logout();
+		} finally {
+			setIsLoggingOut(false);
+		}
+	};
 
 	const updateField = <K extends keyof ProfileSettings>(key: K, value: ProfileSettings[K]) => {
 		setSettings((prev) => ({
@@ -120,9 +143,39 @@ export const Profile = () => {
 					<section className={s["hero"]}>
 						<div className={s["avatar"]}>{initials}</div>
 						<div className={s["heroText"]}>
-							<h1>{settings.name || i18n.profileDefaultName}</h1>
+							<h1>{displayedName}</h1>
 							<p>{settings.city || i18n.profileDefaultCity}</p>
 						</div>
+					</section>
+
+					<section className={s["card"]}>
+						{isGuest ? (
+							<>
+								<h2>{i18n.authProfileGuestTitle}</h2>
+								<p className={s["authText"]}>{i18n.authProfileGuestSubtitle}</p>
+								<div className={s["authActions"]}>
+									<button type="button" className={s["secondaryBtn"]} onClick={() => history.push('/login')}>
+										{i18n.authLoginSubmit}
+									</button>
+									<button type="button" className={s["primaryBtn"]} onClick={() => history.push('/register')}>
+										{i18n.authRegisterSubmit}
+									</button>
+								</div>
+							</>
+						) : (
+							<>
+								<h2>{i18n.authProfileAccountTitle}</h2>
+								<p className={s["authText"]}>{user?.email ?? '—'}</p>
+								<button
+									type="button"
+									className={s["secondaryBtn"]}
+									onClick={handleLogout}
+									disabled={isLoggingOut}
+								>
+									{isLoggingOut ? i18n.authLoading : i18n.authLogout}
+								</button>
+							</>
+						)}
 					</section>
 
 					<section className={s["stats"]}>
@@ -184,24 +237,6 @@ export const Profile = () => {
 								</button>
 							))}
 						</div>
-
-						<label className={s["toggleRow"]}>
-							<input
-								type="checkbox"
-								checked={settings.prefersVegetarian}
-								onChange={(event) => updateField("prefersVegetarian", event.target.checked)}
-							/>
-							<span>{i18n.profilePrefVegetarian}</span>
-						</label>
-
-						<label className={s["toggleRow"]}>
-							<input
-								type="checkbox"
-								checked={settings.prefersHalal}
-								onChange={(event) => updateField("prefersHalal", event.target.checked)}
-							/>
-							<span>{i18n.profilePrefHalal}</span>
-						</label>
 					</section>
 
 					<div className={s["actions"]}>

@@ -25,8 +25,17 @@ const parseTimerState = (raw: string | null): ActiveRecipeTimerState | null => {
 export const readActiveRecipeTimer = (): ActiveRecipeTimerState | null => {
 	const parsed = parseTimerState(localStorage.getItem(ACTIVE_RECIPE_TIMER_KEY));
 
-	if (!parsed || !parsed.isRunning) {
+	if (!parsed) {
 		return null;
+	}
+
+	if (!parsed.isRunning) {
+		if (parsed.timeLeft <= 0) {
+			clearActiveRecipeTimer();
+			return null;
+		}
+
+		return parsed;
 	}
 
 	const elapsed = Math.floor((Date.now() - parsed.updatedAt) / 1000);

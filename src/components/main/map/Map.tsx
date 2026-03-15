@@ -6,9 +6,10 @@ interface MapViewProps {
 	className?: string;
 	userCoords: { lat: number; lon: number; } | null;
 	restaurantCoords: { lat: number; lon: number; } | null;
+	nearbyPlaces?: Array<{ id: string; name: string; lat: number; lon: number; distanceKm: number; }>;
 }
 
-export const MapView = ({ userCoords, restaurantCoords, className }: MapViewProps) => {
+export const MapView = ({ userCoords, restaurantCoords, className, nearbyPlaces = [] }: MapViewProps) => {
 
 	if (!userCoords) {
 		return (
@@ -21,12 +22,13 @@ export const MapView = ({ userCoords, restaurantCoords, className }: MapViewProp
 		zoom: 13,
 	};
 
+	const yandexMapsApiKey = import.meta.env.VITE_YANDEX_MAPS_API_KEY ?? import.meta.env.VITE_YANDEX_MAPS_KEY;
+
 	return (
 		<YMaps
-
 			query={{
 				lang: "ru_RU",
-				apikey: "74aec10a-a228-45ff-baf5-c9a644de6565",
+				...(yandexMapsApiKey ? { apikey: yandexMapsApiKey } : {}),
 			}}
 		>
 			<Map className={className} state={mapState}>
@@ -39,12 +41,22 @@ export const MapView = ({ userCoords, restaurantCoords, className }: MapViewProp
 					options={{ preset: "islands#blueCircleIcon" }}
 				/>
 
-				<Placemark
-					geometry={[restaurantCoords?.lat, restaurantCoords?.lon]}
-					properties={{ balloonContent: i18n.mapNearestPlaceBalloon }}
-					options={{ preset: "islands#redCircleIcon" }}
-				/>
-				)
+				{restaurantCoords && (
+					<Placemark
+						geometry={[restaurantCoords.lat, restaurantCoords.lon]}
+						properties={{ balloonContent: i18n.mapNearestPlaceBalloon }}
+						options={{ preset: "islands#redCircleIcon" }}
+					/>
+				)}
+
+				{nearbyPlaces.map((place) => (
+					<Placemark
+						key={place.id}
+						geometry={[place.lat, place.lon]}
+						properties={{ balloonContent: `${place.name} • ${place.distanceKm.toFixed(1)} ${i18n.distanceKm}` }}
+						options={{ preset: "islands#darkGreenCircleDotIcon" }}
+					/>
+				))}
 
 				{restaurantCoords && (
 					<RoutePanel

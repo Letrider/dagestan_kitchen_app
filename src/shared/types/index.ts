@@ -29,15 +29,29 @@ export type PopularItem = {
 export type DishFilters = {
 	search?: string;
 	maxTime?: number;
+	minRate?: number;
 	tags?: string[];
 	mustTry?: boolean;
 	vegetarianOnly?: boolean;
 	halalOnly?: boolean;
 };
 
-export type ReactionType = 'like' | 'love' | 'fire';
+export type ReactionType = 1 | 2 | 3 | 4 | 5;
 
-export type ReactionSummary = Record<string, { like: number; love: number; fire: number; }>;
+export type ReactionSummary = Record<
+	string,
+	{
+		average: number;
+		votes: number;
+		distribution: {
+			'1': number;
+			'2': number;
+			'3': number;
+			'4': number;
+			'5': number;
+		};
+	}
+>;
 
 export enum Languages {
 	ru = 'ru',

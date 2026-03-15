@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { applyDishFilters, enrichDishWithMetadata } from "../../data/dish-metadata";
 import { productsByLang } from "../../data/products";
-import { i18n } from "../../i18n/i18n";
 import { DishFilters, DishType } from "../../types";
+import { useI18nLanguage } from "../use-i18n-language";
 import { buildApiUrl } from "./api-url";
 
 export function useDishesByCategory(category: string, useApi: boolean = false, filters?: DishFilters) {
 	const [dishes, setDishes] = useState<DishType[]>([]);
 	const formattedCategory = category.toLowerCase();
+	const language = useI18nLanguage();
 
 	useEffect(() => {
 		async function fetchDishes() {
@@ -23,6 +24,10 @@ export function useDishesByCategory(category: string, useApi: boolean = false, f
 
 					if (typeof filters?.maxTime === 'number') {
 						queryParams.set('maxTime', String(filters.maxTime));
+					}
+
+					if (typeof filters?.minRate === 'number') {
+						queryParams.set('minRate', String(filters.minRate));
 					}
 
 					if (filters?.mustTry) {
@@ -48,9 +53,7 @@ export function useDishesByCategory(category: string, useApi: boolean = false, f
 					setDishes((data as DishType[]).map(enrichDishWithMetadata));
 				} else {
 
-					const lang = i18n.getLanguage() as "ru" | "en" | "fr";
-
-					const localData = productsByLang[lang]
+					const localData = productsByLang[language]
 						.filter((dish) => dish.categories?.includes(formattedCategory))
 						.map((dish) => ({
 							id: dish.id,
@@ -75,7 +78,7 @@ export function useDishesByCategory(category: string, useApi: boolean = false, f
 		}
 
 		fetchDishes();
-	}, [category, filters, useApi]);
+	}, [category, filters, formattedCategory, language, useApi]);
 
 	return {
 		dishes,
