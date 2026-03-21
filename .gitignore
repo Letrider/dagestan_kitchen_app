@@ -11,6 +11,23 @@
 
 # production
 /dist
+/build
+/www
+*.tsbuildinfo
+
+# backend build output
+/backend/dist
+/backend/build
+/backend/coverage
+/backend/.nyc_output
+
+# iOS / Capacitor generated output
+/ios/App/build
+/ios/App/output
+/ios/App/Pods
+/ios/App/App/public
+/ios/DerivedData
+
 ios
 cypress
 
