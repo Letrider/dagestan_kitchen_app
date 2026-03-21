@@ -5,12 +5,16 @@ import React, { useEffect, useState } from "react";
 import animationData from "../../../../public/logoLottie.json";
 import Router from "../../../router";
 import { ONBOARDING_SEEN_KEY } from "../../../shared/constants/storage-keys";
+import { useServerHealth } from "../../../shared/hooks/api/use-server-health";
+import { AppToast } from "../../UI/AppToast/AppToast";
 import { Onboarding } from "../onboarding/Onboarding";
 import s from './AnimatedSplash.module.scss';
 
 export const AnimatedSplash: React.FC = () => {
 	const [showSplash, setShowSplash] = useState(true);
 	const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
+	const [isConnectionToastOpen, setIsConnectionToastOpen] = useState(false);
+	const { shouldShowConnectionToast } = useServerHealth();
 
 	useEffect(() => {
 		const timer = setTimeout(() => {
@@ -28,6 +32,12 @@ export const AnimatedSplash: React.FC = () => {
 
 		void resolveOnboarding();
 	}, []);
+
+	useEffect(() => {
+		if (shouldShowConnectionToast) {
+			setIsConnectionToastOpen(true);
+		}
+	}, [shouldShowConnectionToast]);
 
 	return (
 		<IonApp>
@@ -51,6 +61,14 @@ export const AnimatedSplash: React.FC = () => {
 			) : (
 				<Router />
 			)}
+			<AppToast
+				open={isConnectionToastOpen}
+				title="Сервер недоступен"
+				message="Не удалось подключиться к серверу. Проверьте интернет или адрес API."
+				duration={3000}
+				variant="danger"
+				onClose={() => setIsConnectionToastOpen(false)}
+			/>
 		</IonApp>
 	);
 };

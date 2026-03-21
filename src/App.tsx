@@ -21,25 +21,22 @@ import '@ionic/react/css/text-transformation.css';
 import './theme/variables.scss';
 
 /* Components */
-import { useEffect } from "react";
+import { AppProviders, useAppBootstrap } from "./app/index";
 import { AnimatedSplash } from "./components/main/animatedSplash/AnimatedSplash";
-import { AuthProvider } from "./shared/hooks/use-auth";
-import { initApp } from "./shared/init/initApp";
 
 /** Здесь выставляем настройки для приложения (передать параметром конфиг {}) */
 setupIonicReact({
   swipeBackEnabled: false,
+
 });
 
 const App: React.FC = () => {
-  useEffect(() => {
-    initApp();
-  }, []);
+  useAppBootstrap();
 
   return (
-    <AuthProvider>
+    <AppProviders>
       <AnimatedSplash />
-    </AuthProvider>
+    </AppProviders>
   );
 };
 

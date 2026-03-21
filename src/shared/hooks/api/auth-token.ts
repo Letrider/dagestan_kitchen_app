@@ -28,13 +28,14 @@ const decodeBase64Url = (value: string) => {
 
 const parseJwtPayload = (token: string): JwtPayload | null => {
 	const parts = token.split('.');
+	const encodedPayload = parts[1];
 
-	if (parts.length < 2) {
+	if (parts.length < 2 || !encodedPayload) {
 		return null;
 	}
 
 	try {
-		return JSON.parse(decodeBase64Url(parts[1])) as JwtPayload;
+		return JSON.parse(decodeBase64Url(encodedPayload)) as JwtPayload;
 	} catch {
 		return null;
 	}

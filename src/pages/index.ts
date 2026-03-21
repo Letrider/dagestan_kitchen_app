@@ -1,5 +1,6 @@
 export * from './ChooseLanguage';
 export * from './Dish';
+export * from './dish-list';
 export * from './DishList';
 export * from './Favorites';
 export * from './Filter';

@@ -16,7 +16,7 @@ export type DishType = {
 	readonly steps: string[];
 	readonly ingredients: string[];
 	readonly rate: number;
-	readonly persons: number;
+	readonly persons: number | string;
 	readonly size: string;
 };
 
