@@ -1,0 +1,24 @@
+-- Add foreign key constraints for engagement entities.
+ALTER TABLE "Favorite"
+ADD CONSTRAINT "Favorite_userId_fkey"
+FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "Favorite"
+ADD CONSTRAINT "Favorite_dishId_fkey"
+FOREIGN KEY ("dishId") REFERENCES "Dish"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "Reaction"
+ADD CONSTRAINT "Reaction_userId_fkey"
+FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "Reaction"
+ADD CONSTRAINT "Reaction_dishId_fkey"
+FOREIGN KEY ("dishId") REFERENCES "Dish"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "DishRating"
+ADD CONSTRAINT "DishRating_userId_fkey"
+FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "DishRating"
+ADD CONSTRAINT "DishRating_dishId_fkey"
+FOREIGN KEY ("dishId") REFERENCES "Dish"("id") ON DELETE CASCADE ON UPDATE CASCADE;

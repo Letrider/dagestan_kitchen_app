@@ -1,0 +1,74 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String       @id @default(uuid())
+  email     String       @unique
+  password  String
+  favorites Favorite[]
+  reactions Reaction[]
+  ratings   DishRating[]
+}
+
+model Dish {
+  id          String       @id
+  name        String
+  categories  String[]
+  time        Int?
+  imgClass    String
+  info        String?
+  steps       String[]
+  ingredients String[]
+  rate        Int?
+  favorites   Favorite[]
+  reactions   Reaction[]
+  ratings     DishRating[]
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  dishId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dish      Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dishId])
+  @@index([userId])
+  @@index([dishId])
+}
+
+model Reaction {
+  id        String       @id @default(uuid())
+  userId    String
+  dishId    String
+  rating    Int
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dish      Dish         @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dishId])
+  @@index([userId])
+  @@index([dishId])
+}
+
+model DishRating {
+  id        String   @id @default(uuid())
+  userId    String
+  dishId    String
+  rating    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dish      Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dishId])
+  @@index([dishId])
+  @@index([userId])
+}

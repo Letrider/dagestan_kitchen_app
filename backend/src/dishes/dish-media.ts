@@ -1,0 +1,151 @@
+type DishArrowAnimation = {
+	initial: Record<string, number>;
+	animate: Record<string, number>;
+	exit: Record<string, number>;
+	duration: number;
+};
+
+export type DishArrowConfig = {
+	id: string;
+	label: string;
+	className: string;
+	arrowComponent: string;
+	animation: DishArrowAnimation;
+};
+
+export type DishMedia = {
+	image: string;
+	arrows: DishArrowConfig[];
+};
+
+export const dishMediaMap: Record<string, DishMedia> = {
+	dolma: {
+		image: '/images/food/traditional-full.png',
+		arrows: [],
+	},
+	chudu_with_pumpkin: {
+		image: '/images/food/chudu-full.png',
+		arrows: [],
+	},
+	dargin_chudu_meat_potato: {
+		image: '/images/food/chudu-full.png',
+		arrows: [],
+	},
+	peanut_halva: {
+		image: '/images/food/traditional-full.png',
+		arrows: [],
+	},
+	lamb_shashlik: {
+		image: '/images/food/kebab-full.png',
+		arrows: [],
+	},
+	plov: {
+		image: '/images/food/plov-full.png',
+		arrows: [],
+	},
+	lecho: {
+		image: '/images/food/traditional-full.png',
+		arrows: [],
+	},
+	shurpa: {
+		image: '/images/food/traditional-full.png',
+		arrows: [],
+	},
+	urbech_peanut: {
+		image: '/images/food/traditional-full.png',
+		arrows: [],
+	},
+	apricot_porridge_with_urbech: {
+		image: '/images/food/traditional-full.png',
+		arrows: [],
+	},
+	kebab: {
+		image: '/images/food/kebab-full.png',
+		arrows: [],
+	},
+	hinkal: {
+		image: '/images/food/hinkal-full.png',
+		arrows: [
+			{
+				id: 'arrowCheese',
+				label: 'сыр',
+				className: 'pizza-arrowCheese',
+				arrowComponent: 'ArrowFromCenterToTopRight',
+				animation: {
+					initial: { y: -100, opacity: 0 },
+					animate: { y: 0, opacity: 1 },
+					exit: { y: -100, opacity: 0 },
+					duration: 1.0,
+				},
+			},
+		],
+	},
+	chudu_with_potato: {
+		image: '/images/food/chudu-full.png',
+		arrows: [
+			{
+				id: 'arrowA',
+				label: 'тесто',
+				className: 'chudu-arrowA',
+				arrowComponent: 'ArrowFromCenterToBottomLeft',
+				animation: {
+					initial: { x: -100, opacity: 0 },
+					animate: { x: 0, opacity: 1 },
+					exit: { x: -100, opacity: 0 },
+					duration: 1.2,
+				},
+			},
+			{
+				id: 'arrowB',
+				label: 'творог',
+				className: 'chudu-arrowB',
+				arrowComponent: 'ArrowFromCenterToTopRight',
+				animation: {
+					initial: { x: 100, opacity: 0 },
+					animate: { x: 0, opacity: 1 },
+					exit: { x: 100, opacity: 0 },
+					duration: 1.2,
+				},
+			},
+		],
+	},
+	chepalgash: {
+		image: '/images/food/chepalgash-full.png',
+		arrows: [],
+	},
+	urbech: {
+		image: '/images/food/urbech-full.png',
+		arrows: [],
+	},
+	kurze: {
+		image: '/images/food/kurze-full.png',
+		arrows: [],
+	},
+	lak_pie: {
+		image: '/images/food/lak-pie-full.png',
+		arrows: [],
+	},
+	kurut_soup: {
+		image: '/images/food/kurut-soup-full.png',
+		arrows: [],
+	},
+};
+
+const defaultDishMedia: DishMedia = {
+	image: '',
+	arrows: [],
+};
+
+export const resolveDishMedia = (dishId: string): DishMedia => {
+	return dishMediaMap[dishId] ?? defaultDishMedia;
+};
+
+export const enrichDishWithMedia = <T extends { id: string; }>(dish: T) => {
+	const media = resolveDishMedia(dish.id);
+
+	return {
+		...dish,
+		img: media.image,
+		media,
+	};
+};
