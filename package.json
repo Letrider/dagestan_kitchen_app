@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:force": "vite --force",
     "dev:cloud": "vite --mode cloud",
+    "dev:cloud:force": "vite --mode cloud --force",
     "dev:frontend": "vite",
     "dev:frontend:cloud": "vite --mode cloud",
     "dev:backend": "npm --prefix backend run start:dev",
@@ -53,18 +55,21 @@
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^14.0.0",
     "@testing-library/user-event": "^14.4.3",
+    "@types/node": "^25.6.0",
     "@types/react": "^18.0.27",
     "@types/react-dom": "^18.0.10",
-    "@vitejs/plugin-legacy": "^4.0.2",
-    "@vitejs/plugin-react": "^4.0.1",
+    "@vitejs/plugin-legacy": "^8.0.1",
+    "@vitejs/plugin-react": "^6.0.1",
     "concurrently": "^9.2.1",
     "cypress": "^12.7.0",
+    "esbuild": "^0.28.0",
     "eslint": "^8.35.0",
     "eslint-plugin-react": "^7.32.2",
     "jsdom": "^22.1.0",
     "typescript": "^5.1.6",
-    "vite": "^4.3.9",
-    "vitest": "^0.32.2"
+    "vite": "^8.0.8",
+    "vite-plugin-svgr": "^5.2.0",
+    "vitest": "^4.1.4"
   },
   "description": "An Ionic project"
 }

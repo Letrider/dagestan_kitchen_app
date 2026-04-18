@@ -1,7 +1,11 @@
-import LocalizedStrings from "react-localization";
+import LocalizedStringsImport from "react-localization";
 import { Languages } from "../types";
 
 export const I18N_LANGUAGE_CHANGED_EVENT = 'dagestan:i18n-language-changed';
+
+const LocalizedStrings =
+    (LocalizedStringsImport as unknown as { default?: typeof LocalizedStringsImport }).default ??
+    LocalizedStringsImport;
 
 export const LanguageNameMap: Record<Languages, () => string> = {
     [Languages.ru]: () => i18n.langRu,

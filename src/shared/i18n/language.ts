@@ -6,7 +6,15 @@ import { useGetSystemLang } from "../hooks/use-get-system-language";
 import { runMobileCode } from "../utils/check-platform";
 
 export const initLanguage = async () => {
-	const { value } = await Preferences.get({ key: LANGUAGE_KEY });
+	let value: string | null = null;
+
+	try {
+		({ value } = await Preferences.get({ key: LANGUAGE_KEY }));
+	} catch {
+		I18N_setLanguage(Languages.ru);
+		return;
+	}
+
 	if (value) {
 		I18N_setLanguage(value as Languages);
 	} else {

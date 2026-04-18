@@ -3,13 +3,35 @@
 	justify-content: center;
 	align-items: center;
 
-	width: vw(60);
-	height: vw(60);
-
 	border: vw(1) solid #000;
 
 	background-color: #FF734A;
   	border-radius: vw(1000);
+
+	&.size-xs {
+		width: vw(32);
+		height: vw(32);
+	}
+
+	&.size-sm {
+		width: vw(40);
+		height: vw(40);
+	}
+
+	&.size-md {
+		width: vw(60);
+		height: vw(60);
+	}
+
+	&.size-lg {
+		width: vw(80);
+		height: vw(80);
+	}
+
+	&.size-xl {
+		width: vw(100);
+		height: vw(100);
+	}
 
 	position: relative;
 

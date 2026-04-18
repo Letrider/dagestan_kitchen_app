@@ -1,12 +1,47 @@
 import legacy from '@vitejs/plugin-legacy';
 import react from '@vitejs/plugin-react';
-import path from 'path';
-import { defineConfig } from 'vite';
+import path from 'node:path';
+import svgr from 'vite-plugin-svgr';
+import { defineConfig } from 'vitest/config';
+
+const vendorChunks: Record<string, string[]> = {
+  capacitor: ['@capacitor/'],
+  ionic: ['@ionic/', 'ionicons'],
+  lottie: ['lottie-react', 'lottie-web'],
+  maps: ['@2gis/mapgl'],
+  react: ['react', 'react-dom', 'react-router', 'react-router-dom'],
+};
+
+const getVendorChunk = (id: string) => {
+  if (!id.includes('node_modules')) {
+    return undefined;
+  }
+
+  return Object.entries(vendorChunks).find(([, packages]) =>
+    packages.some((packageName) => id.includes(`/node_modules/${packageName}`)),
+  )?.[0];
+};
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  build: {
+    chunkSizeWarningLimit: 700,
+    cssMinify: 'esbuild',
+    rollupOptions: {
+      output: {
+        manualChunks: getVendorChunk,
+      },
+    },
+  },
   plugins: [
     react(),
+    svgr({
+      svgrOptions: {
+        icon: true,
+        jsx: true,
+      },
+      include: '**/*.svg?react',
+    }),
     legacy()
   ],
   server: {
@@ -31,5 +66,11 @@ export default defineConfig({
         quietDeps: true,
       }
     }
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    passWithNoTests: true,
+    exclude: ['backend/**', 'node_modules/**', 'dist/**', 'ios/**'],
   },
 });

@@ -12,7 +12,13 @@ h1 {
 	margin: 0;
 }
 
-// Tab bar
+img{
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-drag: none;
+	-webkit-touch-callout: none;
+}
+
 .IonTabBar {
 	display: flex;
 	justify-content: space-evenly;
@@ -23,13 +29,26 @@ h1 {
 	padding-bottom: vw(30);
 }
 
-// Disable scrolls
 ::part(scroll)::-webkit-scrollbar { 
 	display: none; 
 }
 
 .arrow-path {
-  stroke-dasharray: 10 5; /* 10 пикселей линия, 5 пробел */
-  stroke-dashoffset: 0;   /* сдвиг линии */
-  transition: stroke-dasharray 0.3s; /* если захочешь анимацию */
+  stroke-dasharray: 10 5;
+  stroke-dashoffset: 0;
+  transition: stroke-dasharray 0.3s;
+}
+
+ion-modal {
+	--border-radius: 20px;
+}
+
+*:focus {
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+*:focus-visible {
+	outline: none !important;
+	box-shadow: none !important;
 }

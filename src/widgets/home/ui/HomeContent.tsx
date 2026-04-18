@@ -1,39 +1,14 @@
+import { DishItem, Search } from "@/components/main";
+import s from "@/pages/Home.module.scss";
+import { i18n } from "@/shared/i18n/i18n";
 import { IonImg } from "@ionic/react";
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { DishItem, Search } from "../../../components/main";
-import { useDishes } from "../../../entities/dish";
-import { useDishEngagement } from "../../../features/dish-engagement";
-import { useDishFilters } from "../../../features/dish-filters";
-import s from "../../../pages/Home.module.scss";
-import { i18n } from "../../../shared/i18n/i18n";
-import { DishFilters, PopularItem } from "../../../shared/types";
+import { useHomeContent, usePopularBlocks } from "../hooks";
 
 export const HomeContent = () => {
-	const { filters } = useDishFilters();
-
-	const dishFilters: DishFilters = useMemo(
-		() => ({
-			maxTime: filters.maxTime,
-			minRate: filters.minRate,
-			vegetarianOnly: filters.vegetarianOnly,
-			mustTry: filters.mustTry,
-			halalOnly: filters.halalOnly,
-		}),
-		[filters.halalOnly, filters.maxTime, filters.minRate, filters.mustTry, filters.vegetarianOnly],
-	);
-
-	const popularBlocks: PopularItem[] = [
-		{ title: i18n.chudu, img: "/images/food/chudu-full.png", category: "Chudu" },
-		{ title: i18n.trKitchen, img: "/images/food/traditional-full.png", category: "Traditional" },
-		{ title: i18n.curze, img: "/images/food/curze-full.png", category: "Curze" },
-		{ title: i18n.kebab, img: "/images/food/kebab-full.png", category: "Kebab" },
-	];
-
-	const { dishes } = useDishes(dishFilters);
-	const mustTryDishes = dishes.filter((dish) => dish.isMustTry).slice(0, 5);
-	const dishIds = useMemo(() => dishes.map((dish) => dish.id), [dishes]);
-	const { isFavorite, toggleFavorite } = useDishEngagement(dishIds);
+	const { dishes, mustTryDishes, hasMustTryDishes, isFavorite, toggleFavorite } =
+		useHomeContent();
+	const popularBlocks = usePopularBlocks();
 
 	return (
 		<div className={s["body"]}>
@@ -44,19 +19,21 @@ export const HomeContent = () => {
 
 				<Search />
 
-				<div className={s["tourist-start"]}>
-					<div className={s["list-title"]}><h1>{i18n.touristStart}</h1></div>
-					<div className={s["list__item-group"]}>
-						{mustTryDishes.map((item) => (
-							<DishItem
-								key={`must-try-${item.id}`}
-								{...item}
-								isFavorite={isFavorite(item.id)}
-								onToggleFavorite={toggleFavorite}
-							/>
-						))}
+				{hasMustTryDishes && (
+					<div className={s["tourist-start"]}>
+						<div className={s["list-title"]}><h1>{i18n.touristStart}</h1></div>
+						<div className={s["list__item-group"]}>
+							{mustTryDishes.map((item) => (
+								<DishItem
+									key={`must-try-${item.id}`}
+									{...item}
+									isFavorite={isFavorite(item.id)}
+									onToggleFavorite={toggleFavorite}
+								/>
+							))}
+						</div>
 					</div>
-				</div>
+				)}
 
 				<div className={s["popular"]}>
 					<div className={s["bar-title"]}>

@@ -17,6 +17,48 @@ const defaultMetadata: DishMetadata = {
 };
 
 export const dishMetadataMap: Record<string, DishMetadata> = {
+	dolma: {
+		region: "Dagestan",
+		tags: ["meat", "traditional", "family-style", "tourist-friendly"],
+		isMustTry: true,
+		isHalalFriendly: true,
+		isVegetarian: false,
+	},
+	plov: {
+		region: "Dagestan",
+		tags: ["rice", "hot", "family-style", "tourist-friendly"],
+		isMustTry: true,
+		isHalalFriendly: true,
+		isVegetarian: false,
+	},
+	dargin_chudu_meat_potato: {
+		region: "Dargin",
+		tags: ["dough", "meat", "traditional", "tourist-friendly"],
+		isMustTry: true,
+		isHalalFriendly: true,
+		isVegetarian: false,
+	},
+	chudu_with_pumpkin: {
+		region: "Dagestan",
+		tags: ["dough", "vegetarian", "traditional", "tourist-friendly"],
+		isMustTry: true,
+		isHalalFriendly: true,
+		isVegetarian: true,
+	},
+	lamb_shashlik: {
+		region: "Makhachkala",
+		tags: ["meat", "grill", "tourist-friendly"],
+		isMustTry: true,
+		isHalalFriendly: true,
+		isVegetarian: false,
+	},
+	shurpa: {
+		region: "Dagestan",
+		tags: ["soup", "meat", "traditional", "comfort-food"],
+		isMustTry: true,
+		isHalalFriendly: true,
+		isVegetarian: false,
+	},
 	kebab: {
 		region: "Makhachkala",
 		tags: ["meat", "grill", "tourist-friendly"],

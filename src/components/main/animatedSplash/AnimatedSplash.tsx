@@ -1,7 +1,7 @@
 import { Preferences } from "@capacitor/preferences";
 import { IonApp } from "@ionic/react";
-import Lottie from "lottie-react";
 import React, { useEffect, useState } from "react";
+import LottieImport from "lottie-react";
 import Router from "../../../router";
 import { ONBOARDING_SEEN_KEY } from "../../../shared/constants/storage-keys";
 import animationData from "../../../shared/data/logoLottie.json";
@@ -9,6 +9,11 @@ import { useServerHealth } from "../../../shared/hooks/api/use-server-health";
 import { AppToast } from "../../UI/AppToast/AppToast";
 import { Onboarding } from "../onboarding/Onboarding";
 import s from './AnimatedSplash.module.scss';
+
+const Lottie =
+	(LottieImport as unknown as { default?: { default?: typeof LottieImport } }).default?.default ??
+	(LottieImport as unknown as { default?: typeof LottieImport }).default ??
+	LottieImport;
 
 export const AnimatedSplash: React.FC = () => {
 	const [showSplash, setShowSplash] = useState(true);
@@ -26,8 +31,12 @@ export const AnimatedSplash: React.FC = () => {
 
 	useEffect(() => {
 		const resolveOnboarding = async () => {
-			const { value } = await Preferences.get({ key: ONBOARDING_SEEN_KEY });
-			setShowOnboarding(value !== '1');
+			try {
+				const { value } = await Preferences.get({ key: ONBOARDING_SEEN_KEY });
+				setShowOnboarding(value !== '1');
+			} catch {
+				setShowOnboarding(true);
+			}
 		};
 
 		void resolveOnboarding();

@@ -132,7 +132,7 @@ const buildPresetAnimation = (
 						enteringEl,
 						"translate3d(0, 100%, 0)",
 						"translate3d(0, 0, 0) scale(1)",
-						560,
+						340,
 					),
 				);
 
@@ -142,8 +142,8 @@ const buildPresetAnimation = (
 						createLeaveAnimation(
 							leavingEl,
 							"translate3d(0, 0, 0) scale(1)",
-							"translate3d(0, -1.5%, 0) scale(0.975)",
-							460,
+							"translate3d(0, -8px, 0) scale(1)",
+							260,
 						),
 					);
 				}

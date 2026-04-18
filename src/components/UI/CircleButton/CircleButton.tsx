@@ -1,14 +1,18 @@
 import { useState } from "react";
 import s from './CircleButton.module.scss';
 
+type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
 interface CircleButtonProps {
 	className?: string;
 	onClick?: () => void;
+	size?: ButtonSize;
 	children: React.ReactNode;
 }
 
-export const CircleButton = ({ className, onClick, children, ...props }: CircleButtonProps) => {
+export const CircleButton = ({ className, onClick, size = 'md', children, ...props }: CircleButtonProps) => {
 	const [isPressed, setIsPressed] = useState(false);
+	const sizeClass = s[`size-${size}`];
 
 	return (
 		<div
@@ -18,7 +22,7 @@ export const CircleButton = ({ className, onClick, children, ...props }: CircleB
 			onMouseLeave={() => setIsPressed(false)}
 			onTouchStart={() => setIsPressed(true)}
 			onTouchEnd={() => setIsPressed(false)}
-			className={`${s['CircleButton']} ${isPressed ? s['active'] : ''} ${className ?? ''}`}
+			className={`${s['CircleButton']} ${sizeClass} ${isPressed ? s['active'] : ''} ${className ?? ''}`}
 			{...props}
 		>
 			{children}

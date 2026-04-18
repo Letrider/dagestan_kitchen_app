@@ -9,8 +9,12 @@ export const InitialRoute = () => {
 
 	useEffect(() => {
 		const resolveRoute = async () => {
-			const { value } = await Preferences.get({ key: LANGUAGE_KEY });
-			setTargetRoute(value ? "/home" : "/choose-language");
+			try {
+				const { value } = await Preferences.get({ key: LANGUAGE_KEY });
+				setTargetRoute(value ? "/home" : "/choose-language");
+			} catch {
+				setTargetRoute("/choose-language");
+			}
 		};
 
 		void resolveRoute();
