@@ -57,67 +57,6 @@ export const DishDetailsContent = ({
 						/>
 						<DishTabs tab={tab} setTab={setTab} nearDisabled />
 						{tab === "recipe" && <DishRecipe dish={dish} />}
-						<AnimatePresence mode="wait">
-							{/* {tab === "near" && (
-								<motion.div
-									key="near-panel"
-									className={s['nearPanel']}
-									initial={{ opacity: 0, y: 14 }}
-									animate={{ opacity: 1, y: 0 }}
-									exit={{ opacity: 0, y: -8 }}
-									transition={{ duration: 0.28 }}
-								>
-									<motion.div
-										initial={{ opacity: 0, scale: 0.98 }}
-										animate={{ opacity: 1, scale: 1 }}
-										transition={{ duration: 0.14 }}
-									>
-										<MapView
-											className={s['map']}
-											userCoords={userCoords}
-											restaurantCoords={restaurantCoords}
-											nearbyPlaces={nearbyPlaces}
-										/>
-									</motion.div>
-
-									<motion.div className={s['nearPlaces']} layout>
-										<AnimatePresence initial={false}>
-											{nearbyPlaces.map((place, index) => (
-												<motion.div
-													key={place.id}
-													className={s['nearPlaceCard']}
-													layout
-													initial={{ opacity: 0, y: 10 }}
-													animate={{ opacity: 1, y: 0 }}
-													exit={{ opacity: 0, y: -6 }}
-													transition={{ duration: 0.12, delay: index * 0.04 }}
-												>
-													<div className={s['nearPlaceTop']}>
-														<h2>{place.name}</h2>
-														<span>{place.distanceKm.toFixed(1)} {i18n.distanceKm}</span>
-													</div>
-													<p>{place.address}</p>
-													<div className={s['nearPlaceMeta']}>
-														<span>{place.hours}</span>
-														<span>{i18n.avgCheckLabel}: {place.avgCheck}₽</span>
-														<span>{i18n.nearTaxi}: {place.taxiMinutes} {i18n.minute}, {i18n.priceLabel}: {place.taxiPrice}₽</span>
-													</div>
-												</motion.div>
-											))}
-										</AnimatePresence>
-										{nearbyPlaces.length === 0 && (
-											<motion.p
-												className={s['nearEmpty']}
-												initial={{ opacity: 0 }}
-												animate={{ opacity: 1 }}
-											>
-												{i18n.nearPlacesNotFound}
-											</motion.p>
-										)}
-									</motion.div>
-								</motion.div>
-							)} */}
-						</AnimatePresence>
 					</div>
 				</IonContent>
 			</IonModal>

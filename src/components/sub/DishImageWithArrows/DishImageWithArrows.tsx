@@ -48,10 +48,16 @@ export const DishImageWithArrows = ({ tab, media, imageSrc, nearData = [] }: Pro
 				{tab === "recipe" &&
 					arrows.map((arrow, i) => {
 						const ArrowComponent = Arrows[arrow.arrowComponent as keyof typeof Arrows];
+						const arrowClassName = s[arrow.className];
+
+						if (!ArrowComponent || !arrowClassName) {
+							return null;
+						}
+
 						return (
 							<motion.div
 								key={arrow.id}
-								className={`${s.arrowBase} ${s[arrow.className]}`}
+								className={`${s.arrowBase} ${arrowClassName}`}
 								initial={arrow.animation.initial}
 								animate={arrow.animation.animate}
 								exit={arrow.animation.exit}
@@ -67,4 +73,3 @@ export const DishImageWithArrows = ({ tab, media, imageSrc, nearData = [] }: Pro
 		</div>
 	);
 };
-

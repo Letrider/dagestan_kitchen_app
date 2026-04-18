@@ -35,6 +35,18 @@
 .sheetContent {
 	--background: transparent;
 	--border-radius: vh(28) vh(28) 0 0;
+	// --height: calc(100% - env(safe-area-inset-top, 0px) - vh(42));
+}
+
+.sheetContent::part(content) {
+	border-radius: vh(28) vh(28) 0 0;
+}
+
+.sheetContent::part(handle) {
+	width: vh(50);
+	height: vh(7);
+	border-radius: vh(999);
+	background: rgba(0, 0, 0, 0.24);
 }
 
 .sheetContent::part(scroll) {
