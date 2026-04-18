@@ -2,6 +2,44 @@
 
 Лаконичная схема для одной VM: приватный репозиторий клонируется на сервер, backend запускается через Docker Compose, данные живут в Docker volumes.
 
+## Quick Deploy Checklist
+
+Обычный деплой с Mac из корня проекта:
+
+```bash
+git add .
+git commit -m "Describe changes"
+git push
+DEPLOY_HOST=111.88.241.141 DEPLOY_KEY=~/.ssh/yandex_vm npm run deploy:backend
+```
+
+Скрипт сам зайдет на сервер, сделает `git pull`, пересоберет backend, применит Prisma migrations, запустит seed блюд и проверит `/api/health`.
+
+Проверка с Mac после деплоя:
+
+```bash
+curl http://111.88.241.141:3000/api/health
+```
+
+Ожидаемый ответ:
+
+```json
+{"status":"ok","timestamp":"..."}
+```
+
+Ручной деплой на сервере:
+
+```bash
+ssh -i ~/.ssh/yandex_vm letrider@111.88.241.141
+cd ~/dagestan_kitchen_app
+git pull
+docker compose --env-file deploy/backend.env -f deploy/backend.compose.yml up -d --build
+docker compose --env-file deploy/backend.env -f deploy/backend.compose.yml exec api npx prisma migrate deploy
+curl http://localhost:3000/api/health
+```
+
+Не коммить `deploy/backend.env`: он должен жить только на сервере, потому что там пароль базы, `JWT_SECRET` и ключи.
+
 ## One-Time Server Setup
 
 Install Docker and Git on the VM:
