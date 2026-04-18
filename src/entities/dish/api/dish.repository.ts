@@ -1,8 +1,6 @@
 import { buildApiUrl } from "../../../shared/hooks/api/api-url";
-import { Languages } from "../../../shared/types";
 import { Dish, DishFilters } from "../model/dish";
-import { applyDishFilters, enrichDishWithMetadata } from "../model/dish-metadata";
-import { productsByLang } from "../model/products";
+import { enrichDishWithMetadata } from "../model/dish-metadata";
 
 const normalizeDish = (dish: Dish): Dish => {
 	return {
@@ -12,6 +10,21 @@ const normalizeDish = (dish: Dish): Dish => {
 		persons: dish.persons ?? 1,
 		size: dish.size ?? "",
 	};
+};
+
+const categoryAliases: Record<string, string[]> = {
+	chudu: ["chudu", "чуду"],
+	traditional: ["traditional", "традиционное"],
+	curze: ["curze", "курзе", "kurze"],
+	kebab: ["kebab", "кебаб", "мясо"],
+};
+
+const matchesCategoryAlias = (dish: Dish, category: string) => {
+	const normalizedCategory = category.trim().toLowerCase();
+	const aliases = categoryAliases[normalizedCategory] ?? [normalizedCategory];
+	const normalizedDishCategories = (dish.categories ?? []).map((item) => item.toLowerCase());
+
+	return aliases.some((alias) => normalizedDishCategories.includes(alias));
 };
 
 const buildDishQueryParams = (filters?: DishFilters, baseParams?: Record<string, string>) => {
@@ -48,31 +61,14 @@ const buildDishQueryParams = (filters?: DishFilters, baseParams?: Record<string,
 	return queryParams;
 };
 
-export const getLocalDishes = (language: Languages, filters?: DishFilters): Dish[] => {
-	const localData = productsByLang[language]
-		.map(normalizeDish)
-		.map(enrichDishWithMetadata);
-
-	return applyDishFilters(localData, filters);
-};
-
-export const getLocalDishesByCategory = (
-	language: Languages,
-	category: string,
-	filters?: DishFilters,
-): Dish[] => {
-	const formattedCategory = category.toLowerCase();
-	const localData = productsByLang[language]
-		.filter((dish) => dish.categories?.includes(formattedCategory))
-		.map(normalizeDish)
-		.map(enrichDishWithMetadata);
-
-	return applyDishFilters(localData, filters);
-};
-
 export const fetchDishes = async (filters?: DishFilters): Promise<Dish[]> => {
 	const queryString = buildDishQueryParams(filters).toString();
 	const response = await fetch(buildApiUrl(`/api/dishes${queryString ? `?${queryString}` : ""}`));
+
+	if (!response.ok) {
+		throw new Error(`Failed to fetch dishes: ${response.status}`);
+	}
+
 	const data = (await response.json()) as Dish[];
 	return data.map(enrichDishWithMetadata);
 };
@@ -80,6 +76,41 @@ export const fetchDishes = async (filters?: DishFilters): Promise<Dish[]> => {
 export const fetchDishesByCategory = async (category: string, filters?: DishFilters): Promise<Dish[]> => {
 	const queryString = buildDishQueryParams(filters, { category }).toString();
 	const response = await fetch(buildApiUrl(`/api/dishes?${queryString}`));
+
+	if (!response.ok) {
+		throw new Error(`Failed to fetch dishes by category: ${response.status}`);
+	}
+
 	const data = (await response.json()) as Dish[];
-	return data.map(enrichDishWithMetadata);
+
+	if (data.length > 0) {
+		return data.map(enrichDishWithMetadata);
+	}
+
+	const fallbackQuery = buildDishQueryParams(filters).toString();
+	const fallbackResponse = await fetch(
+		buildApiUrl(`/api/dishes${fallbackQuery ? `?${fallbackQuery}` : ""}`),
+	);
+
+	if (!fallbackResponse.ok) {
+		throw new Error(
+			`Failed to fetch fallback dishes by category: ${fallbackResponse.status}`,
+		);
+	}
+
+	const fallbackData = (await fallbackResponse.json()) as Dish[];
+	return fallbackData
+		.filter((dish) => matchesCategoryAlias(dish, category))
+		.map(enrichDishWithMetadata);
+};
+
+export const fetchDishById = async (dishId: string): Promise<Dish> => {
+	const response = await fetch(buildApiUrl(`/api/dishes/${encodeURIComponent(dishId)}`));
+
+	if (!response.ok) {
+		throw new Error(`Failed to fetch dish: ${response.status}`);
+	}
+
+	const data = (await response.json()) as Dish;
+	return enrichDishWithMetadata(normalizeDish(data));
 };

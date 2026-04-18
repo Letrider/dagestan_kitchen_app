@@ -13,7 +13,7 @@ export const Filter = () => {
 	const history = useHistory();
 	const { filters, setFilters, hasActiveFilters } = useDishFilters();
 
-	const { dishes } = useDishes(false, {
+	const { dishes } = useDishes({
 		maxTime: filters.maxTime,
 		minRate: filters.minRate,
 		mustTry: filters.mustTry,
@@ -84,7 +84,7 @@ export const Filter = () => {
 	};
 
 	return (
-		<IonPage>
+		<IonPage data-route="/filters">
 			<IonContent fullscreen>
 				<div className={s['body']}>
 					<div className={s['pageHeader']}>

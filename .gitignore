@@ -39,6 +39,7 @@ backend
 .env.development.local
 .env.test.local
 .env.production.local
+deploy/backend.env
 /.vscode/*
 !/.vscode/extensions.json
 .idea

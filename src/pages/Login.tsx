@@ -1,13 +1,12 @@
-import { IonContent, IonPage } from '@ionic/react';
+import { IonContent, IonPage, useIonRouter } from '@ionic/react';
 import { FormEvent, useState } from 'react';
-import { useHistory } from 'react-router-dom';
 import { LogoIcon } from '../components/icons/LogoIcon/LogoIcon';
 import { useAuth } from '../shared/hooks/use-auth';
 import { i18n } from '../shared/i18n/i18n';
 import s from './Auth.module.scss';
 
 export const Login = () => {
-	const history = useHistory();
+	const router = useIonRouter();
 	const { login } = useAuth();
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
@@ -21,7 +20,7 @@ export const Login = () => {
 
 		try {
 			await login(email.trim(), password);
-			history.replace('/profile');
+			router.push('/profile', 'root', 'replace');
 		} catch {
 			setError(i18n.authErrorCommon);
 		} finally {
@@ -67,7 +66,7 @@ export const Login = () => {
 
 					<div className={s.switchRow}>
 						<span>{i18n.authNoAccount}</span>
-						<button type="button" className={s.linkBtn} onClick={() => history.push('/register')}>
+						<button type="button" className={s.linkBtn} onClick={() => router.push('/register', 'forward', 'replace')}>
 							{i18n.authGoRegister}
 						</button>
 					</div>

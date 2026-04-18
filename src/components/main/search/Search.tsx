@@ -2,11 +2,10 @@ import { InputInputEventDetail, IonInputCustomEvent } from "@ionic/core";
 import { IonInput } from "@ionic/react";
 import React, { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useHistory } from "react-router-dom";
+import { useDishes } from "../../../entities/dish";
 import { RECENT_SEARCHES_KEY } from "../../../shared/constants/storage-keys";
-import { productsByLang } from "../../../shared/data/products";
 import { useNavigateDish } from "../../../shared/hooks/use-navigate-dish";
 import { i18n } from "../../../shared/i18n/i18n";
-import { DishType } from "../../../shared/types";
 import {
   buildSearchResults,
   buildTrendingDishes,
@@ -28,9 +27,8 @@ export const Search: React.FC = () => {
   const inputRef = useRef<HTMLIonInputElement | null>(null);
   const { openDish } = useNavigateDish();
   const history = useHistory();
+  const { dishes: productList } = useDishes();
 
-  const lang = (i18n.getLanguage() as "ru" | "en" | "fr") || "en";
-  const productList = productsByLang[lang] as DishType[];
   const normalizedQuery = normalizeSearchQuery(query);
 
   useEffect(() => {

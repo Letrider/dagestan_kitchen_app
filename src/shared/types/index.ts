@@ -1,5 +1,25 @@
 export const LANGUAGE_KEY = 'app_core_language';
 
+export type DishArrowAnimation = {
+	initial: Record<string, number>;
+	animate: Record<string, number>;
+	exit: Record<string, number>;
+	duration: number;
+};
+
+export type DishArrowConfig = {
+	id: string;
+	label: string;
+	className: string;
+	arrowComponent: string;
+	animation: DishArrowAnimation;
+};
+
+export type DishMedia = {
+	image: string;
+	arrows: DishArrowConfig[];
+};
+
 export type DishType = {
 	readonly id: string;
 	readonly name: string;
@@ -11,6 +31,7 @@ export type DishType = {
 	readonly isVegetarian?: boolean;
 	readonly time: number | null;
 	readonly img: string;
+	readonly media?: DishMedia;
 	readonly imgClass: string;
 	readonly info?: string;
 	readonly steps: string[];

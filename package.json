@@ -5,9 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:cloud": "vite --mode cloud",
     "dev:frontend": "vite",
+    "dev:frontend:cloud": "vite --mode cloud",
     "dev:backend": "npm --prefix backend run start:dev",
     "dev:all": "concurrently -n frontend,backend -c green,blue \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "cap:ios:cloud": "vite build --mode cloud && npx cap sync ios && npx cap open ios",
+    "deploy:backend": "scripts/deploy-backend.sh",
     "docker:up": "docker compose -f backend/docker-compose.yml up --build",
     "docker:down": "docker compose -f backend/docker-compose.yml down",
     "build": "tsc && vite build",
@@ -17,6 +21,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@2gis/mapgl": "^1.72.0",
     "@capacitor/app": "^7.1.0",
     "@capacitor/core": "^7.4.3",
     "@capacitor/device": "^7.0.2",
@@ -29,7 +34,6 @@
     "@capacitor/status-bar": "^7.0.3",
     "@ionic/react": "^7.0.0",
     "@ionic/react-router": "^7.0.0",
-    "@pbe/react-yandex-maps": "^1.2.5",
     "@types/react-router": "^5.1.20",
     "@types/react-router-dom": "^5.3.3",
     "cordova-plugin-screen-orientation": "^3.0.4",

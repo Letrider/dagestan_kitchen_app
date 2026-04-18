@@ -6,10 +6,18 @@
 
 	font-size: vh(15);
 	font-weight: 500;
-
+	cursor: pointer;
 }
 
 .active {
 	background-color: #FF734A;
 	color: white;
+}
+
+.disabled {
+	color: #929292;
+	background-color: #E6E7EF;
+	cursor: not-allowed;
+	opacity: 0.65;
+	pointer-events: none;
 }

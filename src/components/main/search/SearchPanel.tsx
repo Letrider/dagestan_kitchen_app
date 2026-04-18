@@ -2,16 +2,11 @@ import { InputInputEventDetail, IonInputCustomEvent } from "@ionic/core";
 import { IonContent, IonInput, IonModal } from "@ionic/react";
 import { AnimatePresence, motion, PanInfo } from "framer-motion";
 import React, { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { CircleButton } from "../../UI/CircleButton/CircleButton";
-import { CloseIcon } from "../../icons/CloseIcon/CloseIcon";
-import { FilterIcon } from "../../icons/FilterIcon/FilterIcon";
-import { SearchIcon } from "../../icons/SearchIcon/SearchIcon";
+import { useDishes } from "../../../entities/dish";
 import { RECENT_SEARCHES_KEY } from "../../../shared/constants/storage-keys";
 import { dishMetadataMap } from "../../../shared/data/dish-metadata";
-import { productsByLang } from "../../../shared/data/products";
 import { useNavigateDish } from "../../../shared/hooks/use-navigate-dish";
 import { i18n } from "../../../shared/i18n/i18n";
-import { DishType } from "../../../shared/types";
 import {
   buildSearchResults,
   buildTrendingDishes,
@@ -19,6 +14,10 @@ import {
   normalizeSearchQuery,
   upsertRecentSearches,
 } from "../../../shared/utils/search";
+import { CircleButton } from "../../UI/CircleButton/CircleButton";
+import { CloseIcon } from "../../icons/CloseIcon/CloseIcon";
+import { FilterIcon } from "../../icons/FilterIcon/FilterIcon";
+import { SearchIcon } from "../../icons/SearchIcon/SearchIcon";
 import ms from "./SearchModal.module.scss";
 
 const MAX_RECENT_SEARCHES = 6;
@@ -52,9 +51,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   const [advancedFilters, setAdvancedFilters] = useState<AdvancedSearchFilters>(INITIAL_ADVANCED_FILTERS);
   const inputRef = useRef<HTMLIonInputElement | null>(null);
   const { openDish } = useNavigateDish();
+  const { dishes: productList } = useDishes();
 
-  const lang = (i18n.getLanguage() as "ru" | "en" | "fr") || "en";
-  const productList = productsByLang[lang] as DishType[];
   const normalizedQuery = normalizeSearchQuery(query);
 
   useEffect(() => {

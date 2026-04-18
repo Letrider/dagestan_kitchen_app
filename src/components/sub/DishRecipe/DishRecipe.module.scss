@@ -33,15 +33,17 @@
 	gap: vh(10);
 
 	button {
-		width: vh(28);
-		height: vh(28);
+		width: vh(38);
+		height: vh(38);
 		border-radius: 50%;
 		border: vh(1) solid #000;
 		background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
-		font-size: vh(18);
+		font-size: vh(22);
 		font-weight: 700;
 		line-height: 1;
 		box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.15);
+		cursor: pointer;
+		touch-action: manipulation;
 	}
 
 	span {
@@ -126,6 +128,7 @@
 	justify-content: space-between;
 	align-items: center;
 	gap: vh(8);
+	flex-wrap: wrap;
 
 	h1 {
 		margin: 0;
@@ -161,13 +164,139 @@
 
 .actionBtn {
 	border: vh(1) solid #000;
-	border-radius: vh(12);
+	border-radius: vh(8);
 	background: #FF734A;
 	color: #fff;
-	font-size: vh(11);
-	font-weight: 600;
-	padding: vh(6) vh(10);
+	min-height: vh(42);
+	font-size: vh(13);
+	font-weight: 700;
+	line-height: 1.15;
+	padding: vh(10) vh(14);
 	box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.18);
+	cursor: pointer;
+	touch-action: manipulation;
+	transition:
+		background-color 0.18s ease,
+		box-shadow 0.18s ease,
+		color 0.18s ease,
+		opacity 0.18s ease;
+
+	&:hover:not(:disabled) {
+		background: #ff6536;
+	}
+
+	&:focus-visible {
+		outline: vh(3) solid rgba(255, 115, 74, 0.3);
+		outline-offset: vh(2);
+	}
+
+	&:disabled {
+		color: rgba(40, 40, 40, 0.46);
+		background: #e8e9f2;
+		border-color: rgba(0, 0, 0, 0.16);
+		box-shadow: none;
+		cursor: not-allowed;
+		opacity: 0.72;
+	}
+}
+
+.actionButtons {
+	display: flex;
+	align-items: center;
+	gap: vh(8);
+	flex-wrap: wrap;
+}
+
+.actionBtnSuccess {
+	background: linear-gradient(180deg, #FF734A 0%, #FF9563 100%);
+}
+
+.actionBtnNeutral {
+	background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
+	color: #282828;
+	box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
+
+	&:hover:not(:disabled) {
+		background: linear-gradient(180deg, #FFFFFF 0%, #E6EAFF 100%);
+	}
+}
+
+.actionBtnMuted {
+	background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
+	color: #282828;
+
+	&:hover:not(:disabled) {
+		background: linear-gradient(180deg, #FFFFFF 0%, #E6EAFF 100%);
+	}
+}
+
+.shoppingUndoOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 30000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: vh(20);
+	background: rgba(12, 16, 24, 0.42);
+	backdrop-filter: blur(vh(3));
+}
+
+.shoppingUndoCard {
+	display: flex;
+	flex-direction: column;
+	gap: vh(12);
+	padding: vh(18);
+	width: min(100%, vh(320));
+	justify-content: center;
+	background: linear-gradient(180deg, #FFFFFF 0%, #F6F7FF 100%);
+	border: vh(1) solid #000;
+	border-radius: vh(20);
+	box-shadow: 0 vh(12) vh(40) rgba(0, 0, 0, 0.22);
+
+	h2 {
+		margin: 0;
+		font-size: vh(16);
+		font-weight: 700;
+		color: #282828;
+	}
+
+	p {
+		margin: 0;
+		font-size: vh(13);
+		line-height: 1.5;
+		color: rgba(40, 40, 40, 0.78);
+	}
+}
+
+.shoppingUndoActions {
+	display: flex;
+	gap: vh(8);
+	justify-content: flex-end;
+	flex-wrap: wrap;
+}
+
+.shoppingUndoCancel,
+.shoppingUndoConfirm {
+	min-height: vh(42);
+	border-radius: vh(8);
+	padding: vh(10) vh(14);
+	font-size: vh(13);
+	font-weight: 700;
+	border: vh(1) solid #000;
+	box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.shoppingUndoCancel {
+	background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
+	color: #282828;
+}
+
+.shoppingUndoConfirm {
+	background: #FF734A;
+	color: #fff;
 }
 
 .stepSelect {
@@ -194,10 +323,12 @@
 		border: vh(1) solid #000;
 		border-radius: vh(10);
 		background: linear-gradient(180deg, #fff 0%, #F2F5FF 100%);
-		font-size: vh(12);
-		padding: vh(4) vh(24) vh(4) vh(10);
+		min-height: vh(38);
+		font-size: vh(13);
+		padding: vh(7) vh(28) vh(7) vh(12);
 		font-weight: 600;
 		box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
+		cursor: pointer;
 	}
 }
 
@@ -241,16 +372,29 @@
 .timerActions {
 	display: inline-flex;
 	gap: vh(8);
+	flex-wrap: wrap;
 
 	button {
 		border: vh(1) solid #000;
-		border-radius: vh(10);
+		border-radius: vh(8);
 		background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
-		font-size: vh(11);
-		font-weight: 600;
-		padding: vh(5) vh(10);
+		min-height: vh(40);
+		font-size: vh(13);
+		font-weight: 700;
+		padding: vh(9) vh(14);
 		box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
 		color: #FF734A;
+		cursor: pointer;
+		touch-action: manipulation;
+
+		&:hover {
+			background: linear-gradient(180deg, #FFFFFF 0%, #E6EAFF 100%);
+		}
+
+		&:focus-visible {
+			outline: vh(3) solid rgba(255, 115, 74, 0.3);
+			outline-offset: vh(2);
+		}
 	}
 }
 
@@ -281,13 +425,24 @@
 	label {
 		display: flex;
 		align-items: flex-start;
-		gap: vh(8);
+		gap: vh(10);
 		font-size: vh(13);
+		line-height: 1.35;
+		cursor: pointer;
+
+		input {
+			flex: 0 0 auto;
+			width: vh(22);
+			height: vh(22);
+			margin: 0;
+			accent-color: #FF734A;
+			cursor: pointer;
+		}
 	}
 }
 
 .shoppingItem {
-	padding: vh(8) vh(10);
+	padding: vh(11) vh(12);
 	border-radius: vh(10);
 	border: vh(1) solid rgba(0, 0, 0, 0.1);
 	background: rgba(255, 255, 255, 0.75);
@@ -391,9 +546,28 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	width: vh(42);
+	height: vh(42);
 	padding: 0;
 	background: transparent;
 	border: none;
+	border-radius: vh(8);
+	cursor: pointer;
+	touch-action: manipulation;
+
+	&:hover:not(:disabled) {
+		background: rgba(255, 115, 74, 0.08);
+	}
+
+	&:focus-visible {
+		outline: vh(3) solid rgba(255, 115, 74, 0.3);
+		outline-offset: vh(2);
+	}
+
+	&:disabled {
+		cursor: wait;
+		opacity: 0.7;
+	}
 }
 
 .ratingStarIcon {
@@ -405,4 +579,78 @@
 	font-size: vh(12);
 	font-weight: 600;
 	color: rgba(40, 40, 40, 0.75);
+}
+
+.ratingAuthCard {
+	display: flex;
+	flex-direction: column;
+	gap: vh(10);
+	padding: vh(12);
+	border-radius: vh(12);
+	border: vh(1) solid rgba(0, 0, 0, 0.12);
+	background: rgba(255, 255, 255, 0.8);
+}
+
+.ratingAuthActions {
+	display: flex;
+	gap: vh(8);
+	flex-wrap: wrap;
+}
+
+.ratingAuthPrimary,
+.ratingAuthSecondary {
+	min-height: vh(42);
+	border-radius: vh(8);
+	padding: vh(10) vh(14);
+	font-size: vh(13);
+	font-weight: 700;
+	border: vh(1) solid #000;
+	box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.12);
+	cursor: pointer;
+	touch-action: manipulation;
+
+	&:focus-visible {
+		outline: vh(3) solid rgba(255, 115, 74, 0.3);
+		outline-offset: vh(2);
+	}
+}
+
+.ratingAuthPrimary {
+	background: #FF734A;
+	color: #fff;
+}
+
+.ratingAuthSecondary {
+	background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
+	color: #282828;
+}
+
+@media (max-width: 420px) {
+	.actionsRow {
+		align-items: stretch;
+	}
+
+	.actionButtons,
+	.actionBtn {
+		width: 100%;
+	}
+
+	.actionButtons {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+
+	.timerActions,
+	.timerActions button,
+	.ratingAuthActions,
+	.ratingAuthPrimary,
+	.ratingAuthSecondary {
+		width: 100%;
+	}
+
+	.timerActions,
+	.ratingAuthActions {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
 }

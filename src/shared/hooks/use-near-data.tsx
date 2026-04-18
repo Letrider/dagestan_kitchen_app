@@ -19,7 +19,17 @@ export const useNearData = ({ dishSize, persons, dishId }: UseNearDataOptions) =
 	const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
 
 	useEffect(() => {
+		if (!dishId) {
+			setNearData([]);
+			setNearbyPlaces([]);
+			setUserCoords(null);
+			setRestaurantCoords(null);
+			setLoading(false);
+			return;
+		}
+
 		const fetchData = async () => {
+			setLoading(true);
 			try {
 				let user = DEFAULT_MAKHACHKALA_COORDS;
 
@@ -45,9 +55,11 @@ export const useNearData = ({ dishSize, persons, dishId }: UseNearDataOptions) =
 				}
 
 				const places = (await response.json()) as NearbyPlace[];
+				console.log('Nearby places response:', places);
 				setNearbyPlaces(places);
 
 				const nearest = places[0];
+				console.log('Nearest place:', nearest);
 
 				if (!nearest) {
 					setNearData([{ title: i18n.nearSize, value: dishSize, note: persons }]);
@@ -56,6 +68,7 @@ export const useNearData = ({ dishSize, persons, dishId }: UseNearDataOptions) =
 				}
 
 				setRestaurantCoords({ lat: nearest.lat, lon: nearest.lon });
+				console.log('Restaurant coords set:', { lat: nearest.lat, lon: nearest.lon });
 
 				setNearData([
 					{ title: i18n.nearSize, value: dishSize, note: persons },

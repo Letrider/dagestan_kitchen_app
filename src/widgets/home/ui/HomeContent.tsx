@@ -30,7 +30,7 @@ export const HomeContent = () => {
 		{ title: i18n.kebab, img: "/images/food/kebab-full.png", category: "Kebab" },
 	];
 
-	const { dishes } = useDishes(false, dishFilters);
+	const { dishes } = useDishes(dishFilters);
 	const mustTryDishes = dishes.filter((dish) => dish.isMustTry).slice(0, 5);
 	const dishIds = useMemo(() => dishes.map((dish) => dish.id), [dishes]);
 	const { isFavorite, toggleFavorite } = useDishEngagement(dishIds);

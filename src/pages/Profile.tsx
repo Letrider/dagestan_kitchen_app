@@ -1,6 +1,5 @@
-import { IonContent, IonPage } from "@ionic/react";
+import { IonContent, IonPage, useIonRouter } from "@ionic/react";
 import { useEffect, useMemo, useState } from "react";
-import { useHistory } from "react-router-dom";
 import { Header } from "../components/main";
 import { RECENT_SEARCHES_KEY, SHOPPING_LIST_KEY } from "../shared/constants/storage-keys";
 import { useAuth } from "../shared/hooks/use-auth";
@@ -32,7 +31,7 @@ const defaultSettings = (language: Languages): ProfileSettings => ({
 });
 
 export const Profile = () => {
-	const history = useHistory();
+	const router = useIonRouter();
 	const currentLanguage = useI18nLanguage();
 	const { user, isGuest, logout } = useAuth();
 	const [settings, setSettings] = useState<ProfileSettings>(defaultSettings(currentLanguage));
@@ -154,10 +153,10 @@ export const Profile = () => {
 								<h2>{i18n.authProfileGuestTitle}</h2>
 								<p className={s["authText"]}>{i18n.authProfileGuestSubtitle}</p>
 								<div className={s["authActions"]}>
-									<button type="button" className={s["secondaryBtn"]} onClick={() => history.push('/login')}>
+									<button type="button" className={s["secondaryBtn"]} onClick={() => router.push('/login', 'forward', 'replace')}>
 										{i18n.authLoginSubmit}
 									</button>
-									<button type="button" className={s["primaryBtn"]} onClick={() => history.push('/register')}>
+									<button type="button" className={s["primaryBtn"]} onClick={() => router.push('/register', 'forward', 'replace')}>
 										{i18n.authRegisterSubmit}
 									</button>
 								</div>

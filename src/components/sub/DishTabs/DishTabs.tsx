@@ -5,11 +5,12 @@ import s from "./DishTabs.module.scss";
 interface Props {
 	tab: "recipe" | "near";
 	setTab: (tab: "recipe" | "near") => void;
+	nearDisabled?: boolean;
 }
 
-export const DishTabs = ({ tab, setTab }: Props) => (
+export const DishTabs = ({ tab, setTab, nearDisabled }: Props) => (
 	<div className={s.tools}>
-		<Button isActive={tab === "near"} onClick={() => setTab("near")}>
+		<Button isActive={tab === "near"} onClick={() => setTab("near")} disabled={nearDisabled}>
 			{i18n.tabs.near}
 		</Button>
 		<Button isActive={tab === "recipe"} onClick={() => setTab("recipe")}>

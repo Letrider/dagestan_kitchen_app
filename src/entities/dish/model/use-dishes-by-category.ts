@@ -1,18 +1,14 @@
 import { useEffect, useState } from "react";
-import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
-import { fetchDishesByCategory, getLocalDishesByCategory } from "../api";
+import { fetchDishesByCategory } from "../api";
 import { Dish, DishFilters } from "./index";
 
-export function useDishesByCategory(category: string, useApi: boolean = false, filters?: DishFilters) {
+export function useDishesByCategory(category: string, filters?: DishFilters) {
 	const [dishes, setDishes] = useState<Dish[]>([]);
-	const language = useI18nLanguage();
 
 	useEffect(() => {
 		const loadDishes = async () => {
 			try {
-				const nextDishes = useApi
-					? await fetchDishesByCategory(category, filters)
-					: getLocalDishesByCategory(language, category, filters);
+				const nextDishes = await fetchDishesByCategory(category, filters);
 				setDishes(nextDishes);
 			} catch {
 				setDishes([]);
@@ -20,7 +16,7 @@ export function useDishesByCategory(category: string, useApi: boolean = false, f
 		};
 
 		void loadDishes();
-	}, [category, filters, language, useApi]);
+	}, [category, filters]);
 
 	return {
 		dishes,

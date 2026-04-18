@@ -33,7 +33,7 @@ export const FilteredDishes: React.FC = () => {
 	const { goBack } = useNavigateDish();
 
 	const filters = useMemo(() => buildFiltersFromQuery(search), [search]);
-	const { dishes } = useDishes(false, filters);
+	const { dishes } = useDishes(filters);
 	const { isFavorite, toggleFavorite } = useDishEngagement(dishes.map((dish) => dish.id));
 
 	const activeFilterLabels = useMemo(() => {

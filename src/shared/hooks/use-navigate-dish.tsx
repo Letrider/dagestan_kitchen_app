@@ -1,14 +1,26 @@
-import { useHistory } from 'react-router';
+import { useIonRouter } from '@ionic/react';
+import { useDishModal } from './use-dish-modal';
 
 export const useNavigateDish = () => {
-	const history = useHistory();
+	const router = useIonRouter();
+	const { isOpen, openDishModal, closeDishModal } = useDishModal();
 
 	const openDish = (dishId: string) => {
-		history.push(`/dish/${dishId}`);
+		openDishModal(dishId);
 	};
 
 	const goBack = () => {
-		history.push(`/home`);
+		if (isOpen) {
+			closeDishModal();
+			return;
+		}
+
+		if (router.canGoBack()) {
+			router.goBack();
+			return;
+		}
+
+		router.push('/home', 'back', 'replace');
 	};
 
 	return { openDish, goBack };

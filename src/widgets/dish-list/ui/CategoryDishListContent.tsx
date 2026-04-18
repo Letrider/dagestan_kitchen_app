@@ -9,7 +9,7 @@ type CategoryDishListContentProps = {
 };
 
 export const CategoryDishListContent = ({ category }: CategoryDishListContentProps) => {
-	const { dishes } = useDishesByCategory(category, false);
+	const { dishes } = useDishesByCategory(category);
 	const { isFavorite, toggleFavorite } = useDishEngagement(dishes.map((dish) => dish.id));
 	const categoryTitle = categoryTitleMap[category]?.() ?? category;
 

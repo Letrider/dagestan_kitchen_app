@@ -47,6 +47,13 @@ Detailed frontend architecture rules are documented in [docs/architecture.md](/U
 ## Environment
 
 Root frontend uses `VITE_API_URL` to reach the backend.
+For local web development, Vite now proxies `/api/*` to `http://localhost:3000`.
+
+Local dev flow:
+
+- Start backend on port `3000`
+- Run frontend with `npm run dev`
+- Frontend requests to `/api/*` are forwarded to backend automatically
 
 Example:
 

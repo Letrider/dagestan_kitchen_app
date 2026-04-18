@@ -1,7 +1,7 @@
 import { IonRouterOutlet } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Route } from "react-router-dom";
-import { SideMenu } from "../../components/main";
+import { DishModalHost, SideMenu } from "../../components/main";
 import {
 	ChooseLanguage,
 	Dish,
@@ -35,6 +35,7 @@ const AppRouter = () => {
 					<InitialRoute />
 				</Route>
 			</IonRouterOutlet>
+			<DishModalHost />
 		</IonReactRouter>
 	);
 };

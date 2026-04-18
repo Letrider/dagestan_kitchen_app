@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { DishMedia } from "../../../shared/types";
 import { Arrows } from "../arrows";
 import s from "./DishImageWithArrows.module.scss";
-import { dishArrowsConfig } from "./utils/dishArrowsConfig";
 
 interface NearDataItem {
 	title: string;
@@ -11,17 +11,18 @@ interface NearDataItem {
 
 interface Props {
 	tab: "recipe" | "near";
-	img: string;
-	dish: keyof typeof dishArrowsConfig;
+	media?: DishMedia;
+	imageSrc?: string;
 	nearData?: NearDataItem[];
 }
 
-export const DishImageWithArrows = ({ tab, img, dish, nearData = [] }: Props) => {
-	const arrows = dishArrowsConfig[dish] || [];
+export const DishImageWithArrows = ({ tab, media, imageSrc, nearData = [] }: Props) => {
+	const arrows = media?.arrows ?? [];
+	const image = media?.image ?? imageSrc ?? "";
 
 	return (
 		<div className={s.imageContainer}>
-			<img className={`${s.dishImage} ${tab === "near" ? s.near : ""}`} src={img} alt="Dish" />
+			<img className={`${s.dishImage} ${tab === "near" ? s.near : ""}`} src={image} alt="Dish" />
 
 			<AnimatePresence mode="sync">
 				{tab === "near" && nearData.length > 0 && (
@@ -46,7 +47,7 @@ export const DishImageWithArrows = ({ tab, img, dish, nearData = [] }: Props) =>
 			<AnimatePresence mode="sync">
 				{tab === "recipe" &&
 					arrows.map((arrow, i) => {
-						const ArrowComponent = Arrows[arrow.arrowComponent];
+						const ArrowComponent = Arrows[arrow.arrowComponent as keyof typeof Arrows];
 						return (
 							<motion.div
 								key={arrow.id}

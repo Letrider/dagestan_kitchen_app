@@ -1,0 +1,25 @@
+name: Deploy Backend
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'letrider' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/home/letrider/dagestan_kitchen_app' }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
+          DEPLOY_KEY: ~/.ssh/deploy_key
+        run: npm run deploy:backend

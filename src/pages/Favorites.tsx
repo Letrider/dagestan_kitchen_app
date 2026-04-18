@@ -1,16 +1,14 @@
 import { IonContent, IonPage } from '@ionic/react';
 import { useMemo } from 'react';
 import { DishItem, Header } from '../components/main';
-import { productsByLang } from '../shared/data/products';
+import { useDishes } from '../shared/hooks/api/use-dishes';
 import { useDishEngagement } from '../shared/hooks/use-dish-engagement';
-import { useI18nLanguage } from '../shared/hooks/use-i18n-language';
 import { useNavigateDish } from '../shared/hooks/use-navigate-dish';
 import { i18n } from '../shared/i18n/i18n';
 import s from './Favorites.module.scss';
 
 export const Favorites = () => {
-	const lang = useI18nLanguage();
-	const dishes = productsByLang[lang];
+	const { dishes } = useDishes();
 	const { goBack } = useNavigateDish();
 	const { favoriteIds, isFavorite, toggleFavorite } = useDishEngagement(
 		dishes.map((dish) => dish.id),
