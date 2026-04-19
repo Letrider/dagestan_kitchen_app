@@ -19,7 +19,7 @@ import { DishListPage } from "../../pages/dish-list";
 import { HomePage } from "../../pages/home/HomePage";
 import { InitialRoute, pageTransitionAnimation } from "./index";
 
-const getDishIdFromDeepLink = (urlValue: string) => {
+const getRouteFromDeepLink = (urlValue: string) => {
 	try {
 		const url = new URL(urlValue);
 
@@ -28,11 +28,25 @@ const getDishIdFromDeepLink = (urlValue: string) => {
 		}
 
 		if (url.hostname === "dish") {
-			return decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+			const pathParts = url.pathname.split("/").filter(Boolean);
+			const dishId = pathParts[0];
+
+			if (!dishId) {
+				return null;
+			}
+
+			const encodedDishId = encodeURIComponent(decodeURIComponent(dishId));
+			return pathParts[1] === "cook" ? `/dish/${encodedDishId}/cook` : `/dish/${encodedDishId}`;
 		}
 
-		const dishMatch = url.pathname.match(/\/dish\/([^/]+)/);
-		return dishMatch?.[1] ? decodeURIComponent(dishMatch[1]) : null;
+		const dishMatch = url.pathname.match(/\/dish\/([^/]+)(\/cook)?/);
+
+		if (!dishMatch?.[1]) {
+			return null;
+		}
+
+		const encodedDishId = encodeURIComponent(decodeURIComponent(dishMatch[1]));
+		return dishMatch[2] ? `/dish/${encodedDishId}/cook` : `/dish/${encodedDishId}`;
 	} catch {
 		return null;
 	}
@@ -47,13 +61,13 @@ const AppDeepLinkHandler = () => {
 				return;
 			}
 
-			const dishId = getDishIdFromDeepLink(urlValue);
+			const route = getRouteFromDeepLink(urlValue);
 
-			if (!dishId) {
+			if (!route) {
 				return;
 			}
 
-			router.push(`/dish/${encodeURIComponent(dishId)}`, "forward");
+			router.push(route, "forward");
 		};
 
 		void CapacitorApp.getLaunchUrl().then((launchUrl) => openDeepLink(launchUrl?.url));

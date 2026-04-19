@@ -39,13 +39,13 @@ export const getSecondsPerRecipeStep = (totalMinutes: number | null, stepsCount:
 export const getRecipeStepSeconds = (
 	totalMinutes: number | null,
 	stepsCount: number,
-	stepMinutes: readonly number[] | undefined,
+	stepSeconds: readonly number[] | undefined,
 	stepIndex: number,
 ) => {
-	const stepMinute = stepMinutes?.[stepIndex];
+	const stepSecond = stepSeconds?.[stepIndex];
 
-	if (typeof stepMinute === 'number' && Number.isFinite(stepMinute) && stepMinute > 0) {
-		return Math.max(60, Math.round(stepMinute * 60));
+	if (typeof stepSecond === 'number' && Number.isFinite(stepSecond) && stepSecond > 0) {
+		return Math.max(1, Math.round(stepSecond));
 	}
 
 	return getSecondsPerRecipeStep(totalMinutes, stepsCount);

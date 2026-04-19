@@ -23,7 +23,7 @@ model Dish {
   imgClass    String
   info        String?
   steps       String[]
-  stepMinutes Int[]        @default([])
+  stepSeconds Int[]        @default([])
   ingredients String[]
   rate        Int?
   favorites   Favorite[]

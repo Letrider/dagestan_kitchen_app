@@ -8,6 +8,7 @@ import { useDish } from "../entities/dish";
 import { useDishRecipeServings } from "../components/sub/DishRecipe/hooks/use-dish-recipe-servings";
 import { useDishRecipeTimer } from "../components/sub/DishRecipe/hooks/use-dish-recipe-timer";
 import { i18n } from "../shared/i18n/i18n";
+import { CookingLiveActivity } from "../shared/native/cooking-live-activity";
 import { formatRecipeTimer, getRecipeStepSeconds } from "../shared/utils/recipe";
 import s from "./CookMode.module.scss";
 
@@ -43,7 +44,7 @@ export const CookMode = () => {
 		img: "",
 		imgClass: "",
 		steps: [],
-		stepMinutes: [],
+		stepSeconds: [],
 		ingredients: [],
 		rate: 0,
 		persons: 1,
@@ -64,7 +65,7 @@ export const CookMode = () => {
 		img: "",
 		imgClass: "",
 		steps: [],
-		stepMinutes: [],
+		stepSeconds: [],
 		ingredients: [],
 		rate: 0,
 		persons: 1,
@@ -75,15 +76,31 @@ export const CookMode = () => {
 	const totalSteps = Math.max(steps.length, 1);
 	const currentStepText = steps[activeStepIndex] ?? i18n.cookModeNoSteps;
 	const currentStepSeconds = useMemo(
-		() => getRecipeStepSeconds(dish?.time ?? 0, steps.length, dish?.stepMinutes, activeStepIndex),
-		[dish?.stepMinutes, dish?.time, activeStepIndex, steps.length],
+		() => getRecipeStepSeconds(dish?.time ?? 0, steps.length, dish?.stepSeconds, activeStepIndex),
+		[dish?.stepSeconds, dish?.time, activeStepIndex, steps.length],
 	);
-	const currentStepMinutes = Math.max(1, Math.round(currentStepSeconds / 60));
 	const progress = useMemo(
 		() => Math.round(((activeStepIndex + 1) / totalSteps) * 100),
 		[activeStepIndex, totalSteps],
 	);
 	const isLastStep = activeStepIndex >= steps.length - 1;
+	const liveActivityPayload = useMemo(() => {
+		if (!dish) {
+			return null;
+		}
+
+		return {
+			dishId: dish.id,
+			dishName: dish.name,
+			stepText: currentStepText,
+			stepIndex: activeStepIndex,
+			totalSteps,
+			timeLeftSeconds: timeLeft,
+			stepDurationSeconds: currentStepSeconds,
+			isRunning: isTimerRunning,
+			deepLink: `dagestankitchen://dish/${encodeURIComponent(dish.id)}/cook`,
+		};
+	}, [activeStepIndex, currentStepSeconds, currentStepText, dish, isTimerRunning, timeLeft, totalSteps]);
 
 	useEffect(() => {
 		let wakeLock: WakeLockSentinel | null = null;
@@ -112,7 +129,27 @@ export const CookMode = () => {
 		};
 	}, []);
 
+	useEffect(() => {
+		if (!liveActivityPayload) {
+			return;
+		}
+
+		void CookingLiveActivity.update(liveActivityPayload);
+	}, [liveActivityPayload]);
+
+	useEffect(() => {
+		if (!dish) {
+			return;
+		}
+
+		return () => {
+			void CookingLiveActivity.end();
+		};
+	}, [dish?.id]);
+
 	const goBack = () => {
+		void CookingLiveActivity.end();
+
 		if (router.canGoBack()) {
 			router.goBack();
 			return;
@@ -124,6 +161,7 @@ export const CookMode = () => {
 	const goNext = () => {
 		if (isLastStep) {
 			resetTimer();
+			void CookingLiveActivity.end();
 			goBack();
 			return;
 		}
@@ -177,7 +215,7 @@ export const CookMode = () => {
 					<section className={s.stepCard}>
 						<div className={s.stepMeta}>
 							<div className={s.stepBadge}>{i18n.cookModeCurrentStep}</div>
-							<div className={s.stepTimeBadge}>{i18n.cookModeStepTime}: {currentStepMinutes} {i18n.minute}</div>
+							<div className={s.stepTimeBadge}>{i18n.cookModeStepTime}: {formatRecipeTimer(currentStepSeconds)}</div>
 						</div>
 						<motion.p
 							key={activeStepIndex}
