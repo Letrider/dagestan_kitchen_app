@@ -1,0 +1,242 @@
+.content {
+	--background: #fff;
+}
+
+.page {
+	min-height: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: vh(16);
+	padding: calc(env(safe-area-inset-top, 0px) + vh(16)) vh(20) calc(env(safe-area-inset-bottom, 0px) + vh(24));
+	font-family: 'Montserrat', 'Roboto', 'sans-serif', 'system-ui', '.AppleSystemUIFont';
+	color: #282828;
+}
+
+.loading {
+	min-height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: 'Montserrat', 'Roboto', 'sans-serif', 'system-ui', '.AppleSystemUIFont';
+	font-size: vh(16);
+	font-weight: 700;
+	color: #282828;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: vh(12);
+
+	span {
+		display: block;
+		margin-bottom: vh(4);
+		font-size: vh(12);
+		font-weight: 700;
+		color: #FF734A;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: vh(22);
+		line-height: 1.12;
+		font-weight: 900;
+	}
+}
+
+.progressSection,
+.stepCard,
+.timerCard,
+.ingredients {
+	border: vh(1) solid #000;
+	border-radius: vh(18);
+	background: linear-gradient(94deg, #F5F6FF 0%, #EBEEFF 100%);
+	box-shadow: vh(4) vh(4) 0 rgba(0, 0, 0, 0.22);
+}
+
+.progressSection {
+	padding: vh(14);
+}
+
+.progressTop {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: vh(10);
+	font-size: vh(13);
+	font-weight: 800;
+}
+
+.progressTrack {
+	width: 100%;
+	height: vh(9);
+	border-radius: vh(999);
+	background: rgba(0, 0, 0, 0.1);
+	overflow: hidden;
+}
+
+.progressBar {
+	height: 100%;
+	border-radius: inherit;
+	background: #FF734A;
+}
+
+.stepCard {
+	flex: 1;
+	min-height: vh(230);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: vh(16);
+	padding: vh(18);
+
+	p {
+		margin: 0;
+		font-size: vh(23);
+		line-height: 1.34;
+		font-weight: 800;
+	}
+}
+
+.stepBadge {
+	width: fit-content;
+	padding: vh(6) vh(11);
+	border-radius: vh(999);
+	border: vh(1) solid rgba(255, 115, 74, 0.34);
+	background: rgba(255, 115, 74, 0.13);
+	color: #FF734A;
+	font-size: vh(12);
+	font-weight: 800;
+}
+
+.stepMeta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: vh(8);
+}
+
+.stepTimeBadge {
+	width: fit-content;
+	padding: vh(6) vh(11);
+	border-radius: vh(999);
+	border: vh(1) solid rgba(40, 40, 40, 0.16);
+	background: rgba(255, 255, 255, 0.72);
+	color: rgba(40, 40, 40, 0.72);
+	font-size: vh(12);
+	font-weight: 800;
+}
+
+.timerCard {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: vh(12);
+	padding: vh(14);
+
+	span {
+		display: block;
+		margin-bottom: vh(4);
+		font-size: vh(12);
+		font-weight: 700;
+		color: rgba(40, 40, 40, 0.68);
+	}
+
+	strong {
+		font-size: vh(34);
+		line-height: 1;
+		font-weight: 900;
+	}
+}
+
+.timerActions,
+.navigation,
+.servingsControls {
+	display: flex;
+	align-items: center;
+	gap: vh(8);
+}
+
+.timerActions {
+	flex-direction: column;
+
+	button {
+		width: vh(92);
+	}
+}
+
+.navigation {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+}
+
+.timerActions button,
+.navigation button,
+.servingsControls button {
+	border: vh(1) solid #000;
+	border-radius: vh(8);
+	background: #FF734A;
+	color: #fff;
+	min-height: vh(42);
+	padding: vh(9) vh(12);
+	font-size: vh(13);
+	font-weight: 800;
+	box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.18);
+	touch-action: manipulation;
+
+	&:disabled {
+		color: rgba(40, 40, 40, 0.44);
+		background: #e8e9f2;
+		border-color: rgba(0, 0, 0, 0.16);
+		box-shadow: none;
+	}
+}
+
+.navigation button:first-child,
+.timerActions button:last-child {
+	background: #fff;
+	color: #282828;
+}
+
+.ingredients {
+	padding: vh(14);
+
+	ul {
+		margin: vh(12) 0 0;
+		padding-inline-start: vh(20);
+		font-size: vh(14);
+		line-height: 1.42;
+	}
+}
+
+.ingredientsHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: vh(12);
+
+	h2 {
+		margin: 0;
+		font-size: vh(16);
+		font-weight: 900;
+	}
+}
+
+.servingsControls {
+	span {
+		min-width: vh(82);
+		text-align: center;
+		font-size: vh(12);
+		font-weight: 800;
+	}
+
+	button {
+		width: vh(34);
+		height: vh(34);
+		min-height: vh(34);
+		padding: 0;
+		border-radius: 50%;
+		font-size: vh(18);
+		line-height: 1;
+	}
+}

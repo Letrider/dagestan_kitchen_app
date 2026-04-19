@@ -1,16 +1,16 @@
 import { useAuth } from "../../../shared/hooks/use-auth";
+import { i18n } from "../../../shared/i18n/i18n";
 import { DishType } from "../../../shared/types";
 import { DishRecipeHeader } from "./components/DishRecipeHeader";
+import { DishRecipeIngredientsSection } from "./components/DishRecipeStepsSection";
 import { DishRecipeRatingSection } from "./components/DishRecipeRatingSection";
 import { DishRecipeShoppingListSection } from "./components/DishRecipeShoppingListSection";
-import { DishRecipeStepsSection } from "./components/DishRecipeStepsSection";
 import { ShoppingUndoDialog } from "./components/ShoppingUndoDialog";
 import s from "./DishRecipe.module.scss";
 import { useDishRecipeNavigation } from "./hooks/use-dish-recipe-navigation";
 import { useDishRecipeRating } from "./hooks/use-dish-recipe-rating";
 import { useDishRecipeServings } from "./hooks/use-dish-recipe-servings";
 import { useDishRecipeShoppingList } from "./hooks/use-dish-recipe-shopping-list";
-import { useDishRecipeTimer } from "./hooks/use-dish-recipe-timer";
 
 interface Props {
 	dish: DishType;
@@ -23,9 +23,8 @@ export const DishRecipe = ({ dish }: Props) => {
 		animate: { opacity: 1, y: 0 },
 		transition: { duration: 0.3 },
 	};
-	const { openAuthPage } = useDishRecipeNavigation();
+	const { openAuthPage, openCookMode } = useDishRecipeNavigation();
 	const { servings, scaledIngredients, decreaseServings, increaseServings } = useDishRecipeServings(dish);
-	const { activeStepIndex, timeLeft, isTimerRunning, setActiveStepIndex, toggleTimer, resetTimer } = useDishRecipeTimer(dish);
 	const {
 		shoppingList,
 		showRemoveLastAddedModal,
@@ -72,18 +71,20 @@ export const DishRecipe = ({ dish }: Props) => {
 				sectionTransition={sectionTransition}
 			/>
 
-			<DishRecipeStepsSection
+			<button
+				type="button"
+				className={s.cookModeButton}
+				onClick={() => openCookMode(dish.id)}
+			>
+				<span>{i18n.cookModeStart}</span>
+				<strong>{i18n.cookModeStartHint}</strong>
+			</button>
+
+			<DishRecipeIngredientsSection
 				scaledIngredients={scaledIngredients}
-				activeStepIndex={activeStepIndex}
-				steps={dish.steps}
-				timeLeft={timeLeft}
-				isTimerRunning={isTimerRunning}
 				hasAddedShoppingItems={hasAddedShoppingItems}
 				shoppingButtonLabel={shoppingButtonLabel}
 				onShoppingButtonClick={handleShoppingButtonClick}
-				onSelectStep={setActiveStepIndex}
-				onToggleTimer={toggleTimer}
-				onResetTimer={resetTimer}
 				sectionTransition={sectionTransition}
 			/>
 

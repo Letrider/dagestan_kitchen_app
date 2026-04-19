@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { buildApiUrl } from "../../../shared/hooks/api/api-url";
-import { buildAuthHeaders, getOrCreateAccessToken } from "../../../shared/hooks/api/auth-token";
+import { buildAuthHeaders, getOrCreateAccessToken, getStoredAccessToken } from "../../../shared/hooks/api/auth-token";
+import { useAuth } from "../../../shared/hooks/use-auth";
 import { ReactionSummary, ReactionType } from "../../../shared/types";
 
 const FAVORITES_STORAGE_KEY = "dagestan_favorite_dishes";
@@ -24,9 +25,11 @@ const toReactionSummary = (value: unknown): ReactionSummary => {
 };
 
 export const useDishEngagement = (dishIds: string[] = []) => {
+	const { isGuest, isLoading: isAuthLoading, user } = useAuth();
 	const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 	const [reactions, setReactions] = useState<Record<string, ReactionType>>({});
 	const [summary, setSummary] = useState<ReactionSummary>({});
+	const shouldSyncProfile = Boolean(user && !isGuest);
 
 	useEffect(() => {
 		try {
@@ -58,8 +61,17 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 
 	useEffect(() => {
 		const loadRemoteState = async () => {
+			if (isAuthLoading || !shouldSyncProfile) {
+				return;
+			}
+
 			try {
-				const token = await getOrCreateAccessToken();
+				const token = getStoredAccessToken();
+
+				if (!token) {
+					return;
+				}
+
 				const [favoriteRes, reactionRes] = await Promise.all([
 					fetch(buildApiUrl("/api/favorites"), {
 						headers: buildAuthHeaders(token),
@@ -95,7 +107,7 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 		};
 
 		void loadRemoteState();
-	}, []);
+	}, [isAuthLoading, shouldSyncProfile, user?.id]);
 
 	useEffect(() => {
 		const loadSummary = async () => {
@@ -153,8 +165,17 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 			return next;
 		});
 
+		if (!shouldSyncProfile) {
+			return;
+		}
+
 		try {
-			const token = await getOrCreateAccessToken();
+			const token = getStoredAccessToken();
+
+			if (!token) {
+				return;
+			}
+
 			await fetch(buildApiUrl("/api/favorites/toggle"), {
 				method: "POST",
 				headers: buildAuthHeaders(token, {
@@ -178,7 +199,12 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 			});
 
 			try {
-				const token = await getOrCreateAccessToken();
+				const token = shouldSyncProfile ? getStoredAccessToken() : await getOrCreateAccessToken();
+
+				if (!token) {
+					return;
+				}
+
 				await fetch(buildApiUrl(`/api/reactions?dishId=${dishId}`), {
 					method: "DELETE",
 					headers: buildAuthHeaders(token),
@@ -196,7 +222,12 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 		}));
 
 		try {
-			const token = await getOrCreateAccessToken();
+			const token = shouldSyncProfile ? getStoredAccessToken() : await getOrCreateAccessToken();
+
+			if (!token) {
+				return;
+			}
+
 			await fetch(buildApiUrl("/api/reactions"), {
 				method: "POST",
 				headers: buildAuthHeaders(token, {

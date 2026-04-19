@@ -10,7 +10,13 @@ export const useDishRecipeNavigation = () => {
 		router.push(path, 'forward');
 	};
 
+	const openCookMode = (dishId: string) => {
+		closeDishModal();
+		router.push(`/dish/${encodeURIComponent(dishId)}/cook`, 'forward');
+	};
+
 	return {
 		openAuthPage,
+		openCookMode,
 	};
 };

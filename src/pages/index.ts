@@ -1,4 +1,5 @@
 export * from './ChooseLanguage';
+export * from './CookMode';
 export * from './Dish';
 export * from './dish-list';
 export * from './DishList';
@@ -9,4 +10,3 @@ export * from './Home';
 export * from './Login';
 export * from './Profile';
 export * from './Register';
-

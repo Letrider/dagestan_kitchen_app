@@ -482,10 +482,82 @@
     color: rgba(0, 0, 0, 0.72);
     padding: 0;
     z-index: 2;
+    overflow: visible;
+    transition:
+        transform 180ms ease,
+        border-color 180ms ease,
+        background 180ms ease,
+        color 180ms ease;
 }
 
 .favorite-btn--active {
     border-color: #FF734A;
     color: #FF734A;
     background: rgba(255, 115, 74, 0.14);
+}
+
+.favorite-btn__heart {
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+}
+
+.favorite-btn__burst {
+    position: absolute;
+    inset: vw(-7);
+    border-radius: 999px;
+    border: vw(1) solid rgba(255, 115, 74, 0.48);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.58);
+}
+
+.favorite-btn--animate {
+    animation: favorite-pop 520ms cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.favorite-btn--animate .favorite-btn__heart {
+    animation: favorite-heart 520ms ease;
+}
+
+.favorite-btn--animate .favorite-btn__burst {
+    animation: favorite-burst 520ms ease-out;
+}
+
+@keyframes favorite-pop {
+    0% {
+        transform: scale(1);
+    }
+    38% {
+        transform: scale(1.24);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes favorite-heart {
+    0% {
+        transform: scale(1);
+    }
+    34% {
+        transform: scale(0.82);
+    }
+    64% {
+        transform: scale(1.18);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes favorite-burst {
+    0% {
+        opacity: 0.55;
+        transform: scale(0.58);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.34);
+    }
 }

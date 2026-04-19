@@ -35,3 +35,18 @@ export const formatRecipeTimer = (seconds: number) => {
 
 export const getSecondsPerRecipeStep = (totalMinutes: number | null, stepsCount: number) =>
 	Math.max(60, Math.round(((totalMinutes ?? 30) * 60) / Math.max(1, stepsCount)));
+
+export const getRecipeStepSeconds = (
+	totalMinutes: number | null,
+	stepsCount: number,
+	stepMinutes: readonly number[] | undefined,
+	stepIndex: number,
+) => {
+	const stepMinute = stepMinutes?.[stepIndex];
+
+	if (typeof stepMinute === 'number' && Number.isFinite(stepMinute) && stepMinute > 0) {
+		return Math.max(60, Math.round(stepMinute * 60));
+	}
+
+	return getSecondsPerRecipeStep(totalMinutes, stepsCount);
+};

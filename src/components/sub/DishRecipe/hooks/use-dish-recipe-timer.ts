@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { DishType } from "../../../../shared/types";
 import { clearActiveRecipeTimer, readActiveRecipeTimer, saveActiveRecipeTimer } from "../../../../shared/utils/active-recipe-timer";
-import { getSecondsPerRecipeStep } from "../../../../shared/utils/recipe";
+import { getRecipeStepSeconds } from "../../../../shared/utils/recipe";
 
 export const useDishRecipeTimer = (dish: DishType) => {
 	const [activeStepIndex, setActiveStepIndex] = useState(0);
-	const secondsPerStep = getSecondsPerRecipeStep(dish.time, dish.steps.length);
+	const secondsPerStep = getRecipeStepSeconds(dish.time, dish.steps.length, dish.stepMinutes, activeStepIndex);
 	const [timeLeft, setTimeLeft] = useState(secondsPerStep);
 	const [isTimerRunning, setIsTimerRunning] = useState(false);
 

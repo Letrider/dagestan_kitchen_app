@@ -4,6 +4,7 @@ import { DishType } from "../../../shared/types";
 import { StarIcon } from "../../icons/StarIcon/StarIcon";
 import { IonImageWithFallback } from "../../UI/IonImageWithFallback/IonImageWithFallback";
 import s from './DishItem.module.scss';
+import { useEffect, useState } from "react";
 
 type DishItemProps = DishType & {
   isFavorite?: boolean;
@@ -22,19 +23,35 @@ export const DishItem = ({
   ...props
 }: DishItemProps) => {
   const { openDish } = useNavigateDish();
+  const [isFavoriteAnimating, setIsFavoriteAnimating] = useState(false);
+
+  useEffect(() => {
+    if (!isFavoriteAnimating) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => setIsFavoriteAnimating(false), 520);
+    return () => window.clearTimeout(timeoutId);
+  }, [isFavoriteAnimating]);
 
   return (
     <div onClick={() => openDish(id)} className={s['list__item']} {...props}>
       <button
         type="button"
-        className={`${s['favorite-btn']} ${isFavorite ? s['favorite-btn--active'] : ''}`}
+        className={[
+          s['favorite-btn'],
+          isFavorite ? s['favorite-btn--active'] : '',
+          isFavoriteAnimating ? s['favorite-btn--animate'] : '',
+        ].filter(Boolean).join(' ')}
         onClick={(event) => {
           event.stopPropagation();
+          setIsFavoriteAnimating(true);
           onToggleFavorite?.(id);
         }}
         aria-label={i18n.routeLovely}
       >
-        {isFavorite ? '♥' : '♡'}
+        <span className={s['favorite-btn__heart']}>{isFavorite ? '♥' : '♡'}</span>
+        <span className={s['favorite-btn__burst']} aria-hidden="true" />
       </button>
 
       <div className={s['list-container']}>
