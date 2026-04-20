@@ -26,6 +26,9 @@ type CookModeContentProps = {
 	onResetTimer: () => void;
 	onDecreaseServings: () => void;
 	onIncreaseServings: () => void;
+	shoppingButtonLabel: string;
+	hasAddedShoppingItems: boolean;
+	onAddIngredientsToShoppingList: () => void;
 };
 
 export const CookModeContent = ({
@@ -47,6 +50,9 @@ export const CookModeContent = ({
 	onResetTimer,
 	onDecreaseServings,
 	onIncreaseServings,
+	shoppingButtonLabel,
+	hasAddedShoppingItems,
+	onAddIngredientsToShoppingList,
 }: CookModeContentProps) => (
 	<div className={s.page}>
 		<CookModeHeader dishName={dish.name} onClose={onClose} />
@@ -77,6 +83,9 @@ export const CookModeContent = ({
 			ingredients={scaledIngredients}
 			onDecreaseServings={onDecreaseServings}
 			onIncreaseServings={onIncreaseServings}
+			shoppingButtonLabel={shoppingButtonLabel}
+			hasAddedShoppingItems={hasAddedShoppingItems}
+			onAddIngredientsToShoppingList={onAddIngredientsToShoppingList}
 		/>
 	</div>
 );

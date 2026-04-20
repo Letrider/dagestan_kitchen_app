@@ -68,7 +68,6 @@ export const useDishRecipeTimer = (dish: DishType) => {
 		}
 
 		setIsTimerRunning(false);
-		window.navigator?.vibrate?.([180, 90, 180]);
 	}, [timeLeft]);
 
 	const toggleTimer = () => {

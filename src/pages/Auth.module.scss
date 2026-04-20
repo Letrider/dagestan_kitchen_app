@@ -1,35 +1,43 @@
 .body {
 	position: relative;
 	min-height: 100%;
-	padding: vh(80) vh(16) vh(140);
+	padding: calc(env(safe-area-inset-top, 0px) + vh(28)) vh(18) calc(env(safe-area-inset-bottom, 0px) + vh(96));
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: vh(18);
+	gap: vh(13);
 	background: #fff;
 }
 
+.closeBtn {
+	position: absolute;
+	top: calc(env(safe-area-inset-top, 0px) + vh(14));
+	left: vh(18);
+	z-index: 2;
+}
+
 .logoContainer {
-	width: vh(140);
-	height: vh(140);
-	border-radius: vh(40);
+	width: vh(104);
+	height: vh(104);
+	border-radius: vh(30);
 	background: #ff8a68;
+	margin-top: vh(20);
 }
 
 .title {
 	margin: 0;
-	font-size: vh(32);
+	font-size: vh(26);
 	font-weight: 700;
 	text-align: center;
 }
 
 .card {
 	width: 100%;
-	max-width: vh(340);
-	border-radius: vh(16);
+	max-width: vh(312);
+	border-radius: vh(14);
 	display: flex;
 	flex-direction: column;
-	gap: vh(20);
+	gap: vh(13);
 }
 
 .subtitle {
@@ -43,24 +51,24 @@
 .field {
 	display: flex;
 	flex-direction: column;
-	gap: vh(6);
+	gap: vh(5);
 
 	
 	span {
-		font-size: vh(16);
+		font-size: vh(13);
 		font-weight: 600;
 		color: rgba(0, 0, 0, 0.62);
-		padding-left: vh(15);
+		padding-left: vh(12);
 	}
 
 	input {
 		border: vh(1) solid #c6c6c6;
-		border-radius: vh(15);
+		border-radius: vh(12);
 		background: linear-gradient(120deg, #EBEBEB, #EBEEFF);
-		padding: vh(26);
-		height: vh(70);
+		padding: vh(15) vh(16);
+		height: vh(52);
 		font-weight: 500;
-		font-size: vh(18);
+		font-size: vh(15);
 		outline: none;
 	}
 }
@@ -79,13 +87,13 @@
 	position: absolute;
 	left: 50%;
 	transform: translateX(-50%);
-	bottom: vh(64);
-	width: vh(340);
-	height: vh(50);
+	bottom: calc(env(safe-area-inset-bottom, 0px) + vh(34));
+	width: min(calc(100% - vh(36)), vh(312));
+	height: vh(46);
 	border-radius: vh(10);
 	border: none;
-	font-size: vh(18);
-	font-weight: 500;
+	font-size: vh(15);
+	font-weight: 700;
 	background: #ff734a;
 	color: #fff;
 
@@ -99,18 +107,18 @@
 	justify-content: center;
 	align-items: center;
 	gap: vh(8);
-	font-size: vh(14);
+	font-size: vh(12);
 	color: rgba(0, 0, 0, 0.7);
 
 	span {
-		font-size: vh(16);
+		font-size: vh(13);
 		color: rgba(0, 0, 0, 0.62);
 	}
 
 	button {
 		background: transparent;
 		border: none;
-		font-size: vh(16);
+		font-size: vh(13);
 		font-weight: 600;
 		color: #ff734a;
 	}

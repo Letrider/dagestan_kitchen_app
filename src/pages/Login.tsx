@@ -1,5 +1,7 @@
 import { IonContent, IonPage, useIonRouter } from '@ionic/react';
 import { FormEvent, useState } from 'react';
+import { CircleButton } from '../components/UI/CircleButton/CircleButton';
+import { CloseIcon } from '../components/icons/CloseIcon/CloseIcon';
 import { LogoIcon } from '../components/icons/LogoIcon/LogoIcon';
 import { useAuth } from '../shared/hooks/use-auth';
 import { i18n } from '../shared/i18n/i18n';
@@ -12,6 +14,15 @@ export const Login = () => {
 	const [password, setPassword] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState('');
+
+	const closeAuthPage = () => {
+		if (router.canGoBack()) {
+			router.goBack();
+			return;
+		}
+
+		router.push('/profile', 'back', 'replace');
+	};
 
 	const handleSubmit = async (event: FormEvent) => {
 		event.preventDefault();
@@ -32,8 +43,11 @@ export const Login = () => {
 		<IonPage data-route="/login">
 			<IonContent fullscreen>
 				<div className={s.body}>
+					<CircleButton className={s.closeBtn} size="sm" onClick={closeAuthPage}>
+						<CloseIcon width={16} height={16} />
+					</CircleButton>
 					<div className={s.logoContainer}>
-						<LogoIcon />
+						<LogoIcon width={104} height={104} />
 					</div>
 					<h1 className={s.title}>{i18n.authLoginTitle}</h1>
 

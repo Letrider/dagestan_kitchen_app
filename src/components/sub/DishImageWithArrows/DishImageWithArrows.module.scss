@@ -47,6 +47,28 @@
 	}
 }
 
+.arrowFallback {
+	@extend .arrowBase;
+	right: vh(20);
+	top: vh(20);
+	width: vh(140);
+	min-height: vh(100);
+	align-items: flex-end;
+
+	h1 {
+		padding: vh(4) vh(8);
+		border-radius: vh(999);
+		background: rgba(255, 255, 255, 0.78);
+		border: vh(1) solid rgba(0, 0, 0, 0.12);
+		font-weight: 800;
+	}
+
+	svg {
+		width: vh(110);
+		height: vh(90);
+	}
+}
+
 .chudu-arrowA {
 	@extend .arrowBase;
 	bottom: vh(15);

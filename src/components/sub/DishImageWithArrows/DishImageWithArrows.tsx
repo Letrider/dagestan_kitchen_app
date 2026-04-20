@@ -48,9 +48,10 @@ export const DishImageWithArrows = ({ tab, media, imageSrc, nearData = [] }: Pro
 				{tab === "recipe" &&
 					arrows.map((arrow, i) => {
 						const ArrowComponent = Arrows[arrow.arrowComponent as keyof typeof Arrows];
-						const arrowClassName = s[arrow.className];
+						const arrowClassName = s[arrow.className] ?? s.arrowFallback;
+						const labelPosition = arrow.labelPosition ?? (i % 2 === 0 ? "after" : "before");
 
-						if (!ArrowComponent || !arrowClassName) {
+						if (!ArrowComponent) {
 							return null;
 						}
 
@@ -58,14 +59,15 @@ export const DishImageWithArrows = ({ tab, media, imageSrc, nearData = [] }: Pro
 							<motion.div
 								key={arrow.id}
 								className={`${s.arrowBase} ${arrowClassName}`}
+								aria-label={arrow.label}
 								initial={arrow.animation.initial}
 								animate={arrow.animation.animate}
 								exit={arrow.animation.exit}
 								transition={{ duration: arrow.animation.duration, ease: "easeInOut" }}
 							>
-								{i === 1 && <h1>{arrow.label}</h1>}
+								{labelPosition === "before" && <h1>{arrow.label}</h1>}
 								<ArrowComponent />
-								{i === 0 && <h1>{arrow.label}</h1>}
+								{labelPosition === "after" && <h1>{arrow.label}</h1>}
 							</motion.div>
 						);
 					})}

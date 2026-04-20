@@ -1,6 +1,7 @@
 import { IonContent, IonPage, useIonRouter } from "@ionic/react";
 import { useCallback, useMemo, useState } from "react";
 import { useParams } from "react-router";
+import { useDishRecipeShoppingList } from "../components/sub/DishRecipe/hooks/use-dish-recipe-shopping-list";
 import { useDishEngagement } from "../features/dish-engagement";
 import { CookingLiveActivity } from "../shared/native/cooking-live-activity";
 import { ReactionType } from "../shared/types";
@@ -11,6 +12,7 @@ import {
 	CookModeLoading,
 	useCookModeData,
 	useCookModeLiveActivity,
+	useCookModeStepAlerts,
 	useCookModeWakeLock,
 } from "../widgets/cook-mode";
 import s from "../widgets/cook-mode/ui/CookModeContent.module.scss";
@@ -29,6 +31,7 @@ export const CookMode = () => {
 		timerState,
 		totalSteps,
 		currentStepText,
+		nextStepText,
 		currentStepSeconds,
 		progress,
 		isLastStep,
@@ -36,10 +39,29 @@ export const CookMode = () => {
 	} = useCookModeData(dishId);
 	const engagementDishIds = useMemo(() => (dish ? [dish.id] : []), [dish]);
 	const { getReaction, setReaction, isAuthRequiredOpen, closeAuthRequired } = useDishEngagement(engagementDishIds);
+	const {
+		addIngredientsToShoppingList,
+		hasAddedShoppingItems,
+		shoppingButtonLabel,
+	} = useDishRecipeShoppingList({
+		dishId,
+		dishName: dish?.name ?? "",
+		scaledIngredients: servingsState.scaledIngredients,
+	});
 	const selectedRating = dish ? getReaction(dish.id) : undefined;
 
 	useCookModeWakeLock();
 	useCookModeLiveActivity(liveActivityPayload, dish?.id);
+	useCookModeStepAlerts({
+		dishName: dish?.name ?? "",
+		activeStepIndex: timerState.activeStepIndex,
+		totalSteps,
+		timeLeft: timerState.timeLeft,
+		isTimerRunning: timerState.isTimerRunning,
+		currentStepText,
+		nextStepText,
+		isLastStep,
+	});
 
 	const goBack = useCallback(() => {
 		void CookingLiveActivity.end();
@@ -107,6 +129,9 @@ export const CookMode = () => {
 					onResetTimer={timerState.resetTimer}
 					onDecreaseServings={servingsState.decreaseServings}
 					onIncreaseServings={servingsState.increaseServings}
+					shoppingButtonLabel={shoppingButtonLabel}
+					hasAddedShoppingItems={hasAddedShoppingItems}
+					onAddIngredientsToShoppingList={addIngredientsToShoppingList}
 				/>
 				{isCompletionOpen && (
 					<CookModeCompletionOverlay

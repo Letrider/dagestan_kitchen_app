@@ -4,10 +4,13 @@ export type CookingLiveActivityPayload = {
 	dishId: string;
 	dishName: string;
 	stepText: string;
+	nextStepText: string;
 	stepIndex: number;
 	totalSteps: number;
 	timeLeftSeconds: number;
 	stepDurationSeconds: number;
+	recipeProgress: number;
+	stepProgress: number;
 	isRunning: boolean;
 	deepLink: string;
 };

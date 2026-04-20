@@ -9,6 +9,7 @@ import { DishImageWithArrows } from "../../sub/DishImageWithArrows/DishImageWith
 import { DishRecipe } from "../../sub/DishRecipe/DishRecipe";
 import { DishTabs } from "../../sub/DishTabs/DishTabs";
 import { MapView } from "../map/Map";
+import { DishOrderGuide } from "./DishOrderGuide";
 import { useDishDetailsLayout, useDishDetailsTab } from "./hooks";
 
 type DishDetailsContentProps = {
@@ -56,7 +57,12 @@ export const DishDetailsContent = ({
 							tab={tab}
 						/>
 						<DishTabs tab={tab} setTab={setTab} nearDisabled />
-						{tab === "recipe" && <DishRecipe dish={dish} />}
+						{tab === "recipe" && (
+							<>
+								<DishOrderGuide dish={dish} />
+								<DishRecipe dish={dish} />
+							</>
+						)}
 					</div>
 				</IonContent>
 			</IonModal>
@@ -79,7 +85,12 @@ export const DishDetailsContent = ({
 					tab={tab}
 				/>
 				<DishTabs tab={tab} setTab={setTab} nearDisabled />
-				{tab === "recipe" && <DishRecipe dish={dish} />}
+				{tab === "recipe" && (
+					<>
+						<DishOrderGuide dish={dish} />
+						<DishRecipe dish={dish} />
+					</>
+				)}
 				<AnimatePresence mode="wait">
 					{tab === "near" && (
 						<motion.div

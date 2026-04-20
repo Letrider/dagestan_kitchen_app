@@ -32,6 +32,7 @@ export const useCookModeData = (dishId: string) => {
 	const steps = dish?.steps ?? [];
 	const totalSteps = Math.max(steps.length, 1);
 	const currentStepText = steps[timerState.activeStepIndex] ?? i18n.cookModeNoSteps;
+	const nextStepText = steps[timerState.activeStepIndex + 1] ?? "";
 	const currentStepSeconds = useMemo(
 		() => getRecipeStepSeconds(dish?.time ?? 0, steps.length, dish?.stepSeconds, timerState.activeStepIndex),
 		[dish?.stepSeconds, dish?.time, steps.length, timerState.activeStepIndex],
@@ -50,10 +51,13 @@ export const useCookModeData = (dishId: string) => {
 			dishId: dish.id,
 			dishName: dish.name,
 			stepText: currentStepText,
+			nextStepText,
 			stepIndex: timerState.activeStepIndex,
 			totalSteps,
 			timeLeftSeconds: timerState.timeLeft,
 			stepDurationSeconds: currentStepSeconds,
+			recipeProgress: Math.min(1, Math.max(0, (timerState.activeStepIndex + 1) / totalSteps)),
+			stepProgress: Math.min(1, Math.max(0, (currentStepSeconds - timerState.timeLeft) / currentStepSeconds)),
 			isRunning: timerState.isTimerRunning,
 			deepLink: `dagestankitchen://dish/${encodeURIComponent(dish.id)}/cook`,
 		};
@@ -61,6 +65,7 @@ export const useCookModeData = (dishId: string) => {
 		currentStepSeconds,
 		currentStepText,
 		dish,
+		nextStepText,
 		timerState.activeStepIndex,
 		timerState.isTimerRunning,
 		timerState.timeLeft,
@@ -74,6 +79,7 @@ export const useCookModeData = (dishId: string) => {
 		steps,
 		totalSteps,
 		currentStepText,
+		nextStepText,
 		currentStepSeconds,
 		progress,
 		isLastStep,

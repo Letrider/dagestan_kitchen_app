@@ -12,6 +12,7 @@ export type DishArrowConfig = {
 	label: string;
 	className: string;
 	arrowComponent: string;
+	labelPosition?: "before" | "after";
 	animation: DishArrowAnimation;
 };
 

@@ -186,6 +186,7 @@ export const useDishRecipeShoppingList = ({
 		showRemoveLastAddedModal,
 		hasAddedShoppingItems: lastAddedShoppingIds.length > 0,
 		shoppingButtonLabel: lastAddedShoppingIds.length ? i18n.addedToShoppingList : i18n.addToShoppingList,
+		addIngredientsToShoppingList,
 		handleShoppingButtonClick,
 		toggleShoppingItem,
 		clearCheckedItems,

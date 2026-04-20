@@ -10,6 +10,7 @@ export type DishArrowConfig = {
   label: string;
   className: string;
   arrowComponent: string;
+  labelPosition?: 'before' | 'after';
   animation: DishArrowAnimation;
 };
 
@@ -24,6 +25,7 @@ const createChuduArrows = (fillingLabel: string): DishArrowConfig[] => [
     label: 'тесто',
     className: 'chudu-arrowA',
     arrowComponent: 'ArrowFromCenterToBottomLeft',
+    labelPosition: 'after',
     animation: {
       initial: { x: -100, opacity: 0 },
       animate: { x: 0, opacity: 1 },
@@ -36,6 +38,7 @@ const createChuduArrows = (fillingLabel: string): DishArrowConfig[] => [
     label: fillingLabel,
     className: 'chudu-arrowB',
     arrowComponent: 'ArrowFromCenterToTopRight',
+    labelPosition: 'before',
     animation: {
       initial: { x: 100, opacity: 0 },
       animate: { x: 0, opacity: 1 },
@@ -96,7 +99,7 @@ export const dishMediaMap: Record<string, DishMedia> = {
   },
   chepalgash_cottage_cheese: {
     image: '/images/food/chudu-full.png',
-    arrows: [],
+    arrows: createChuduArrows('творог и зелень'),
   },
   kebab: {
     image: '/images/food/kebab-full.png',
@@ -124,8 +127,8 @@ export const dishMediaMap: Record<string, DishMedia> = {
     arrows: createChuduArrows('картофель'),
   },
   chepalgash: {
-    image: '/images/food/chepalgash-full.png',
-    arrows: [],
+    image: '/images/food/chudu-full.png',
+    arrows: createChuduArrows('творог'),
   },
   urbech: {
     image: '/images/food/urbech-full.png',
