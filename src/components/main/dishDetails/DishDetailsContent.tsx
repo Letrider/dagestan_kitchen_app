@@ -2,6 +2,7 @@ import s from "@/pages/Dish.module.scss";
 import { i18n } from "@/shared/i18n/i18n";
 import { IonContent, IonModal } from "@ionic/react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { CircleButton } from "../../UI/CircleButton/CircleButton";
 import { CloseIcon } from "../../icons/CloseIcon/CloseIcon";
 import { CategoriesInfo } from "../../sub/CategoriesInfo/CategoriesInfo";
@@ -27,6 +28,24 @@ export const DishDetailsContent = ({
 }: DishDetailsContentProps) => {
 	const { tab, setTab, dish, nearDataState } = useDishDetailsTab(dishId);
 	const { contentClassName, isSheet } = useDishDetailsLayout(className, variant);
+	const pageContentRef = useRef<HTMLIonContentElement | null>(null);
+	const sheetContentRef = useRef<HTMLIonContentElement | null>(null);
+
+	useEffect(() => {
+		const content = isSheet ? sheetContentRef.current : pageContentRef.current;
+
+		if (!content) {
+			return;
+		}
+
+		const timeoutId = window.setTimeout(() => {
+			void content.scrollToTop(0);
+		}, 0);
+
+		return () => {
+			window.clearTimeout(timeoutId);
+		};
+	}, [dishId, isSheet]);
 
 	if (!dish) {
 		return null;
@@ -47,7 +66,7 @@ export const DishDetailsContent = ({
 				backdropDismiss={true}
 				className={contentClassName}
 			>
-				<IonContent scrollY={true}>
+				<IonContent ref={sheetContentRef} scrollY={true}>
 					<div className={s.body}>
 						<CategoriesInfo categories={dish.categories} />
 						<DishImageWithArrows
@@ -70,7 +89,7 @@ export const DishDetailsContent = ({
 	}
 
 	return (
-		<IonContent fullscreen={true} scrollY={true} className={contentClassName}>
+		<IonContent ref={pageContentRef} fullscreen={true} scrollY={true} className={contentClassName}>
 			<header className={s['dishHeader']}>
 				<CircleButton size="sm" onClick={onClose}>
 					<CloseIcon width={16} height={16} />

@@ -1,0 +1,45 @@
+{
+  "id": "example_dish_id",
+  "name": "Название блюда на русском",
+  "categories": ["традиционное", "мясо"],
+  "time": 60,
+  "imgClass": "Traditional_FULL",
+  "info": "Короткое описание блюда на русском.",
+  "orderPhraseRu": "Здравствуйте, можно пожалуйста название блюда?",
+  "ingredients": [
+    "Ингредиент - 100 г"
+  ],
+  "steps": [
+    "Первый шаг приготовления."
+  ],
+  "stepSeconds": [
+    300
+  ],
+  "rate": 5,
+  "translations": [
+    {
+      "dishId": "example_dish_id",
+      "language": "en",
+      "name": "Dish name in English",
+      "info": "Short English description.",
+      "ingredients": [
+        "Ingredient - 100 g"
+      ],
+      "steps": [
+        "First cooking step."
+      ]
+    },
+    {
+      "dishId": "example_dish_id",
+      "language": "fr",
+      "name": "Nom du plat en français",
+      "info": "Courte description en français.",
+      "ingredients": [
+        "Ingrédient - 100 g"
+      ],
+      "steps": [
+        "Première étape de préparation."
+      ]
+    }
+  ]
+}

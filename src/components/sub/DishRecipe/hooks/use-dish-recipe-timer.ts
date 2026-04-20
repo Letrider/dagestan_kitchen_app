@@ -1,3 +1,4 @@
+import { App as CapacitorApp } from "@capacitor/app";
 import { useEffect, useState } from "react";
 import { DishType } from "../../../../shared/types";
 import { clearActiveRecipeTimer, readActiveRecipeTimer, saveActiveRecipeTimer } from "../../../../shared/utils/active-recipe-timer";
@@ -9,42 +10,87 @@ export const useDishRecipeTimer = (dish: DishType) => {
 	const [timeLeft, setTimeLeft] = useState(secondsPerStep);
 	const [isTimerRunning, setIsTimerRunning] = useState(false);
 
+	const syncTimerFromStorage = () => {
+		const activeTimer = readActiveRecipeTimer();
+
+		if (!activeTimer || activeTimer.dishId !== dish.id) {
+			return false;
+		}
+
+		setActiveStepIndex(activeTimer.stepIndex);
+		setTimeLeft(activeTimer.timeLeft);
+		setIsTimerRunning(activeTimer.isRunning);
+		return true;
+	};
+
 	useEffect(() => {
+		const activeTimer = readActiveRecipeTimer();
+
+		if (activeTimer?.dishId === dish.id && activeTimer.stepIndex === activeStepIndex) {
+			return;
+		}
+
 		setTimeLeft(secondsPerStep);
 		setIsTimerRunning(false);
-	}, [activeStepIndex, secondsPerStep]);
+	}, [activeStepIndex, dish.id, secondsPerStep]);
 
 	useEffect(() => {
 		if (!isTimerRunning || timeLeft <= 0) {
 			return;
 		}
 
-		const timer = window.setInterval(() => {
-			setTimeLeft((current) => {
-				if (current <= 1) {
-					window.clearInterval(timer);
-					return 0;
-				}
+		const tick = () => {
+			const activeTimer = readActiveRecipeTimer();
 
-				return current - 1;
-			});
+			if (activeTimer?.dishId === dish.id && activeTimer.stepIndex === activeStepIndex) {
+				setTimeLeft(activeTimer.timeLeft);
+				setIsTimerRunning(activeTimer.isRunning);
+				return;
+			}
+
+			setTimeLeft(0);
+			setIsTimerRunning(false);
+		};
+
+		const timer = window.setInterval(() => {
+			tick();
 		}, 1000);
+
+		tick();
 
 		return () => {
 			window.clearInterval(timer);
 		};
-	}, [isTimerRunning, timeLeft]);
+	}, [activeStepIndex, dish.id, isTimerRunning, timeLeft]);
 
 	useEffect(() => {
-		const activeTimer = readActiveRecipeTimer();
+		syncTimerFromStorage();
+	}, [dish.id]);
 
-		if (!activeTimer || activeTimer.dishId !== dish.id) {
-			return;
-		}
+	useEffect(() => {
+		const handleResume = () => {
+			syncTimerFromStorage();
+		};
 
-		setActiveStepIndex(activeTimer.stepIndex);
-		setTimeLeft(activeTimer.timeLeft);
-		setIsTimerRunning(activeTimer.isRunning);
+		const handleVisibilityChange = () => {
+			if (document.visibilityState === "visible") {
+				syncTimerFromStorage();
+			}
+		};
+
+		window.addEventListener("focus", handleResume);
+		document.addEventListener("visibilitychange", handleVisibilityChange);
+
+		let removeListener: (() => Promise<void>) | undefined;
+		void CapacitorApp.addListener("resume", handleResume).then((listener) => {
+			removeListener = () => listener.remove();
+		});
+
+		return () => {
+			window.removeEventListener("focus", handleResume);
+			document.removeEventListener("visibilitychange", handleVisibilityChange);
+			void removeListener?.();
+		};
 	}, [dish.id]);
 
 	useEffect(() => {
@@ -59,6 +105,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 			timeLeft,
 			isRunning: isTimerRunning,
 			updatedAt: Date.now(),
+			endAt: isTimerRunning ? Date.now() + timeLeft * 1000 : undefined,
 		});
 	}, [activeStepIndex, dish.id, isTimerRunning, timeLeft]);
 

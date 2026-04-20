@@ -8,6 +8,7 @@ export type ActiveRecipeTimerState = {
 	timeLeft: number;
 	isRunning: boolean;
 	updatedAt: number;
+	endAt?: number;
 };
 
 const parseTimerState = (raw: string | null): ActiveRecipeTimerState | null => {
@@ -38,8 +39,9 @@ export const readActiveRecipeTimer = (): ActiveRecipeTimerState | null => {
 		return parsed;
 	}
 
-	const elapsed = Math.floor((Date.now() - parsed.updatedAt) / 1000);
-	const remaining = Math.max(0, parsed.timeLeft - elapsed);
+	const remaining = parsed.endAt
+		? Math.max(0, Math.ceil((parsed.endAt - Date.now()) / 1000))
+		: Math.max(0, parsed.timeLeft - Math.floor((Date.now() - parsed.updatedAt) / 1000));
 
 	if (remaining <= 0) {
 		clearActiveRecipeTimer();
