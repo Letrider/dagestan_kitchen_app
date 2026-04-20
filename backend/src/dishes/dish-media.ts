@@ -86,6 +86,18 @@ export const dishMediaMap: Record<string, DishMedia> = {
     image: '/images/food/traditional-full.png',
     arrows: [],
   },
+  avar_hinkal: {
+    image: '/images/food/hinkal-full.png',
+    arrows: [],
+  },
+  kurze_meat: {
+    image: '/images/food/curze-full.png',
+    arrows: [],
+  },
+  chepalgash_cottage_cheese: {
+    image: '/images/food/chudu-full.png',
+    arrows: [],
+  },
   kebab: {
     image: '/images/food/kebab-full.png',
     arrows: [],

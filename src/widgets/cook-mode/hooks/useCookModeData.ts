@@ -1,0 +1,82 @@
+import { useMemo } from "react";
+import { useDish } from "../../../entities/dish";
+import { useDishRecipeServings } from "../../../components/sub/DishRecipe/hooks/use-dish-recipe-servings";
+import { useDishRecipeTimer } from "../../../components/sub/DishRecipe/hooks/use-dish-recipe-timer";
+import { i18n } from "../../../shared/i18n/i18n";
+import { CookingLiveActivityPayload } from "../../../shared/native/cooking-live-activity";
+import { DishType } from "../../../shared/types";
+import { getRecipeStepSeconds } from "../../../shared/utils/recipe";
+
+const makeEmptyDish = (dishId: string): DishType => ({
+	id: dishId,
+	name: "",
+	categories: [],
+	time: 0,
+	img: "",
+	imgClass: "",
+	steps: [],
+	stepSeconds: [],
+	ingredients: [],
+	rate: 0,
+	persons: 1,
+	size: "",
+});
+
+export const useCookModeData = (dishId: string) => {
+	const { dish } = useDish(dishId);
+	const safeDish = useMemo(() => dish ?? makeEmptyDish(dishId), [dish, dishId]);
+
+	const servingsState = useDishRecipeServings(safeDish);
+	const timerState = useDishRecipeTimer(safeDish);
+
+	const steps = dish?.steps ?? [];
+	const totalSteps = Math.max(steps.length, 1);
+	const currentStepText = steps[timerState.activeStepIndex] ?? i18n.cookModeNoSteps;
+	const currentStepSeconds = useMemo(
+		() => getRecipeStepSeconds(dish?.time ?? 0, steps.length, dish?.stepSeconds, timerState.activeStepIndex),
+		[dish?.stepSeconds, dish?.time, steps.length, timerState.activeStepIndex],
+	);
+	const progress = useMemo(
+		() => Math.round(((timerState.activeStepIndex + 1) / totalSteps) * 100),
+		[timerState.activeStepIndex, totalSteps],
+	);
+	const isLastStep = timerState.activeStepIndex >= steps.length - 1;
+	const liveActivityPayload = useMemo<CookingLiveActivityPayload | null>(() => {
+		if (!dish) {
+			return null;
+		}
+
+		return {
+			dishId: dish.id,
+			dishName: dish.name,
+			stepText: currentStepText,
+			stepIndex: timerState.activeStepIndex,
+			totalSteps,
+			timeLeftSeconds: timerState.timeLeft,
+			stepDurationSeconds: currentStepSeconds,
+			isRunning: timerState.isTimerRunning,
+			deepLink: `dagestankitchen://dish/${encodeURIComponent(dish.id)}/cook`,
+		};
+	}, [
+		currentStepSeconds,
+		currentStepText,
+		dish,
+		timerState.activeStepIndex,
+		timerState.isTimerRunning,
+		timerState.timeLeft,
+		totalSteps,
+	]);
+
+	return {
+		dish,
+		servingsState,
+		timerState,
+		steps,
+		totalSteps,
+		currentStepText,
+		currentStepSeconds,
+		progress,
+		isLastStep,
+		liveActivityPayload,
+	};
+};

@@ -3,6 +3,7 @@ import { useDishesByCategory } from "../../../entities/dish";
 import { useDishEngagement } from "../../../features/dish-engagement";
 import s from "../../../pages/DishList.module.scss";
 import { categoryTitleMap, i18n } from "../../../shared/i18n/i18n";
+import { AuthRequiredModal } from "../../../shared/ui/AuthRequiredModal";
 
 type CategoryDishListContentProps = {
 	category: string;
@@ -10,7 +11,7 @@ type CategoryDishListContentProps = {
 
 export const CategoryDishListContent = ({ category }: CategoryDishListContentProps) => {
 	const { dishes } = useDishesByCategory(category);
-	const { isFavorite, toggleFavorite } = useDishEngagement(dishes.map((dish) => dish.id));
+	const { isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } = useDishEngagement(dishes.map((dish) => dish.id));
 	const categoryTitle = categoryTitleMap[category]?.() ?? category;
 
 	const categoryDescriptions: Record<string, string> = {
@@ -75,6 +76,7 @@ export const CategoryDishListContent = ({ category }: CategoryDishListContentPro
 					</div>
 				)}
 			</div>
+			<AuthRequiredModal isOpen={isAuthRequiredOpen} onClose={closeAuthRequired} />
 		</div>
 	);
 };

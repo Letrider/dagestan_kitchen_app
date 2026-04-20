@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { buildApiUrl } from "../../../../shared/hooks/api/api-url";
-import { buildAuthHeaders, getOrCreateAccessToken } from "../../../../shared/hooks/api/auth-token";
+import { buildAuthHeaders, getStoredAccessToken } from "../../../../shared/hooks/api/auth-token";
 
 type DishRatingResponse = {
 	dishId: string;
@@ -21,13 +21,19 @@ export const useDishRecipeRating = (dishId: string, isGuest: boolean) => {
 			setUserDishRating(0);
 			setDishRatingAverage(0);
 			setDishRatingVotes(0);
-			setShowRatingAuthPrompt(true);
+			setShowRatingAuthPrompt(false);
 			return;
 		}
 
 		const loadDishRating = async () => {
 			try {
-				const token = await getOrCreateAccessToken();
+				const token = getStoredAccessToken();
+
+				if (!token) {
+					setShowRatingAuthPrompt(true);
+					return;
+				}
+
 				const response = await fetch(
 					buildApiUrl(`/api/dishes/rating?dishId=${encodeURIComponent(dishId)}`),
 					{
@@ -67,7 +73,13 @@ export const useDishRecipeRating = (dishId: string, isGuest: boolean) => {
 		setIsSavingRating(true);
 
 		try {
-			const token = await getOrCreateAccessToken();
+			const token = getStoredAccessToken();
+
+			if (!token) {
+				setShowRatingAuthPrompt(true);
+				return;
+			}
+
 			const response = await fetch(buildApiUrl('/api/dishes/rating'), {
 				method: 'POST',
 				headers: buildAuthHeaders(token, {
@@ -102,6 +114,7 @@ export const useDishRecipeRating = (dishId: string, isGuest: boolean) => {
 		dishRatingVotes,
 		isSavingRating,
 		showRatingAuthPrompt,
+		closeRatingAuthPrompt: () => setShowRatingAuthPrompt(false),
 		submitDishRating,
 	};
 };

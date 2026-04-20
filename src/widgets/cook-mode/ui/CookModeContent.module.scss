@@ -240,3 +240,118 @@
 		line-height: 1;
 	}
 }
+
+.completionOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 30000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: vh(20);
+	background: rgba(16, 15, 14, 0.48);
+	backdrop-filter: blur(vh(4));
+}
+
+.completionCard {
+	width: min(100%, vh(340));
+	display: flex;
+	flex-direction: column;
+	gap: vh(14);
+	padding: vh(20);
+	border: vh(1) solid #000;
+	border-radius: vh(20);
+	background: linear-gradient(180deg, #FFFFFF 0%, #F6F7FF 100%);
+	box-shadow: vh(8) vh(8) 0 rgba(0, 0, 0, 0.24);
+	color: #282828;
+
+	h2 {
+		margin: 0;
+		font-size: vh(20);
+		line-height: 1.16;
+		font-weight: 900;
+	}
+
+	p {
+		margin: 0;
+		font-size: vh(14);
+		line-height: 1.45;
+		font-weight: 600;
+		color: rgba(40, 40, 40, 0.74);
+	}
+}
+
+.completionBadge {
+	width: fit-content;
+	padding: vh(6) vh(11);
+	border-radius: vh(999);
+	border: vh(1) solid rgba(255, 115, 74, 0.34);
+	background: rgba(255, 115, 74, 0.13);
+	color: #FF734A;
+	font-size: vh(12);
+	font-weight: 900;
+}
+
+.completionRating {
+	display: flex;
+	flex-direction: column;
+	gap: vh(8);
+	padding: vh(12);
+	border-radius: vh(14);
+	border: vh(1) solid rgba(0, 0, 0, 0.12);
+	background: rgba(255, 255, 255, 0.78);
+
+	strong {
+		font-size: vh(14);
+		font-weight: 900;
+	}
+
+	span {
+		font-size: vh(12);
+		font-weight: 600;
+		color: rgba(40, 40, 40, 0.68);
+	}
+}
+
+.completionStars {
+	display: flex;
+	align-items: center;
+	gap: vh(8);
+
+	button {
+		width: vh(42);
+		height: vh(42);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+		border: none;
+		border-radius: vh(8);
+		background: transparent;
+		cursor: pointer;
+		touch-action: manipulation;
+
+		&:active {
+			background: rgba(255, 115, 74, 0.1);
+		}
+	}
+}
+
+.completionStarIcon {
+	width: vh(27);
+	height: vh(27);
+}
+
+.completionDoneButton {
+	min-height: vh(46);
+	border: vh(1) solid #000;
+	border-radius: vh(8);
+	background: #FF734A;
+	color: #fff;
+	padding: vh(11) vh(14);
+	font-size: vh(14);
+	font-weight: 900;
+	box-shadow: 0 vh(2) 0 rgba(0, 0, 0, 0.18);
+	cursor: pointer;
+	touch-action: manipulation;
+}

@@ -26,12 +26,14 @@ export const useHomeContent = () => {
 	);
 
 	const dishIds = useMemo(() => dishes.map((dish) => dish.id), [dishes]);
-	const { isFavorite, toggleFavorite } = useDishEngagement(dishIds);
+	const { isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } = useDishEngagement(dishIds);
 
 	return {
 		dishes,
 		mustTryDishes,
 		hasMustTryDishes: mustTryDishes.length > 0,
+		isAuthRequiredOpen,
+		closeAuthRequired,
 		isFavorite,
 		toggleFavorite,
 	};

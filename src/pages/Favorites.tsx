@@ -5,12 +5,13 @@ import { useDishes } from '../shared/hooks/api/use-dishes';
 import { useDishEngagement } from '../shared/hooks/use-dish-engagement';
 import { useNavigateDish } from '../shared/hooks/use-navigate-dish';
 import { i18n } from '../shared/i18n/i18n';
+import { AuthRequiredModal } from '../shared/ui/AuthRequiredModal';
 import s from './Favorites.module.scss';
 
 export const Favorites = () => {
 	const { dishes } = useDishes();
 	const { goBack } = useNavigateDish();
-	const { favoriteIds, isFavorite, toggleFavorite } = useDishEngagement(
+	const { favoriteIds, isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } = useDishEngagement(
 		dishes.map((dish) => dish.id),
 	);
 
@@ -46,6 +47,7 @@ export const Favorites = () => {
 							</div>
 						)}
 					</div>
+					<AuthRequiredModal isOpen={isAuthRequiredOpen} onClose={closeAuthRequired} />
 				</div>
 			</IonContent>
 		</IonPage>

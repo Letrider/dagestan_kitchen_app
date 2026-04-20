@@ -9,27 +9,27 @@
   	border-radius: vw(1000);
 
 	&.size-xs {
-		width: vw(32);
+		min-width: vw(32);
 		height: vw(32);
 	}
 
 	&.size-sm {
-		width: vw(40);
+		min-width: vw(40);
 		height: vw(40);
 	}
 
 	&.size-md {
-		width: vw(60);
+		min-width: vw(60);
 		height: vw(60);
 	}
 
 	&.size-lg {
-		width: vw(80);
+		min-width: vw(80);
 		height: vw(80);
 	}
 
 	&.size-xl {
-		width: vw(100);
+		min-width: vw(100);
 		height: vw(100);
 	}
 

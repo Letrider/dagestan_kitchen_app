@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { buildApiUrl } from "../../../shared/hooks/api/api-url";
-import { buildAuthHeaders, getOrCreateAccessToken, getStoredAccessToken } from "../../../shared/hooks/api/auth-token";
+import { buildAuthHeaders, getStoredAccessToken } from "../../../shared/hooks/api/auth-token";
 import { useAuth } from "../../../shared/hooks/use-auth";
 import { ReactionSummary, ReactionType } from "../../../shared/types";
-
-const FAVORITES_STORAGE_KEY = "dagestan_favorite_dishes";
-const REACTIONS_STORAGE_KEY = "dagestan_dish_reactions";
 
 type BackendFavorite = {
 	dishId: string;
@@ -29,35 +26,19 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 	const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 	const [reactions, setReactions] = useState<Record<string, ReactionType>>({});
 	const [summary, setSummary] = useState<ReactionSummary>({});
+	const [isAuthRequiredOpen, setIsAuthRequiredOpen] = useState(false);
 	const shouldSyncProfile = Boolean(user && !isGuest);
 
 	useEffect(() => {
-		try {
-			const rawFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY);
-			const rawReactions = localStorage.getItem(REACTIONS_STORAGE_KEY);
+		if (isAuthLoading || shouldSyncProfile) {
+			return;
+		}
 
-			if (rawFavorites) {
-				const favoriteDishIds = JSON.parse(rawFavorites) as string[];
-				setFavoriteIds(new Set(favoriteDishIds));
-			}
-
-			if (rawReactions) {
-				const reactionMap = JSON.parse(rawReactions) as Record<string, ReactionType>;
-				setReactions(reactionMap);
-			}
-		} catch {
+		if (isGuest) {
 			setFavoriteIds(new Set());
 			setReactions({});
 		}
-	}, []);
-
-	useEffect(() => {
-		localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(favoriteIds)));
-	}, [favoriteIds]);
-
-	useEffect(() => {
-		localStorage.setItem(REACTIONS_STORAGE_KEY, JSON.stringify(reactions));
-	}, [reactions]);
+	}, [isAuthLoading, isGuest, shouldSyncProfile]);
 
 	useEffect(() => {
 		const loadRemoteState = async () => {
@@ -102,7 +83,8 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 					setReactions(reactionMap);
 				}
 			} catch {
-				// fallback to local state only
+				setFavoriteIds(new Set());
+				setReactions({});
 			}
 		};
 
@@ -126,35 +108,24 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 				const data = toReactionSummary(await response.json());
 				setSummary(data);
 			} catch {
-				const localSummary = dishIds.reduce<ReactionSummary>((acc, dishId) => {
-					const ownReaction = reactions[dishId];
-					const distribution = {
-						"1": ownReaction === 1 ? 1 : 0,
-						"2": ownReaction === 2 ? 1 : 0,
-						"3": ownReaction === 3 ? 1 : 0,
-						"4": ownReaction === 4 ? 1 : 0,
-						"5": ownReaction === 5 ? 1 : 0,
-					};
-
-					const votes = ownReaction ? 1 : 0;
-					const average = ownReaction ?? 0;
-
-					acc[dishId] = {
-						average,
-						votes,
-						distribution,
-					};
-					return acc;
-				}, {});
-
-				setSummary(localSummary);
+				setSummary({});
 			}
 		};
 
 		void loadSummary();
-	}, [dishIds, reactions]);
+	}, [dishIds]);
+
+	const requireAccount = () => {
+		setIsAuthRequiredOpen(true);
+	};
 
 	const toggleFavorite = async (dishId: string) => {
+		if (!shouldSyncProfile) {
+			requireAccount();
+			return false;
+		}
+
+		const wasFavorite = favoriteIds.has(dishId);
 		setFavoriteIds((prev) => {
 			const next = new Set(prev);
 			if (next.has(dishId)) {
@@ -165,15 +136,21 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 			return next;
 		});
 
-		if (!shouldSyncProfile) {
-			return;
-		}
-
 		try {
 			const token = getStoredAccessToken();
 
 			if (!token) {
-				return;
+				requireAccount();
+				setFavoriteIds((prev) => {
+					const next = new Set(prev);
+					if (wasFavorite) {
+						next.add(dishId);
+					} else {
+						next.delete(dishId);
+					}
+					return next;
+				});
+				return false;
 			}
 
 			await fetch(buildApiUrl("/api/favorites/toggle"), {
@@ -184,11 +161,27 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 				body: JSON.stringify({ dishId }),
 			});
 		} catch {
-			// keep optimistic local state
+			setFavoriteIds((prev) => {
+				const next = new Set(prev);
+				if (wasFavorite) {
+					next.add(dishId);
+				} else {
+					next.delete(dishId);
+				}
+				return next;
+			});
+			return false;
 		}
+
+		return true;
 	};
 
 	const setReaction = async (dishId: string, rating: ReactionType) => {
+		if (!shouldSyncProfile) {
+			requireAccount();
+			return false;
+		}
+
 		const current = reactions[dishId];
 
 		if (current === rating) {
@@ -199,10 +192,15 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 			});
 
 			try {
-				const token = shouldSyncProfile ? getStoredAccessToken() : await getOrCreateAccessToken();
+				const token = getStoredAccessToken();
 
 				if (!token) {
-					return;
+					requireAccount();
+					setReactions((prev) => ({
+						...prev,
+						[dishId]: current,
+					}));
+					return false;
 				}
 
 				await fetch(buildApiUrl(`/api/reactions?dishId=${dishId}`), {
@@ -210,10 +208,14 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 					headers: buildAuthHeaders(token),
 				});
 			} catch {
-				// keep local state
+				setReactions((prev) => ({
+					...prev,
+					[dishId]: current,
+				}));
+				return false;
 			}
 
-			return;
+			return true;
 		}
 
 		setReactions((prev) => ({
@@ -222,10 +224,20 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 		}));
 
 		try {
-			const token = shouldSyncProfile ? getStoredAccessToken() : await getOrCreateAccessToken();
+			const token = getStoredAccessToken();
 
 			if (!token) {
-				return;
+				requireAccount();
+				setReactions((prev) => {
+					const next = { ...prev };
+					if (current) {
+						next[dishId] = current;
+					} else {
+						delete next[dishId];
+					}
+					return next;
+				});
+				return false;
 			}
 
 			await fetch(buildApiUrl("/api/reactions"), {
@@ -236,14 +248,27 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 				body: JSON.stringify({ dishId, rating }),
 			});
 		} catch {
-			// keep optimistic local state
+			setReactions((prev) => {
+				const next = { ...prev };
+				if (current) {
+					next[dishId] = current;
+				} else {
+					delete next[dishId];
+				}
+				return next;
+			});
+			return false;
 		}
+
+		return true;
 	};
 
 	return {
 		favoriteIds,
 		reactions,
 		summary,
+		isAuthRequiredOpen,
+		closeAuthRequired: () => setIsAuthRequiredOpen(false),
 		isFavorite: (dishId: string) => favoriteIds.has(dishId),
 		getReaction: (dishId: string) => reactions[dishId],
 		toggleFavorite,

@@ -73,6 +73,24 @@ const dishMetadataMap: Record<string, DishMetadata> = {
     isHalalFriendly: true,
     isVegetarian: true,
   },
+  avar_hinkal: {
+    tags: ['traditional', 'broth', 'meat', 'family-style', 'tourist-friendly'],
+    isMustTry: true,
+    isHalalFriendly: true,
+    isVegetarian: false,
+  },
+  kurze_meat: {
+    tags: ['dumplings', 'meat', 'traditional', 'tourist-friendly'],
+    isMustTry: true,
+    isHalalFriendly: true,
+    isVegetarian: false,
+  },
+  chepalgash_cottage_cheese: {
+    tags: ['flatbread', 'vegetarian', 'traditional'],
+    isMustTry: false,
+    isHalalFriendly: true,
+    isVegetarian: true,
+  },
   kebab: {
     tags: ['meat', 'grill', 'tourist-friendly'],
     isMustTry: true,

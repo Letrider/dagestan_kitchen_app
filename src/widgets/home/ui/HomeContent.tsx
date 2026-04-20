@@ -1,12 +1,13 @@
 import { DishItem, Search } from "@/components/main";
 import s from "@/pages/Home.module.scss";
 import { i18n } from "@/shared/i18n/i18n";
+import { AuthRequiredModal } from "@/shared/ui/AuthRequiredModal";
 import { IonImg } from "@ionic/react";
 import { Link } from "react-router-dom";
 import { useHomeContent, usePopularBlocks } from "../hooks";
 
 export const HomeContent = () => {
-	const { dishes, mustTryDishes, hasMustTryDishes, isFavorite, toggleFavorite } =
+	const { dishes, mustTryDishes, hasMustTryDishes, isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } =
 		useHomeContent();
 	const popularBlocks = usePopularBlocks();
 
@@ -66,6 +67,7 @@ export const HomeContent = () => {
 					</div>
 				</div>
 			</div>
+			<AuthRequiredModal isOpen={isAuthRequiredOpen} onClose={closeAuthRequired} />
 		</div>
 	);
 };

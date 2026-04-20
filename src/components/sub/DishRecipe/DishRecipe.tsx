@@ -1,6 +1,7 @@
 import { useAuth } from "../../../shared/hooks/use-auth";
 import { i18n } from "../../../shared/i18n/i18n";
 import { DishType } from "../../../shared/types";
+import { AuthRequiredModal } from "../../../shared/ui/AuthRequiredModal";
 import { DishRecipeHeader } from "./components/DishRecipeHeader";
 import { DishRecipeIngredientsSection } from "./components/DishRecipeStepsSection";
 import { DishRecipeRatingSection } from "./components/DishRecipeRatingSection";
@@ -23,7 +24,7 @@ export const DishRecipe = ({ dish }: Props) => {
 		animate: { opacity: 1, y: 0 },
 		transition: { duration: 0.3 },
 	};
-	const { openAuthPage, openCookMode } = useDishRecipeNavigation();
+	const { openCookMode } = useDishRecipeNavigation();
 	const { servings, scaledIngredients, decreaseServings, increaseServings } = useDishRecipeServings(dish);
 	const {
 		shoppingList,
@@ -48,6 +49,7 @@ export const DishRecipe = ({ dish }: Props) => {
 		dishRatingVotes,
 		isSavingRating,
 		showRatingAuthPrompt,
+		closeRatingAuthPrompt,
 		submitDishRating,
 	} = useDishRecipeRating(dish.id, isGuest);
 
@@ -59,6 +61,7 @@ export const DishRecipe = ({ dish }: Props) => {
 				onCancel={closeRemoveLastAddedModal}
 				onConfirm={removeLastAddedShoppingItems}
 			/>
+			<AuthRequiredModal isOpen={showRatingAuthPrompt} onClose={closeRatingAuthPrompt} />
 
 			<DishRecipeHeader
 				dishName={dish.name}
@@ -98,12 +101,10 @@ export const DishRecipe = ({ dish }: Props) => {
 			/>
 
 			<DishRecipeRatingSection
-				showRatingAuthPrompt={showRatingAuthPrompt}
 				isSavingRating={isSavingRating}
 				userDishRating={userDishRating}
 				dishRatingAverage={dishRatingAverage}
 				dishRatingVotes={dishRatingVotes}
-				onOpenAuthPage={openAuthPage}
 				onSubmitRating={submitDishRating}
 				sectionTransition={sectionTransition}
 			/>

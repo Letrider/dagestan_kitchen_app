@@ -8,6 +8,7 @@ import { useDishEngagement } from "../shared/hooks/use-dish-engagement";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { i18n } from "../shared/i18n/i18n";
 import { DishFilters } from "../shared/types";
+import { AuthRequiredModal } from "../shared/ui/AuthRequiredModal";
 import s from "./DishList.module.scss";
 
 const buildFiltersFromQuery = (search: string): DishFilters => {
@@ -34,7 +35,7 @@ export const FilteredDishes: React.FC = () => {
 
 	const filters = useMemo(() => buildFiltersFromQuery(search), [search]);
 	const { dishes } = useDishes(filters);
-	const { isFavorite, toggleFavorite } = useDishEngagement(dishes.map((dish) => dish.id));
+	const { isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } = useDishEngagement(dishes.map((dish) => dish.id));
 
 	const activeFilterLabels = useMemo(() => {
 		const labels: string[] = [];
@@ -117,6 +118,7 @@ export const FilteredDishes: React.FC = () => {
 							</div>
 						)}
 					</div>
+					<AuthRequiredModal isOpen={isAuthRequiredOpen} onClose={closeAuthRequired} />
 				</div>
 			</IonContent>
 		</IonPage>

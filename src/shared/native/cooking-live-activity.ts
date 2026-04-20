@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-type CookingLiveActivityPayload = {
+export type CookingLiveActivityPayload = {
 	dishId: string;
 	dishName: string;
 	stepText: string;
@@ -32,7 +32,8 @@ export const CookingLiveActivity = {
 		try {
 			const result = await NativeCookingLiveActivity.isAvailable();
 			return result.available;
-		} catch {
+		} catch (error) {
+			console.warn("[CookingLiveActivity] Availability check failed", error);
 			return false;
 		}
 	},
@@ -44,7 +45,8 @@ export const CookingLiveActivity = {
 
 		try {
 			await NativeCookingLiveActivity.start(payload);
-		} catch {
+		} catch (error) {
+			console.warn("[CookingLiveActivity] Start failed", error);
 			// Live Activities can be disabled by the user; cooking mode should keep working.
 		}
 	},
@@ -60,7 +62,8 @@ export const CookingLiveActivity = {
 			if (!result.updated) {
 				await NativeCookingLiveActivity.start(payload);
 			}
-		} catch {
+		} catch (error) {
+			console.warn("[CookingLiveActivity] Update failed", error);
 			// Keep the web cooking timer independent from native ActivityKit state.
 		}
 	},
@@ -72,7 +75,8 @@ export const CookingLiveActivity = {
 
 		try {
 			await NativeCookingLiveActivity.end();
-		} catch {
+		} catch (error) {
+			console.warn("[CookingLiveActivity] End failed", error);
 			// No active Live Activity is also a valid final state.
 		}
 	},

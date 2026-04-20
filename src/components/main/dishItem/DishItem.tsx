@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 
 type DishItemProps = DishType & {
   isFavorite?: boolean;
-  onToggleFavorite?: (dishId: string) => void;
+  onToggleFavorite?: (dishId: string) => boolean | Promise<boolean>;
 };
 
 export const DishItem = ({
@@ -43,10 +43,13 @@ export const DishItem = ({
           isFavorite ? s['favorite-btn--active'] : '',
           isFavoriteAnimating ? s['favorite-btn--animate'] : '',
         ].filter(Boolean).join(' ')}
-        onClick={(event) => {
+        onClick={async (event) => {
           event.stopPropagation();
-          setIsFavoriteAnimating(true);
-          onToggleFavorite?.(id);
+          const didToggle = await onToggleFavorite?.(id);
+
+          if (didToggle) {
+            setIsFavoriteAnimating(true);
+          }
         }}
         aria-label={i18n.routeLovely}
       >
