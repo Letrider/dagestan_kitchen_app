@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { AuthorsModule } from './authors/authors.module';
 import { PrismaModule } from './common/prisma.module';
 import { RedisModule } from './common/redis.module';
 import { DishesModule } from './dishes/dishes.module';
@@ -26,6 +27,7 @@ import { UsersModule } from './users/users.module';
     PrismaModule,
     RedisModule,
     AuthModule,
+    AuthorsModule,
     UsersModule,
     DishesModule,
     FavoritesModule,

@@ -6,6 +6,7 @@ export type ActiveRecipeTimerState = {
 	dishId: string;
 	stepIndex: number;
 	timeLeft: number;
+	stepDurationSeconds?: number;
 	isRunning: boolean;
 	updatedAt: number;
 	endAt?: number;

@@ -7,12 +7,16 @@ generator client {
 }
 
 model User {
-  id        String       @id @default(uuid())
-  email     String       @unique
-  password  String
-  favorites Favorite[]
-  reactions Reaction[]
-  ratings   DishRating[]
+  id               String                  @id @default(uuid())
+  email            String                  @unique
+  password         String
+  role             String                  @default("user")
+  authorProfile    AuthorProfile?
+  recipeDrafts     RecipeDraft[]
+  moderationEvents RecipeModerationEvent[] @relation("ModeratorEvents")
+  favorites        Favorite[]
+  reactions        Reaction[]
+  ratings          DishRating[]
 }
 
 model Dish {
@@ -26,11 +30,79 @@ model Dish {
   stepSeconds   Int[]             @default([])
   ingredients   String[]
   orderPhraseRu String?
+  sourceType    String            @default("curated")
+  authorId      String?
+  author        AuthorProfile?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
   rate          Int?
   translations  DishTranslation[]
   favorites     Favorite[]
   reactions     Reaction[]
   ratings       DishRating[]
+
+  @@index([authorId])
+  @@index([sourceType])
+}
+
+model AuthorProfile {
+  id          String        @id @default(uuid())
+  userId      String        @unique
+  displayName String
+  bio         String?
+  avatarUrl   String?
+  links       String[]      @default([])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dishes      Dish[]
+  drafts      RecipeDraft[]
+}
+
+model RecipeDraft {
+  id               String                  @id @default(uuid())
+  authorId         String
+  userId           String
+  publishedDishId  String?
+  status           String                  @default("draft")
+  name             String
+  categories       String[]                @default([])
+  time             Int?
+  imgClass         String                  @default("")
+  imageUrl         String?
+  info             String?
+  steps            String[]                @default([])
+  stepSeconds      Int[]                   @default([])
+  ingredients      String[]                @default([])
+  orderPhraseRu    String?
+  persons          Int?
+  size             String?
+  translations     Json?
+  moderatorComment String?
+  submittedAt      DateTime?
+  reviewedAt       DateTime?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  author           AuthorProfile           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  user             User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moderationEvents RecipeModerationEvent[]
+
+  @@index([authorId])
+  @@index([userId])
+  @@index([status])
+}
+
+model RecipeModerationEvent {
+  id          String      @id @default(uuid())
+  draftId     String
+  moderatorId String?
+  action      String
+  comment     String?
+  createdAt   DateTime    @default(now())
+  draft       RecipeDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  moderator   User?       @relation("ModeratorEvents", fields: [moderatorId], references: [id], onDelete: SetNull)
+
+  @@index([draftId])
+  @@index([moderatorId])
+  @@index([action])
 }
 
 model DishTranslation {

@@ -16,6 +16,8 @@ import { useDishDetailsLayout, useDishDetailsTab } from "./hooks";
 type DishDetailsContentProps = {
 	dishId: string;
 	onClose: () => void;
+	isOpen?: boolean;
+	onDidDismiss?: () => void;
 	className?: string;
 	variant?: "page" | "sheet";
 };
@@ -23,6 +25,8 @@ type DishDetailsContentProps = {
 export const DishDetailsContent = ({
 	dishId,
 	onClose,
+	isOpen = true,
+	onDidDismiss,
 	className,
 	variant = "page",
 }: DishDetailsContentProps) => {
@@ -45,28 +49,26 @@ export const DishDetailsContent = ({
 		return () => {
 			window.clearTimeout(timeoutId);
 		};
-	}, [dishId, isSheet]);
+	}, [dish?.id, dishId, isSheet]);
 
 	if (!dish) {
 		return null;
 	}
-
-	console.log('DishDetailsContent - dish.id:', dish.id, 'dish.media:', dish.media);
 
 	const { nearData, restaurantCoords, userCoords, loading, nearbyPlaces } = nearDataState;
 
 	if (isSheet) {
 		return (
 			<IonModal
-				isOpen={true}
-				onDidDismiss={onClose}
-				breakpoints={[0, 1]}
-				initialBreakpoint={1}
+				isOpen={isOpen}
+				onDidDismiss={onDidDismiss ?? onClose}
+				breakpoints={[0, 0.86, 1]}
+				initialBreakpoint={0.86}
 				handle={true}
 				backdropDismiss={true}
 				className={contentClassName}
 			>
-				<IonContent ref={sheetContentRef} scrollY={true}>
+				<IonContent key={dishId} ref={sheetContentRef} scrollY={true}>
 					<div className={s.body}>
 						<CategoriesInfo categories={dish.categories} />
 						<DishImageWithArrows
@@ -89,7 +91,7 @@ export const DishDetailsContent = ({
 	}
 
 	return (
-		<IonContent ref={pageContentRef} fullscreen={true} scrollY={true} className={contentClassName}>
+		<IonContent key={dishId} ref={pageContentRef} fullscreen={true} scrollY={true} className={contentClassName}>
 			<header className={s['dishHeader']}>
 				<CircleButton size="sm" onClick={onClose}>
 					<CloseIcon width={16} height={16} />
