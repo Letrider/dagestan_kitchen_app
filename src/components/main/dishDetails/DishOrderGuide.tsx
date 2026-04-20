@@ -8,6 +8,7 @@ type DishOrderGuideProps = {
 
 export const DishOrderGuide = ({ dish }: DishOrderGuideProps) => {
 	const categoryHint = dish.categories.slice(0, 2).join(", ");
+	const russianOrderPhrase = dish.orderPhraseRu || `Здравствуйте, можно ${dish.name.toLowerCase()}?`;
 
 	return (
 		<section className={s.orderGuide}>
@@ -18,7 +19,8 @@ export const DishOrderGuide = ({ dish }: DishOrderGuideProps) => {
 			<p>{i18n.orderGuideText.replace("{dish}", dish.name)}</p>
 			<div className={s.orderPhrase}>
 				<strong>{i18n.orderGuidePhraseLabel}</strong>
-				<q>{i18n.orderGuidePhrase.replace("{dish}", dish.name)}</q>
+				<q lang="ru">{russianOrderPhrase}</q>
+				<small>{i18n.orderGuidePhraseHint}</small>
 			</div>
 			{categoryHint && (
 				<p className={s.orderHint}>

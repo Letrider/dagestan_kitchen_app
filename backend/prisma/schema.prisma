@@ -16,19 +16,36 @@ model User {
 }
 
 model Dish {
-  id          String       @id
+  id            String            @id
+  name          String
+  categories    String[]
+  time          Int?
+  imgClass      String
+  info          String?
+  steps         String[]
+  stepSeconds   Int[]             @default([])
+  ingredients   String[]
+  orderPhraseRu String?
+  rate          Int?
+  translations  DishTranslation[]
+  favorites     Favorite[]
+  reactions     Reaction[]
+  ratings       DishRating[]
+}
+
+model DishTranslation {
+  id          String   @id @default(uuid())
+  dishId      String
+  language    String
   name        String
-  categories  String[]
-  time        Int?
-  imgClass    String
   info        String?
   steps       String[]
-  stepSeconds Int[]        @default([])
   ingredients String[]
-  rate        Int?
-  favorites   Favorite[]
-  reactions   Reaction[]
-  ratings     DishRating[]
+  dish        Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@unique([dishId, language])
+  @@index([language])
+  @@index([dishId])
 }
 
 model Favorite {

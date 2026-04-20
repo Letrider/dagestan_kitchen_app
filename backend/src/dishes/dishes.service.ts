@@ -6,6 +6,7 @@ import { enrichDishWithMedia } from './dish-media';
 import { applyDishesFilter, getMetadataDishIds } from './dish-metadata';
 
 type FindAllQuery = {
+  lang?: string;
   category?: string;
   search?: string;
   maxTime?: number;
@@ -17,6 +18,42 @@ type FindAllQuery = {
   limit?: number;
 };
 
+const supportedLanguages = new Set(['ru', 'en', 'fr']);
+
+const normalizeLanguage = (lang?: string) => {
+  const normalized = lang?.trim().toLowerCase();
+  return normalized && supportedLanguages.has(normalized) ? normalized : 'ru';
+};
+
+type DishWithTranslations = Prisma.DishGetPayload<{
+  include: {
+    translations: true;
+  };
+}>;
+
+const localizeDish = (dish: DishWithTranslations, lang = 'ru') => {
+  const { translations, ...baseDish } = dish;
+  const normalizedLanguage = normalizeLanguage(lang);
+
+  if (normalizedLanguage === 'ru') {
+    return baseDish;
+  }
+
+  const translation = translations.find((item) => item.language === normalizedLanguage);
+
+  if (!translation) {
+    return baseDish;
+  }
+
+  return {
+    ...baseDish,
+    name: translation.name || baseDish.name,
+    info: translation.info ?? baseDish.info,
+    steps: translation.steps.length ? translation.steps : baseDish.steps,
+    ingredients: translation.ingredients.length ? translation.ingredients : baseDish.ingredients,
+  };
+};
+
 @Injectable()
 export class DishesService {
   constructor(
@@ -25,7 +62,8 @@ export class DishesService {
   ) { }
 
   async findAll(query: FindAllQuery = {}) {
-    const cacheKey = `dishes:list:${JSON.stringify(query)}`;
+    const lang = normalizeLanguage(query.lang);
+    const cacheKey = `dishes:list:${lang}:${JSON.stringify(query)}`;
     const cached = await this.redis.getJson<unknown[]>(cacheKey);
 
     if (cached) {
@@ -61,10 +99,25 @@ export class DishesService {
         : {}),
       ...(search
         ? {
-          name: {
-            contains: search,
-            mode: 'insensitive',
-          },
+          OR: [
+            {
+              name: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+            {
+              translations: {
+                some: {
+                  language: lang,
+                  name: {
+                    contains: search,
+                    mode: 'insensitive',
+                  },
+                },
+              },
+            },
+          ],
         }
         : {}),
       ...(typeof maxTime === 'number' && Number.isFinite(maxTime)
@@ -94,6 +147,9 @@ export class DishesService {
       orderBy: {
         name: 'asc',
       },
+      include: {
+        translations: true,
+      },
     });
 
     const result = applyDishesFilter(dishes, {
@@ -103,14 +159,15 @@ export class DishesService {
       mustTry,
       vegetarianOnly,
       halalOnly,
-    }).map(enrichDishWithMedia);
+    }).map((dish) => enrichDishWithMedia(localizeDish(dish, lang)));
 
     await this.redis.setJson(cacheKey, result, 30);
     return result;
   }
 
-  async findOne(dishId: string) {
-    const cacheKey = `dishes:item:${dishId}`;
+  async findOne(dishId: string, lang?: string) {
+    const normalizedLanguage = normalizeLanguage(lang);
+    const cacheKey = `dishes:item:${dishId}:${normalizedLanguage}`;
     const cached = await this.redis.getJson<unknown>(cacheKey);
 
     if (cached) {
@@ -119,13 +176,16 @@ export class DishesService {
 
     const dish = await this.prisma.dish.findUnique({
       where: { id: dishId },
+      include: {
+        translations: true,
+      },
     });
 
     if (!dish) {
       return null;
     }
 
-    const result = enrichDishWithMedia(dish);
+    const result = enrichDishWithMedia(localizeDish(dish, normalizedLanguage));
 
     await this.redis.setJson(cacheKey, result, 30);
     return result;

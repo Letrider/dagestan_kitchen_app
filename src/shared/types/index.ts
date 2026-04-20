@@ -35,6 +35,7 @@ export type DishType = {
 	readonly media?: DishMedia;
 	readonly imgClass: string;
 	readonly info?: string;
+	readonly orderPhraseRu?: string;
 	readonly steps: string[];
 	readonly stepSeconds?: number[];
 	readonly ingredients: string[];

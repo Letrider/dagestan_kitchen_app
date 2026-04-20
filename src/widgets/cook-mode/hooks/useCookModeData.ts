@@ -5,6 +5,7 @@ import { useDishRecipeTimer } from "../../../components/sub/DishRecipe/hooks/use
 import { i18n } from "../../../shared/i18n/i18n";
 import { CookingLiveActivityPayload } from "../../../shared/native/cooking-live-activity";
 import { DishType } from "../../../shared/types";
+import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
 import { getRecipeStepSeconds } from "../../../shared/utils/recipe";
 
 const makeEmptyDish = (dishId: string): DishType => ({
@@ -24,6 +25,7 @@ const makeEmptyDish = (dishId: string): DishType => ({
 
 export const useCookModeData = (dishId: string) => {
 	const { dish } = useDish(dishId);
+	const language = useI18nLanguage();
 	const safeDish = useMemo(() => dish ?? makeEmptyDish(dishId), [dish, dishId]);
 
 	const servingsState = useDishRecipeServings(safeDish);
@@ -59,12 +61,19 @@ export const useCookModeData = (dishId: string) => {
 			recipeProgress: Math.min(1, Math.max(0, (timerState.activeStepIndex + 1) / totalSteps)),
 			stepProgress: Math.min(1, Math.max(0, (currentStepSeconds - timerState.timeLeft) / currentStepSeconds)),
 			isRunning: timerState.isTimerRunning,
+			language,
+			cookingLabel: i18n.cookModeTitle,
+			stepLabel: i18n.stepLabel,
+			ofLabel: i18n.ofLabel,
+			runningLabel: i18n.timerRunning,
+			pausedLabel: i18n.timerPausedState,
 			deepLink: `dagestankitchen://dish/${encodeURIComponent(dish.id)}/cook`,
 		};
 	}, [
 		currentStepSeconds,
 		currentStepText,
 		dish,
+		language,
 		nextStepText,
 		timerState.activeStepIndex,
 		timerState.isTimerRunning,

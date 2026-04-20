@@ -61,8 +61,8 @@ const buildDishQueryParams = (filters?: DishFilters, baseParams?: Record<string,
 	return queryParams;
 };
 
-export const fetchDishes = async (filters?: DishFilters): Promise<Dish[]> => {
-	const queryString = buildDishQueryParams(filters).toString();
+export const fetchDishes = async (filters?: DishFilters, language = "ru"): Promise<Dish[]> => {
+	const queryString = buildDishQueryParams(filters, { lang: language }).toString();
 	const response = await fetch(buildApiUrl(`/api/dishes${queryString ? `?${queryString}` : ""}`));
 
 	if (!response.ok) {
@@ -73,8 +73,8 @@ export const fetchDishes = async (filters?: DishFilters): Promise<Dish[]> => {
 	return data.map(enrichDishWithMetadata);
 };
 
-export const fetchDishesByCategory = async (category: string, filters?: DishFilters): Promise<Dish[]> => {
-	const queryString = buildDishQueryParams(filters, { category }).toString();
+export const fetchDishesByCategory = async (category: string, filters?: DishFilters, language = "ru"): Promise<Dish[]> => {
+	const queryString = buildDishQueryParams(filters, { category, lang: language }).toString();
 	const response = await fetch(buildApiUrl(`/api/dishes?${queryString}`));
 
 	if (!response.ok) {
@@ -87,7 +87,7 @@ export const fetchDishesByCategory = async (category: string, filters?: DishFilt
 		return data.map(enrichDishWithMetadata);
 	}
 
-	const fallbackQuery = buildDishQueryParams(filters).toString();
+	const fallbackQuery = buildDishQueryParams(filters, { lang: language }).toString();
 	const fallbackResponse = await fetch(
 		buildApiUrl(`/api/dishes${fallbackQuery ? `?${fallbackQuery}` : ""}`),
 	);
@@ -104,8 +104,9 @@ export const fetchDishesByCategory = async (category: string, filters?: DishFilt
 		.map(enrichDishWithMetadata);
 };
 
-export const fetchDishById = async (dishId: string): Promise<Dish> => {
-	const response = await fetch(buildApiUrl(`/api/dishes/${encodeURIComponent(dishId)}`));
+export const fetchDishById = async (dishId: string, language = "ru"): Promise<Dish> => {
+	const queryString = new URLSearchParams({ lang: language }).toString();
+	const response = await fetch(buildApiUrl(`/api/dishes/${encodeURIComponent(dishId)}?${queryString}`));
 
 	if (!response.ok) {
 		throw new Error(`Failed to fetch dish: ${response.status}`);

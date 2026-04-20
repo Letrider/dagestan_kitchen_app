@@ -150,6 +150,7 @@ export const i18n = new LocalizedStrings({
         addedToShoppingList: 'Добавлено',
         cookingTitle: 'Приготовление:',
         stepLabel: 'Шаг',
+        ofLabel: 'из',
         stepTimerTitle: 'Таймер шага',
         timerPause: 'Пауза',
         timerStart: 'Старт',
@@ -191,6 +192,7 @@ export const i18n = new LocalizedStrings({
         orderGuideText: 'Покажите название официанту или спросите, есть ли сегодня {dish}.',
         orderGuidePhraseLabel: 'Фраза',
         orderGuidePhrase: 'Здравствуйте, можно {dish}?',
+        orderGuidePhraseHint: 'Эту фразу можно сказать официанту на русском.',
         orderGuideHint: 'Часто ищите в меню по словам: {categories}.',
 
         nearestNoDish: 'Блюдо',
@@ -349,6 +351,7 @@ export const i18n = new LocalizedStrings({
         addedToShoppingList: 'Added',
         cookingTitle: 'Preparation:',
         stepLabel: 'Step',
+        ofLabel: 'of',
         stepTimerTitle: 'Step timer',
         timerPause: 'Pause',
         timerStart: 'Start',
@@ -390,6 +393,7 @@ export const i18n = new LocalizedStrings({
         orderGuideText: 'Show the name to the waiter or ask whether {dish} is available today.',
         orderGuidePhraseLabel: 'Phrase',
         orderGuidePhrase: 'Hello, can I have {dish}?',
+        orderGuidePhraseHint: 'Use this Russian phrase with a waiter in Dagestan.',
         orderGuideHint: 'Look for these words in the menu: {categories}.',
 
         nearestNoDish: 'Dish',
@@ -547,6 +551,7 @@ export const i18n = new LocalizedStrings({
         addedToShoppingList: 'Ajouté',
         cookingTitle: 'Préparation :',
         stepLabel: 'Étape',
+        ofLabel: 'sur',
         stepTimerTitle: 'Minuteur de l\'étape',
         timerPause: 'Pause',
         timerStart: 'Démarrer',
@@ -588,6 +593,7 @@ export const i18n = new LocalizedStrings({
         orderGuideText: 'Montrez le nom au serveur ou demandez si {dish} est disponible aujourd’hui.',
         orderGuidePhraseLabel: 'Phrase',
         orderGuidePhrase: 'Bonjour, je peux avoir {dish} ?',
+        orderGuidePhraseHint: 'Utilisez cette phrase en russe avec un serveur au Daghestan.',
         orderGuideHint: 'Cherchez ces mots dans le menu : {categories}.',
 
         nearestNoDish: 'Plat',

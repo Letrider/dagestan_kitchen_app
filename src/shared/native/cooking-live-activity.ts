@@ -12,6 +12,12 @@ export type CookingLiveActivityPayload = {
 	recipeProgress: number;
 	stepProgress: number;
 	isRunning: boolean;
+	language: string;
+	cookingLabel: string;
+	stepLabel: string;
+	ofLabel: string;
+	runningLabel: string;
+	pausedLabel: string;
 	deepLink: string;
 };
 

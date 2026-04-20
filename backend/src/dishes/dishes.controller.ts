@@ -29,6 +29,7 @@ export class DishesController {
   @Get()
   @ApiOperation({ summary: 'Get dishes with filters and pagination' })
   async findAll(
+    @Query('lang') lang?: string,
     @Query('category') category?: string,
     @Query('search') search?: string,
     @Query('maxTime') maxTime?: string,
@@ -40,6 +41,7 @@ export class DishesController {
     @Query('halalOnly') halalOnly?: string,
   ) {
     return this.dishesService.findAll({
+      lang,
       category,
       search,
       maxTime: maxTime ? Number(maxTime) : undefined,
@@ -88,8 +90,11 @@ export class DishesController {
 
   @Get(':dishId')
   @ApiOperation({ summary: 'Get single dish by id' })
-  async findOne(@Param('dishId') dishId: string) {
-    const dish = await this.dishesService.findOne(dishId);
+  async findOne(
+    @Param('dishId') dishId: string,
+    @Query('lang') lang?: string,
+  ) {
+    const dish = await this.dishesService.findOne(dishId, lang);
 
     if (!dish) {
       throw new NotFoundException('Dish not found');

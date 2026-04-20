@@ -158,6 +158,7 @@
 	border-radius: vh(14);
 	background: linear-gradient(94deg, #F5F6FF 0%, #EBEEFF 100%);
 	box-shadow: vh(3) vh(3) 0 rgba(0, 0, 0, 0.18);
+	margin-bottom: vh(20);
 
 	span {
 		display: inline-flex;
@@ -192,7 +193,8 @@
 	border: vh(1) solid rgba(0, 0, 0, 0.12);
 
 	strong,
-	q {
+	q,
+	small {
 		display: block;
 	}
 
@@ -207,6 +209,13 @@
 		font-size: vh(15);
 		font-weight: 800;
 		line-height: 1.35;
+	}
+
+	small {
+		margin-top: vh(7);
+		font-size: vh(11);
+		line-height: 1.35;
+		color: rgba(40, 40, 40, 0.62);
 	}
 }
 

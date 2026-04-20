@@ -9,6 +9,15 @@ const prisma = new PrismaClient({
   }),
 });
 
+type DishTranslationSeed = {
+  dishId: string;
+  language: 'en' | 'fr';
+  name: string;
+  info: string;
+  steps?: string[];
+  ingredients?: string[];
+};
+
 const dishes: Prisma.DishUncheckedCreateInput[] = [
   {
     id: 'dolma',
@@ -477,12 +486,227 @@ const dishes: Prisma.DishUncheckedCreateInput[] = [
   },
 ];
 
+const dishTranslations: DishTranslationSeed[] = [
+  {
+    dishId: 'dolma',
+    language: 'en',
+    name: 'Dolma',
+    info: 'Grape leaves filled with minced meat, rice, and a cold matsoni sauce.',
+  },
+  {
+    dishId: 'dolma',
+    language: 'fr',
+    name: 'Dolma',
+    info: 'Feuilles de vigne farcies à la viande hachée, au riz et servies avec une sauce froide au matsoni.',
+  },
+  {
+    dishId: 'chudu_with_pumpkin',
+    language: 'en',
+    name: 'Pumpkin chudu',
+    info: 'Thin Dagestan flatbread with a tender pumpkin and onion filling.',
+  },
+  {
+    dishId: 'chudu_with_pumpkin',
+    language: 'fr',
+    name: 'Chudu à la courge',
+    info: 'Fine galette daghestanaise avec une garniture tendre à la courge et à l’oignon.',
+  },
+  {
+    dishId: 'dargin_chudu_meat_potato',
+    language: 'en',
+    name: 'Dargin chudu with meat and potato',
+    info: 'A Dargin pie made with yeast dough, meat, and potatoes.',
+  },
+  {
+    dishId: 'dargin_chudu_meat_potato',
+    language: 'fr',
+    name: 'Chudu dargin à la viande et aux pommes de terre',
+    info: 'Tourte darguine à base de pâte levée, de viande et de pommes de terre.',
+  },
+  {
+    dishId: 'peanut_halva',
+    language: 'en',
+    name: 'Peanut halva',
+    info: 'Homemade halva made with peanuts, flour, and vanilla syrup.',
+  },
+  {
+    dishId: 'peanut_halva',
+    language: 'fr',
+    name: 'Halva aux cacahuètes',
+    info: 'Halva maison aux cacahuètes, à la farine et au sirop vanillé.',
+  },
+  {
+    dishId: 'lamb_shashlik',
+    language: 'en',
+    name: 'Lamb shashlik',
+    info: 'Juicy lamb skewers in an onion and spice marinade.',
+  },
+  {
+    dishId: 'lamb_shashlik',
+    language: 'fr',
+    name: 'Chachlik d’agneau',
+    info: 'Brochettes d’agneau juteuses marinées avec oignon et épices.',
+  },
+  {
+    dishId: 'plov',
+    language: 'en',
+    name: 'Plov',
+    info: 'Rice pilaf with beef, carrots, and onion.',
+  },
+  {
+    dishId: 'plov',
+    language: 'fr',
+    name: 'Plov',
+    info: 'Riz pilaf avec bœuf, carottes et oignon.',
+  },
+  {
+    dishId: 'lecho',
+    language: 'en',
+    name: 'Lecho',
+    info: 'Classic tomato and bell pepper preserve.',
+  },
+  {
+    dishId: 'lecho',
+    language: 'fr',
+    name: 'Letchо',
+    info: 'Préparation classique de tomates et de poivrons.',
+  },
+  {
+    dishId: 'shurpa',
+    language: 'en',
+    name: 'Lamb shurpa',
+    info: 'Rich lamb soup with chickpeas, potatoes, and vegetables.',
+  },
+  {
+    dishId: 'shurpa',
+    language: 'fr',
+    name: 'Chourpa d’agneau',
+    info: 'Soupe riche à l’agneau avec pois chiches, pommes de terre et légumes.',
+  },
+  {
+    dishId: 'urbech_peanut',
+    language: 'en',
+    name: 'Urbech',
+    info: 'Peanut urbech with honey, oil, and an optional cocoa version.',
+  },
+  {
+    dishId: 'urbech_peanut',
+    language: 'fr',
+    name: 'Urbech',
+    info: 'Pâte de cacahuètes avec miel, huile et variante au cacao.',
+  },
+  {
+    dishId: 'apricot_porridge_with_urbech',
+    language: 'en',
+    name: 'Apricot porridge with urbech',
+    info: 'Sweet dried apricot porridge with urbech, honey, and oil dressing.',
+  },
+  {
+    dishId: 'apricot_porridge_with_urbech',
+    language: 'fr',
+    name: 'Bouillie d’abricots à l’urbech',
+    info: 'Bouillie sucrée d’abricots secs avec une sauce à l’urbech, au miel et à l’huile.',
+  },
+  {
+    dishId: 'avar_hinkal',
+    language: 'en',
+    name: 'Avar hinkal',
+    info: 'Avar hinkal with dough pieces, meat broth, and garlic tomato sauce.',
+  },
+  {
+    dishId: 'avar_hinkal',
+    language: 'fr',
+    name: 'Hinkal avar',
+    info: 'Hinkal avar avec morceaux de pâte, bouillon de viande et sauce tomate à l’ail.',
+  },
+  {
+    dishId: 'kurze_meat',
+    language: 'en',
+    name: 'Meat kurze',
+    info: 'Dagestan dumplings with juicy meat filling and a braided edge.',
+  },
+  {
+    dishId: 'kurze_meat',
+    language: 'fr',
+    name: 'Kurze à la viande',
+    info: 'Raviolis daghestanais à la viande juteuse avec un bord tressé.',
+  },
+  {
+    dishId: 'chudu_with_potato',
+    language: 'en',
+    name: 'Potato chudu',
+    info: 'Thin flatbread cooked on a dry pan with soft potato filling and butter.',
+  },
+  {
+    dishId: 'chudu_with_potato',
+    language: 'fr',
+    name: 'Chudu aux pommes de terre',
+    info: 'Fine galette cuite à sec avec une garniture de pommes de terre et du beurre.',
+  },
+  {
+    dishId: 'chepalgash_cottage_cheese',
+    language: 'en',
+    name: 'Chepalgash with cottage cheese',
+    info: 'Tender flatbreads with cottage cheese filling, brushed with butter after frying.',
+  },
+  {
+    dishId: 'chepalgash_cottage_cheese',
+    language: 'fr',
+    name: 'Chepalgash au fromage blanc',
+    info: 'Galettes tendres au fromage blanc, badigeonnées de beurre après cuisson.',
+  },
+  {
+    dishId: 'kurut_soup',
+    language: 'en',
+    name: 'Kurut soup',
+    info: 'Hearty mountain soup with dried fermented kurut, potatoes, and herbs.',
+  },
+  {
+    dishId: 'kurut_soup',
+    language: 'fr',
+    name: 'Soupe au kurut',
+    info: 'Soupe montagnarde nourrissante au kurut fermenté séché, pommes de terre et herbes.',
+  },
+];
+
+const getOrderPhraseRu = (dishName: string) => `Здравствуйте, можно ${dishName.toLowerCase()}?`;
+
 async function main() {
   for (const dish of dishes) {
+    const dishData = {
+      ...dish,
+      orderPhraseRu: getOrderPhraseRu(dish.name),
+    };
+
     await prisma.dish.upsert({
       where: { id: dish.id },
-      update: dish,
-      create: dish,
+      update: dishData,
+      create: dishData,
+    });
+  }
+
+  for (const translation of dishTranslations) {
+    await prisma.dishTranslation.upsert({
+      where: {
+        dishId_language: {
+          dishId: translation.dishId,
+          language: translation.language,
+        },
+      },
+      update: {
+        name: translation.name,
+        info: translation.info,
+        steps: translation.steps ?? [],
+        ingredients: translation.ingredients ?? [],
+      },
+      create: {
+        dishId: translation.dishId,
+        language: translation.language,
+        name: translation.name,
+        info: translation.info,
+        steps: translation.steps ?? [],
+        ingredients: translation.ingredients ?? [],
+      },
     });
   }
 
