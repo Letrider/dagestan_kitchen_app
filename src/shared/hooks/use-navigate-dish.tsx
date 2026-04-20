@@ -9,9 +9,14 @@ export const useNavigateDish = () => {
 		openDishModal(dishId);
 	};
 
-	const goBack = () => {
+	const goBack = (fallbackRoute = '/home', forceFallback = false) => {
 		if (isOpen) {
 			closeDishModal();
+			return;
+		}
+
+		if (forceFallback) {
+			router.push(fallbackRoute, 'back', 'replace');
 			return;
 		}
 
@@ -20,7 +25,7 @@ export const useNavigateDish = () => {
 			return;
 		}
 
-		router.push('/home', 'back', 'replace');
+		router.push(fallbackRoute, 'back', 'replace');
 	};
 
 	return { openDish, goBack };

@@ -1,6 +1,7 @@
 import { IonContent, IonPage, useIonRouter } from "@ionic/react";
 import { useCallback, useMemo, useState } from "react";
 import { useParams } from "react-router";
+import { useLocation } from "react-router-dom";
 import { useDishRecipeShoppingList } from "../components/sub/DishRecipe/hooks/use-dish-recipe-shopping-list";
 import { useDishEngagement } from "../features/dish-engagement";
 import { CookingLiveActivity } from "../shared/native/cooking-live-activity";
@@ -24,6 +25,8 @@ interface CookModeParams {
 export const CookMode = () => {
 	const { dishId } = useParams<CookModeParams>();
 	const router = useIonRouter();
+	const location = useLocation();
+	const isExternalEntry = new URLSearchParams(location.search).get("entry") === "deeplink";
 	const [isCompletionOpen, setIsCompletionOpen] = useState(false);
 	const {
 		dish,
@@ -66,13 +69,18 @@ export const CookMode = () => {
 	const goBack = useCallback(() => {
 		void CookingLiveActivity.end();
 
+		if (isExternalEntry) {
+			router.push("/home", "back", "replace");
+			return;
+		}
+
 		if (router.canGoBack()) {
 			router.goBack();
 			return;
 		}
 
 		router.push(`/dish/${encodeURIComponent(dishId)}`, "back", "replace");
-	}, [dishId, router]);
+	}, [dishId, isExternalEntry, router]);
 
 	const goNext = useCallback(() => {
 		if (isLastStep) {

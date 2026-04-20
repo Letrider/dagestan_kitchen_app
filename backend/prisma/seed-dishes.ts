@@ -1,6 +1,8 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '@prisma/client';
 import 'dotenv/config';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { getDatabaseUrl } from '../src/common/database-url';
 
 const prisma = new PrismaClient({
@@ -16,6 +18,10 @@ type DishTranslationSeed = {
   info: string;
   steps?: string[];
   ingredients?: string[];
+};
+
+type ContentDishSeed = Prisma.DishUncheckedCreateInput & {
+  translations?: DishTranslationSeed[];
 };
 
 const dishes: Prisma.DishUncheckedCreateInput[] = [
@@ -669,23 +675,55 @@ const dishTranslations: DishTranslationSeed[] = [
   },
 ];
 
-const getOrderPhraseRu = (dishName: string) => `Здравствуйте, можно ${dishName.toLowerCase()}?`;
+const getOrderPhraseRu = (dishName: string) =>
+  `Здравствуйте, можно пожалуйста ${dishName.toLowerCase()}?`;
+
+const contentDishesDir = join(process.cwd(), 'prisma', 'content', 'dishes');
+
+const loadContentDishFiles = async (): Promise<ContentDishSeed[]> => {
+  try {
+    const files = await readdir(contentDishesDir);
+    const jsonFiles = files.filter((file) => file.endsWith('.json'));
+
+    return Promise.all(
+      jsonFiles.map(async (file) => {
+        const raw = await readFile(join(contentDishesDir, file), 'utf8');
+        return JSON.parse(raw) as ContentDishSeed;
+      }),
+    );
+  } catch (error: any) {
+    if (error?.code === 'ENOENT') {
+      return [];
+    }
+
+    throw error;
+  }
+};
 
 async function main() {
-  for (const dish of dishes) {
+  const contentDishes = await loadContentDishFiles();
+  const allDishes = [...dishes, ...contentDishes];
+  const contentTranslations = contentDishes.flatMap(
+    (dish) => dish.translations ?? [],
+  );
+  const allTranslations = [...dishTranslations, ...contentTranslations];
+
+  for (const dish of allDishes) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { translations, ...dishSeed } = dish;
     const dishData = {
-      ...dish,
-      orderPhraseRu: getOrderPhraseRu(dish.name),
+      ...dishSeed,
+      orderPhraseRu: dishSeed.orderPhraseRu ?? getOrderPhraseRu(dishSeed.name),
     };
 
     await prisma.dish.upsert({
-      where: { id: dish.id },
+      where: { id: dishSeed.id },
       update: dishData,
       create: dishData,
     });
   }
 
-  for (const translation of dishTranslations) {
+  for (const translation of allTranslations) {
     await prisma.dishTranslation.upsert({
       where: {
         dishId_language: {
@@ -710,7 +748,7 @@ async function main() {
     });
   }
 
-  const seededIds = dishes.map((dish) => dish.id);
+  const seededIds = allDishes.map((dish) => dish.id);
   const seededCount = await prisma.dish.count({
     where: {
       id: {

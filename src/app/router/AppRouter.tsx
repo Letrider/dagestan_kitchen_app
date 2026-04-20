@@ -56,6 +56,11 @@ const AppDeepLinkHandler = () => {
 	const router = useIonRouter();
 
 	useEffect(() => {
+		const markExternalEntry = (route: string) => {
+			const separator = route.includes("?") ? "&" : "?";
+			return `${route}${separator}entry=deeplink`;
+		};
+
 		const openDeepLink = (urlValue?: string) => {
 			if (!urlValue) {
 				return;
@@ -67,7 +72,7 @@ const AppDeepLinkHandler = () => {
 				return;
 			}
 
-			router.push(route, "forward");
+			router.push(markExternalEntry(route), "forward");
 		};
 
 		void CapacitorApp.getLaunchUrl().then((launchUrl) => openDeepLink(launchUrl?.url));
