@@ -2,6 +2,7 @@ import { IonContent, IonPage, useIonRouter } from "@ionic/react";
 import { useEffect, useMemo, useState } from "react";
 import { Header } from "../components/main";
 import { RECENT_SEARCHES_KEY, SHOPPING_LIST_KEY } from "../shared/constants/storage-keys";
+import { fetchAuthorProfile, type AuthorProfileResponse, upsertAuthorProfile } from "../shared/hooks/api/authors";
 import { useAuth } from "../shared/hooks/use-auth";
 import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
@@ -38,7 +39,45 @@ export const Profile = () => {
 	const [isSaving, setIsSaving] = useState(false);
 	const [savedMessageVisible, setSavedMessageVisible] = useState(false);
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
+	const [authorProfile, setAuthorProfile] = useState<AuthorProfileResponse | null>(null);
+	const [authorDisplayName, setAuthorDisplayName] = useState("");
+	const [authorBio, setAuthorBio] = useState("");
+	const [isAuthorLoading, setIsAuthorLoading] = useState(false);
+	const [isAuthorSaving, setIsAuthorSaving] = useState(false);
+	const [authorSavedMessageVisible, setAuthorSavedMessageVisible] = useState(false);
 	const { goBack } = useNavigateDish();
+
+	useEffect(() => {
+		if (isGuest) {
+			setAuthorProfile(null);
+			setAuthorDisplayName("");
+			setAuthorBio("");
+			return;
+		}
+
+		let isMounted = true;
+		setIsAuthorLoading(true);
+
+		void fetchAuthorProfile()
+			.then((profile) => {
+				if (!isMounted) {
+					return;
+				}
+
+				setAuthorProfile(profile);
+				setAuthorDisplayName(profile?.displayName ?? settings.name ?? "");
+				setAuthorBio(profile?.bio ?? "");
+			})
+			.finally(() => {
+				if (isMounted) {
+					setIsAuthorLoading(false);
+				}
+			});
+
+		return () => {
+			isMounted = false;
+		};
+	}, [isGuest, user?.id]);
 
 	useEffect(() => {
 		const raw = localStorage.getItem(PROFILE_SETTINGS_KEY);
@@ -134,6 +173,27 @@ export const Profile = () => {
 		setSavedMessageVisible(false);
 	};
 
+	const handleSaveAuthorProfile = async () => {
+		if (!authorDisplayName.trim()) {
+			return;
+		}
+
+		setIsAuthorSaving(true);
+
+		try {
+			const savedProfile = await upsertAuthorProfile({
+				displayName: authorDisplayName.trim(),
+				bio: authorBio.trim(),
+			});
+			setAuthorProfile(savedProfile);
+			setAuthorDisplayName(savedProfile.displayName);
+			setAuthorBio(savedProfile.bio ?? "");
+			setAuthorSavedMessageVisible(true);
+		} finally {
+			setIsAuthorSaving(false);
+		}
+	};
+
 	return (
 		<IonPage data-route="/profile">
 			<Header currentState="dish" title={i18n.routeUser} onExit={goBack} />
@@ -176,6 +236,69 @@ export const Profile = () => {
 							</>
 						)}
 					</section>
+
+					{!isGuest && (
+						<section className={s["card"]}>
+							<div className={s["authorHeader"]}>
+								<div>
+									<h2>{i18n.profileAuthorTitle}</h2>
+									<p className={s["authorText"]}>{i18n.profileAuthorSubtitle}</p>
+								</div>
+								{user?.canModerate && (
+									<span className={s["authorBadge"]}>{i18n.profileAuthorModerator}</span>
+								)}
+							</div>
+
+							<label className={s["field"]}>
+								<span>{i18n.profileAuthorNameLabel}</span>
+								<input
+									value={authorDisplayName}
+									onChange={(event) => {
+										setAuthorDisplayName(event.target.value);
+										setAuthorSavedMessageVisible(false);
+									}}
+									placeholder={i18n.profileAuthorNamePlaceholder}
+								/>
+							</label>
+
+							<label className={s["field"]}>
+								<span>{i18n.profileAuthorBioLabel}</span>
+								<textarea
+									value={authorBio}
+									onChange={(event) => {
+										setAuthorBio(event.target.value);
+										setAuthorSavedMessageVisible(false);
+									}}
+									placeholder={i18n.profileAuthorBioPlaceholder}
+									rows={3}
+								/>
+							</label>
+
+							<div className={s["authorMeta"]}>
+								<div className={s["statCard"]}>
+									<div className={s["statValue"]}>{authorProfile?.drafts.length ?? 0}</div>
+									<div className={s["statLabel"]}>{i18n.profileAuthorDrafts}</div>
+								</div>
+							</div>
+
+							<button
+								type="button"
+								className={s["primaryBtn"]}
+								onClick={handleSaveAuthorProfile}
+								disabled={isAuthorSaving || isAuthorLoading || !authorDisplayName.trim()}
+							>
+								{isAuthorSaving
+									? i18n.profileAuthorSaving
+									: authorProfile
+										? i18n.profileAuthorUpdate
+										: i18n.profileAuthorCreate}
+							</button>
+
+							{authorSavedMessageVisible && (
+								<div className={s["savedMessage"]}>{i18n.profileAuthorSaved}</div>
+							)}
+						</section>
+					)}
 
 					<section className={s["stats"]}>
 						<div className={s["statCard"]}>

@@ -78,7 +78,7 @@ POST /api/authors/moderation/:draftId/review
 Для модераторов без ручного изменения `User.role` можно указать emails:
 
 ```env
-ADMIN_EMAILS=you@example.com,moderator@example.com
+ADMIN_EMAILS=c.chet@bk.ru
 ```
 
 ## Next Frontend Steps

@@ -7,7 +7,10 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../common/prisma.service';
 import { AuthUser } from '../auth/auth-user.type';
-import { CreateRecipeDraftDto, UpdateRecipeDraftDto } from './dto/recipe-draft.dto';
+import {
+  CreateRecipeDraftDto,
+  UpdateRecipeDraftDto,
+} from './dto/recipe-draft.dto';
 import { ReviewRecipeDraftDto } from './dto/review-recipe-draft.dto';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
 
@@ -42,7 +45,9 @@ export class AuthorsService {
     const displayName = dto.displayName?.trim() || existing?.displayName;
 
     if (!displayName) {
-      throw new BadRequestException('displayName is required to create author profile');
+      throw new BadRequestException(
+        'displayName is required to create author profile',
+      );
     }
 
     return this.prisma.authorProfile.upsert({
@@ -100,12 +105,18 @@ export class AuthorsService {
     });
   }
 
-  async updateDraft(user: AuthUser, draftId: string, dto: UpdateRecipeDraftDto) {
+  async updateDraft(
+    user: AuthUser,
+    draftId: string,
+    dto: UpdateRecipeDraftDto,
+  ) {
     this.assertRegisteredUser(user);
     const draft = await this.getOwnedDraft(user.sub, draftId);
 
     if (!EDITABLE_STATUSES.has(draft.status)) {
-      throw new BadRequestException('Only draft or needs_changes recipes can be edited');
+      throw new BadRequestException(
+        'Only draft or needs_changes recipes can be edited',
+      );
     }
 
     return this.prisma.recipeDraft.update({
@@ -113,7 +124,8 @@ export class AuthorsService {
       data: {
         ...this.toDraftData(dto),
         status: draft.status === 'needs_changes' ? 'draft' : draft.status,
-        moderatorComment: draft.status === 'needs_changes' ? null : draft.moderatorComment,
+        moderatorComment:
+          draft.status === 'needs_changes' ? null : draft.moderatorComment,
       },
     });
   }
@@ -123,7 +135,9 @@ export class AuthorsService {
     const draft = await this.getOwnedDraft(user.sub, draftId);
 
     if (!EDITABLE_STATUSES.has(draft.status)) {
-      throw new BadRequestException('Only draft or needs_changes recipes can be submitted');
+      throw new BadRequestException(
+        'Only draft or needs_changes recipes can be submitted',
+      );
     }
 
     this.validateReadyForReview(draft);
@@ -163,16 +177,24 @@ export class AuthorsService {
     });
   }
 
-  async reviewDraft(user: AuthUser, draftId: string, dto: ReviewRecipeDraftDto) {
+  async reviewDraft(
+    user: AuthUser,
+    draftId: string,
+    dto: ReviewRecipeDraftDto,
+  ) {
     await this.assertModerator(user);
-    const draft = await this.prisma.recipeDraft.findUnique({ where: { id: draftId } });
+    const draft = await this.prisma.recipeDraft.findUnique({
+      where: { id: draftId },
+    });
 
     if (!draft) {
       throw new NotFoundException('Recipe draft not found');
     }
 
     if (!REVIEWABLE_STATUSES.has(draft.status)) {
-      throw new BadRequestException('Only pending_review recipes can be reviewed');
+      throw new BadRequestException(
+        'Only pending_review recipes can be reviewed',
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -213,7 +235,9 @@ export class AuthorsService {
 
   private assertRegisteredUser(user: AuthUser) {
     if (!user?.sub || user.isGuest) {
-      throw new ForbiddenException('Only registered users can use author recipes');
+      throw new ForbiddenException(
+        'Only registered users can use author recipes',
+      );
     }
   }
 
@@ -230,7 +254,9 @@ export class AuthorsService {
         .map((email) => email.trim().toLowerCase())
         .filter(Boolean) ?? [],
     );
-    const isModerator = dbUser?.role === 'admin' || adminEmails.has((dbUser?.email ?? '').toLowerCase());
+    const isModerator =
+      dbUser?.role === 'admin' ||
+      adminEmails.has((dbUser?.email ?? '').toLowerCase());
 
     if (!isModerator) {
       throw new ForbiddenException('Moderator access required');
@@ -238,17 +264,23 @@ export class AuthorsService {
   }
 
   private async requireAuthorProfile(userId: string) {
-    const author = await this.prisma.authorProfile.findUnique({ where: { userId } });
+    const author = await this.prisma.authorProfile.findUnique({
+      where: { userId },
+    });
 
     if (!author) {
-      throw new BadRequestException('Create author profile before working with recipes');
+      throw new BadRequestException(
+        'Create author profile before working with recipes',
+      );
     }
 
     return author;
   }
 
   private async getOwnedDraft(userId: string, draftId: string) {
-    const draft = await this.prisma.recipeDraft.findUnique({ where: { id: draftId } });
+    const draft = await this.prisma.recipeDraft.findUnique({
+      where: { id: draftId },
+    });
 
     if (!draft || draft.userId !== userId) {
       throw new NotFoundException('Recipe draft not found');
@@ -257,7 +289,11 @@ export class AuthorsService {
     return draft;
   }
 
-  private validateReadyForReview(draft: { name: string; steps: string[]; ingredients: string[] }) {
+  private validateReadyForReview(draft: {
+    name: string;
+    steps: string[];
+    ingredients: string[];
+  }) {
     if (!draft.name.trim()) {
       throw new BadRequestException('Recipe name is required');
     }
@@ -289,19 +325,22 @@ export class AuthorsService {
     };
   }
 
-  private toDishData(draft: {
-    id: string;
-    authorId: string;
-    name: string;
-    categories: string[];
-    time: number | null;
-    imgClass: string;
-    info: string | null;
-    steps: string[];
-    stepSeconds: number[];
-    ingredients: string[];
-    orderPhraseRu: string | null;
-  }, dishId: string) {
+  private toDishData(
+    draft: {
+      id: string;
+      authorId: string;
+      name: string;
+      categories: string[];
+      time: number | null;
+      imgClass: string;
+      info: string | null;
+      steps: string[];
+      stepSeconds: number[];
+      ingredients: string[];
+      orderPhraseRu: string | null;
+    },
+    dishId: string,
+  ) {
     return {
       id: dishId,
       name: draft.name,

@@ -10,6 +10,8 @@ export type AuthSessionUser = {
 	id: string;
 	email: string | null;
 	isGuest: boolean;
+	role?: string | null;
+	canModerate?: boolean;
 };
 
 type JwtPayload = {

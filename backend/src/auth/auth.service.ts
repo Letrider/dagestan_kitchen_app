@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
@@ -14,6 +15,7 @@ export class AuthService {
   constructor(
     private jwtService: JwtService,
     private prisma: PrismaService,
+    private configService: ConfigService,
   ) {}
 
   async register(email: string, password: string) {
@@ -79,6 +81,7 @@ export class AuthService {
       select: {
         id: true,
         email: true,
+        role: true,
       },
     });
 
@@ -86,10 +89,22 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
 
+    const adminEmails = new Set(
+      this.configService
+        .get<string>('ADMIN_EMAILS')
+        ?.split(',')
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean) ?? [],
+    );
+    const canModerate =
+      user.role === 'admin' || adminEmails.has(user.email.trim().toLowerCase());
+
     return {
       id: user.id,
       email: user.email,
       isGuest: false,
+      role: user.role,
+      canModerate,
     };
   }
 }
