@@ -7,6 +7,8 @@ services:
       - ${BACKEND_ENV_FILE:-./backend.env}
     ports:
       - "${API_PORT:-3000}:3000"
+    volumes:
+      - backend_uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -37,3 +39,4 @@ services:
 volumes:
   backend_db_data:
   backend_redis_data:
+  backend_uploads:

@@ -29,6 +29,7 @@ const getRoutePreset = (route?: string): RouteAnimationPreset => {
 	if (
 		route === "/profile" ||
 		route === "/author" ||
+		route.startsWith("/author/drafts/") ||
 		route === "/favorites" ||
 		route === "/filters" ||
 		route === "/dish-list/filtered" ||

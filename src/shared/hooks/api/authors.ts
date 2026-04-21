@@ -5,8 +5,25 @@ export type AuthorDraftSummary = {
 	id: string;
 	status: string;
 	name: string;
+	categories?: string[];
+	time?: number | null;
+	imgClass?: string | null;
+	imageUrl?: string | null;
 	info?: string | null;
+	steps?: string[];
+	stepSeconds?: number[];
+	ingredients?: string[];
+	orderPhraseRu?: string | null;
+	persons?: number | null;
+	size?: string | null;
+	moderatorComment?: string | null;
 	updatedAt: string;
+};
+
+export type AuthorDraft = AuthorDraftSummary & {
+	createdAt: string;
+	submittedAt?: string | null;
+	reviewedAt?: string | null;
 };
 
 export type AuthorProfileResponse = {
@@ -31,7 +48,22 @@ export type CreateAuthorDraftPayload = {
 	info?: string;
 	categories?: string[];
 	steps?: string[];
+	stepSeconds?: number[];
 	ingredients?: string[];
+	time?: number;
+	imgClass?: string;
+	imageUrl?: string;
+	orderPhraseRu?: string;
+	persons?: number;
+	size?: string;
+};
+
+export type UpdateAuthorDraftPayload = Partial<CreateAuthorDraftPayload>;
+
+export type UploadAuthorImageResponse = {
+	url: string;
+	mimeType: string;
+	size: number;
 };
 
 const normalizeAuthorProfile = (profile: AuthorProfileResponse | null) => {
@@ -117,4 +149,66 @@ export async function createAuthorDraft(payload: CreateAuthorDraftPayload) {
 	}
 
 	return (await response.json()) as AuthorDraftSummary;
+}
+
+export async function fetchAuthorDraft(draftId: string) {
+	const token = getRequiredToken();
+	const response = await fetch(buildApiUrl(`/api/authors/drafts/${draftId}`), {
+		headers: buildAuthHeaders(token),
+	});
+
+	if (!response.ok) {
+		throw new Error("Failed to fetch author draft");
+	}
+
+	return (await response.json()) as AuthorDraft;
+}
+
+export async function updateAuthorDraft(draftId: string, payload: UpdateAuthorDraftPayload) {
+	const token = getRequiredToken();
+	const response = await fetch(buildApiUrl(`/api/authors/drafts/${draftId}`), {
+		method: "PATCH",
+		headers: buildAuthHeaders(token, {
+			"Content-Type": "application/json",
+		}),
+		body: JSON.stringify(payload),
+	});
+
+	if (!response.ok) {
+		throw new Error("Failed to update author draft");
+	}
+
+	return (await response.json()) as AuthorDraft;
+}
+
+export async function submitAuthorDraft(draftId: string) {
+	const token = getRequiredToken();
+	const response = await fetch(buildApiUrl(`/api/authors/drafts/${draftId}/submit`), {
+		method: "POST",
+		headers: buildAuthHeaders(token),
+	});
+
+	if (!response.ok) {
+		throw new Error("Failed to submit author draft");
+	}
+
+	return (await response.json()) as AuthorDraft;
+}
+
+export async function uploadAuthorRecipeImage(file: File) {
+	const token = getRequiredToken();
+	const formData = new FormData();
+	formData.append("image", file);
+
+	const response = await fetch(buildApiUrl("/api/authors/uploads/image"), {
+		method: "POST",
+		headers: buildAuthHeaders(token),
+		body: formData,
+	});
+
+	if (!response.ok) {
+		throw new Error("Failed to upload author recipe image");
+	}
+
+	return (await response.json()) as UploadAuthorImageResponse;
 }

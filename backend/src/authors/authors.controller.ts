@@ -1,6 +1,22 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Request } from 'express';
+import { mkdirSync } from 'fs';
+import { diskStorage } from 'multer';
+import { extname, join } from 'path';
 import { AuthUser } from '../auth/auth-user.type';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthorsService } from './authors.service';
@@ -9,6 +25,23 @@ import { ReviewRecipeDraftDto } from './dto/review-recipe-draft.dto';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
 
 type AuthenticatedRequest = Request & { user: AuthUser };
+type UploadedRecipeImage = {
+  filename: string;
+  mimetype: string;
+  size: number;
+};
+
+const uploadDestination = join(process.cwd(), 'uploads', 'authors');
+mkdirSync(uploadDestination, { recursive: true });
+
+const imageStorage = diskStorage({
+  destination: uploadDestination,
+  filename: (_req, file, callback) => {
+    const extension = extname(file.originalname || '').toLowerCase() || '.jpg';
+    const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
+    callback(null, safeName);
+  },
+});
 
 @Controller('authors')
 @ApiTags('authors')
@@ -45,6 +78,29 @@ export class AuthorsController {
     @Body() dto: CreateRecipeDraftDto,
   ) {
     return this.authorsService.createDraft(req.user, dto);
+  }
+
+  @Post('uploads/image')
+  @ApiOperation({ summary: 'Upload recipe image' })
+  @UseInterceptors(
+    FileInterceptor('image', {
+      storage: imageStorage,
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, callback) => {
+        if (!file.mimetype.startsWith('image/')) {
+          callback(new Error('Only image uploads are allowed'), false);
+          return;
+        }
+
+        callback(null, true);
+      },
+    }),
+  )
+  uploadImage(
+    @Req() req: AuthenticatedRequest,
+    @UploadedFile() file?: UploadedRecipeImage,
+  ) {
+    return this.authorsService.uploadImage(req.user, file);
   }
 
   @Get('drafts/:draftId')

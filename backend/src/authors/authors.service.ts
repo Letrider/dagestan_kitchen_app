@@ -12,6 +12,10 @@ import {
   UpdateRecipeDraftDto,
 } from './dto/recipe-draft.dto';
 import { ReviewRecipeDraftDto } from './dto/review-recipe-draft.dto';
+import {
+  APPROVED_RECIPE_CATEGORIES,
+  APPROVED_RECIPE_SIZES,
+} from './dish-taxonomy';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
 
 const EDITABLE_STATUSES = new Set(['draft', 'needs_changes']);
@@ -108,6 +112,24 @@ export class AuthorsService {
         ...this.toDraftData(dto),
       },
     });
+  }
+
+  async uploadImage(
+    user: AuthUser,
+    file?: { filename: string; mimetype: string; size: number },
+  ) {
+    this.assertRegisteredUser(user);
+    await this.requireAuthorProfile(user.sub);
+
+    if (!file) {
+      throw new BadRequestException('Image file is required');
+    }
+
+    return {
+      url: `/uploads/authors/${file.filename}`,
+      mimeType: file.mimetype,
+      size: file.size,
+    };
   }
 
   async updateDraft(
@@ -313,16 +335,31 @@ export class AuthorsService {
   }
 
   private toDraftData(dto: CreateRecipeDraftDto | UpdateRecipeDraftDto) {
+    const categories = dto.categories ?? [];
+    const invalidCategories = categories.filter(
+      (category) => !APPROVED_RECIPE_CATEGORIES.includes(category as any),
+    );
+
+    if (invalidCategories.length > 0) {
+      throw new BadRequestException(
+        `Unsupported recipe categories: ${invalidCategories.join(', ')}`,
+      );
+    }
+
+    if (dto.size && !APPROVED_RECIPE_SIZES.includes(dto.size as any)) {
+      throw new BadRequestException('Unsupported recipe size');
+    }
+
     return {
       name: dto.name?.trim(),
-      categories: dto.categories,
+      categories,
       time: dto.time,
-      imgClass: dto.imgClass,
+      imgClass: dto.imgClass ?? 'Traditional_FULL',
       imageUrl: dto.imageUrl,
       info: dto.info,
-      steps: dto.steps,
-      stepSeconds: dto.stepSeconds,
-      ingredients: dto.ingredients,
+      steps: dto.steps ?? [],
+      stepSeconds: dto.stepSeconds ?? [],
+      ingredients: dto.ingredients ?? [],
       orderPhraseRu: dto.orderPhraseRu,
       persons: dto.persons,
       size: dto.size,

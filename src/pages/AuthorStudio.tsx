@@ -68,6 +68,7 @@ export const AuthorStudio = () => {
 			});
 			setDrafts((prev) => [createdDraft, ...prev]);
 			setDraftName("");
+			router.push(`/author/drafts/${createdDraft.id}`, "forward");
 		} finally {
 			setIsCreating(false);
 		}
@@ -112,13 +113,18 @@ export const AuthorStudio = () => {
 						)}
 
 						{sortedDrafts.map((draft) => (
-							<article key={draft.id} className={s.draftCard}>
+							<button
+								key={draft.id}
+								type="button"
+								className={s.draftCard}
+								onClick={() => router.push(`/author/drafts/${draft.id}`, "forward")}
+							>
 								<div>
 									<h2>{draft.name}</h2>
 									<span>{new Date(draft.updatedAt).toLocaleDateString()}</span>
 								</div>
 								<b>{statusLabel(draft.status)}</b>
-							</article>
+							</button>
 						))}
 					</section>
 				</div>

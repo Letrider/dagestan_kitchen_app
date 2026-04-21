@@ -84,11 +84,14 @@
 }
 
 .draftCard {
+  width: 100%;
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
   padding: vh(12);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: vh(10);
+  text-align: left;
 
   h2 {
     margin: 0;

@@ -1,7 +1,9 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import express from 'express';
 import helmet from 'helmet';
+import { join } from 'path';
 import { AppModule } from './app.module';
 
 const getAllowedOrigins = () => {
@@ -29,6 +31,7 @@ async function bootstrap() {
 
   app.enableShutdownHooks();
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.useGlobalPipes(
