@@ -182,7 +182,7 @@ const buildPresetAnimation = (
 			rootAnimation.addAnimation(
 				createEnterAnimation(
 					enteringEl,
-					isBack ? "translate3d(-12%, 0, 0)" : "translate3d(12%, 0, 0)",
+					isBack ? "translate3d(-10%, 0, 0)" : "translate3d(10%, 0, 0)",
 					"translate3d(0, 0, 0)",
 					480,
 				),
@@ -193,8 +193,8 @@ const buildPresetAnimation = (
 					createLeaveAnimation(
 						leavingEl,
 						"translate3d(0, 0, 0)",
-						isBack ? "translate3d(10%, 0, 0)" : "translate3d(-10%, 0, 0)",
-						440,
+						isBack ? "translate3d(100%, 0, 0)" : "translate3d(-100%, 0, 0)",
+						480,
 					),
 				);
 			}
