@@ -64,8 +64,10 @@
 }
 
 .current_path {
+    text-align: center;
     font-size: vw(24);
     font-weight: 700;
     color: white;
     margin: 0;
+    padding-inline: vh(10);
 }

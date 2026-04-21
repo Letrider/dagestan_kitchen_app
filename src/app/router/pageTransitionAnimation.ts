@@ -3,7 +3,7 @@ import { createAnimation } from "@ionic/react";
 type RouteAnimationPreset = "home" | "detail" | "category" | "stack" | "auth" | "default";
 
 const STANDARD_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
-const EXIT_EASING = "cubic-bezier(0.4, 0, 1, 1)";
+const EXIT_EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
 
 const getRoutePreset = (route?: string): RouteAnimationPreset => {
 	if (!route || route === "/") {
@@ -29,6 +29,7 @@ const getRoutePreset = (route?: string): RouteAnimationPreset => {
 	if (
 		route === "/profile" ||
 		route === "/author" ||
+		route === "/author/drafts" ||
 		route.startsWith("/author/drafts/") ||
 		route === "/favorites" ||
 		route === "/filters" ||
@@ -52,9 +53,15 @@ const createEnterAnimation = (
 	return createAnimation()
 		.addElement(element)
 		.beforeRemoveClass("ion-page-invisible")
+		.beforeStyles({
+			"backface-visibility": "hidden",
+			"will-change": "transform, opacity",
+		})
 		.fromTo("transform", transformFrom, transformTo)
+		.fromTo("opacity", "0.88", "1")
 		.duration(duration)
-		.easing(STANDARD_EASING);
+		.easing(STANDARD_EASING)
+		.afterClearStyles(["backface-visibility", "will-change", "opacity", "transform"]);
 };
 
 const createLeaveAnimation = (
@@ -65,10 +72,16 @@ const createLeaveAnimation = (
 ) => {
 	return createAnimation()
 		.addElement(element)
+		.beforeStyles({
+			"backface-visibility": "hidden",
+			"will-change": "transform, opacity",
+		})
 		.fromTo("transform", transformFrom, transformTo)
+		.fromTo("opacity", "1", "0.86")
 		.duration(duration)
 		.easing(EXIT_EASING)
-		.beforeRemoveClass("ion-page-invisible");
+		.beforeRemoveClass("ion-page-invisible")
+		.afterClearStyles(["backface-visibility", "will-change", "opacity", "transform", "transform-origin"]);
 };
 
 const buildPresetAnimation = (
@@ -79,6 +92,17 @@ const buildPresetAnimation = (
 	leavingEl?: HTMLElement,
 ) => {
 	if (!enteringEl) {
+		if (leavingEl) {
+			rootAnimation.addAnimation(
+				createLeaveAnimation(
+					leavingEl,
+					"translate3d(0, 0, 0) scale(1)",
+					"translate3d(0, -12px, 0) scale(0.99)",
+					380,
+				),
+			);
+		}
+
 		return rootAnimation;
 	}
 
@@ -87,9 +111,9 @@ const buildPresetAnimation = (
 			rootAnimation.addAnimation(
 				createEnterAnimation(
 					enteringEl,
-					isBack ? "translate3d(-28%, 0, 0)" : "translate3d(100%, 0, 0)",
+					isBack ? "translate3d(-20%, 0, 0)" : "translate3d(100%, 0, 0)",
 					"translate3d(0, 0, 0)",
-					isBack ? 340 : 420,
+					isBack ? 440 : 500,
 				),
 			);
 
@@ -98,8 +122,8 @@ const buildPresetAnimation = (
 					createLeaveAnimation(
 						leavingEl,
 						"translate3d(0, 0, 0)",
-						isBack ? "translate3d(100%, 0, 0)" : "translate3d(-18%, 0, 0)",
-						isBack ? 320 : 360,
+						isBack ? "translate3d(100%, 0, 0)" : "translate3d(-12%, 0, 0)",
+						isBack ? 420 : 460,
 					),
 				);
 			}
@@ -112,9 +136,9 @@ const buildPresetAnimation = (
 				rootAnimation.addAnimation(
 					createEnterAnimation(
 						enteringEl,
-						"translate3d(0, 4%, 0) scale(0.985)",
+						"translate3d(0, 3%, 0) scale(0.99)",
 						"translate3d(0, 0, 0) scale(1)",
-						440,
+						480,
 					),
 				);
 
@@ -124,7 +148,7 @@ const buildPresetAnimation = (
 							leavingEl,
 							"translate3d(0, 0, 0) scale(1)",
 							"translate3d(0, 100%, 0) scale(1)",
-							420,
+							460,
 						),
 					);
 				}
@@ -134,7 +158,7 @@ const buildPresetAnimation = (
 						enteringEl,
 						"translate3d(0, 100%, 0)",
 						"translate3d(0, 0, 0) scale(1)",
-						340,
+						440,
 					),
 				);
 
@@ -144,8 +168,8 @@ const buildPresetAnimation = (
 						createLeaveAnimation(
 							leavingEl,
 							"translate3d(0, 0, 0) scale(1)",
-							"translate3d(0, -8px, 0) scale(1)",
-							260,
+							"translate3d(0, -6px, 0) scale(0.992)",
+							380,
 						),
 					);
 				}
@@ -158,9 +182,9 @@ const buildPresetAnimation = (
 			rootAnimation.addAnimation(
 				createEnterAnimation(
 					enteringEl,
-					isBack ? "translate3d(-18%, 0, 0)" : "translate3d(18%, 0, 0)",
+					isBack ? "translate3d(-12%, 0, 0)" : "translate3d(12%, 0, 0)",
 					"translate3d(0, 0, 0)",
-					420,
+					480,
 				),
 			);
 
@@ -169,8 +193,8 @@ const buildPresetAnimation = (
 					createLeaveAnimation(
 						leavingEl,
 						"translate3d(0, 0, 0)",
-						isBack ? "translate3d(16%, 0, 0)" : "translate3d(-16%, 0, 0)",
-						360,
+						isBack ? "translate3d(10%, 0, 0)" : "translate3d(-10%, 0, 0)",
+						440,
 					),
 				);
 			}
@@ -182,9 +206,9 @@ const buildPresetAnimation = (
 			rootAnimation.addAnimation(
 				createEnterAnimation(
 					enteringEl,
-					isBack ? "translate3d(0, -16px, 0) scale(0.98)" : "translate3d(0, 22px, 0) scale(0.96)",
+					isBack ? "translate3d(0, -10px, 0) scale(0.985)" : "translate3d(0, 18px, 0) scale(0.97)",
 					"translate3d(0, 0, 0) scale(1)",
-					380,
+					460,
 				),
 			);
 
@@ -193,8 +217,8 @@ const buildPresetAnimation = (
 					createLeaveAnimation(
 						leavingEl,
 						"translate3d(0, 0, 0) scale(1)",
-						isBack ? "translate3d(0, 16px, 0) scale(0.98)" : "translate3d(0, -12px, 0) scale(0.98)",
-						240,
+						isBack ? "translate3d(0, 12px, 0) scale(0.985)" : "translate3d(0, -10px, 0) scale(0.985)",
+						380,
 					),
 				);
 			}
@@ -206,9 +230,9 @@ const buildPresetAnimation = (
 			rootAnimation.addAnimation(
 				createEnterAnimation(
 					enteringEl,
-					isBack ? "translate3d(0, -100%, 0) scale(0.99)" : "translate3d(0, 12px, 0) scale(0.99)",
+					isBack ? "translate3d(0, -24px, 0) scale(0.99)" : "translate3d(0, 14px, 0) scale(0.99)",
 					"translate3d(0, 0, 0) scale(1)",
-					360,
+					460,
 				),
 			);
 
@@ -217,8 +241,8 @@ const buildPresetAnimation = (
 					createLeaveAnimation(
 						leavingEl,
 						"translate3d(0, 0, 0) scale(1)",
-						isBack ? "translate3d(0, 20px, 0) scale(0.985)" : "translate3d(0, -20px, 0) scale(0.985)",
-						240,
+						isBack ? "translate3d(0, 14px, 0) scale(0.99)" : "translate3d(0, -14px, 0) scale(0.99)",
+						380,
 					),
 				);
 			}
@@ -228,12 +252,22 @@ const buildPresetAnimation = (
 
 		default: {
 			rootAnimation.addAnimation(
-				createEnterAnimation(enteringEl, "translate3d(0, 10px, 0)", "translate3d(0, 0, 0)", 300),
+				createEnterAnimation(
+					enteringEl,
+					"translate3d(0, 18px, 0) scale(0.99)",
+					"translate3d(0, 0, 0) scale(1)",
+					460,
+				),
 			);
 
 			if (leavingEl) {
 				rootAnimation.addAnimation(
-					createLeaveAnimation(leavingEl, "translate3d(0, 0, 0)", "translate3d(0, -8px, 0)", 220),
+					createLeaveAnimation(
+						leavingEl,
+						"translate3d(0, 0, 0) scale(1)",
+						"translate3d(0, -12px, 0) scale(0.99)",
+						380,
+					),
 				);
 			}
 		}
