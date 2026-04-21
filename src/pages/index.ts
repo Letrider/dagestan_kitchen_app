@@ -10,5 +10,6 @@ export * from './Filter';
 export * from './FilteredDishes';
 export * from './Home';
 export * from './Login';
+export * from './Moderation';
 export * from './Profile';
 export * from './Register';

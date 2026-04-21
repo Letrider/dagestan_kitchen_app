@@ -1,0 +1,380 @@
+.body {
+  min-height: 100%;
+  padding: vh(16) vw(20) vh(28);
+  display: flex;
+  flex-direction: column;
+  gap: vh(12);
+  background:
+    radial-gradient(circle at top right, rgba(255, 115, 74, 0.12), transparent 34%),
+    linear-gradient(180deg, #fffdf8 0%, #f7f8fb 100%);
+}
+
+.hero,
+.queueCard,
+.queueCardActive,
+.detailCard,
+.emptyState,
+.reviewCard,
+.errorBox,
+.noticeBox {
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(16);
+  background: #fff;
+}
+
+.hero {
+  padding: vh(14);
+
+  h1 {
+    margin: 0;
+    font-size: vh(24);
+    font-weight: 900;
+  }
+
+  p {
+    margin: vh(6) 0 0;
+    font-size: vh(13);
+    line-height: 1.45;
+    color: rgba(0, 0, 0, 0.64);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vh(8);
+}
+
+.filterBtn,
+.filterBtnActive {
+  min-height: vh(38);
+  padding: 0 vh(12);
+  border-radius: vh(999);
+  border: vh(1) solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  color: rgba(0, 0, 0, 0.72);
+  font-size: vh(12);
+  font-weight: 800;
+}
+
+.filterBtnActive {
+  border-color: rgba(255, 115, 74, 0.32);
+  background: rgba(255, 115, 74, 0.12);
+  color: #d24f29;
+}
+
+.layout {
+  display: grid;
+  gap: vh(12);
+}
+
+.queueColumn,
+.detailsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: vh(10);
+}
+
+.sectionTitle {
+  font-size: vh(12);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.58);
+}
+
+.queueCard,
+.queueCardActive {
+  width: 100%;
+  padding: vh(12);
+  display: flex;
+  flex-direction: column;
+  gap: vh(6);
+  text-align: left;
+}
+
+.queueCardActive {
+  border-color: rgba(255, 115, 74, 0.3);
+  box-shadow: 0 vh(12) vh(24) rgba(255, 115, 74, 0.08);
+}
+
+.queueCardHead {
+  display: flex;
+  justify-content: space-between;
+  gap: vh(10);
+  align-items: flex-start;
+
+  strong {
+    font-size: vh(15);
+    font-weight: 900;
+  }
+
+  b {
+    flex-shrink: 0;
+    padding: vh(5) vh(8);
+    border-radius: vh(999);
+    background: rgba(255, 115, 74, 0.12);
+    color: #d45b37;
+    font-size: vh(10);
+  }
+}
+
+.queueCard span,
+.queueCardActive span,
+.queueCard small,
+.queueCardActive small,
+.mutedText {
+  color: rgba(0, 0, 0, 0.58);
+}
+
+.detailCard,
+.reviewCard,
+.emptyState,
+.errorBox,
+.noticeBox {
+  padding: vh(14);
+}
+
+.detailCard {
+  display: flex;
+  flex-direction: column;
+  gap: vh(14);
+}
+
+.detailHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: vh(10);
+  align-items: flex-start;
+
+  h2 {
+    margin: 0;
+    font-size: vh(22);
+    font-weight: 900;
+  }
+
+  p {
+    margin: vh(4) 0 0;
+    font-size: vh(13);
+    color: rgba(0, 0, 0, 0.62);
+  }
+}
+
+.statusPill {
+  flex-shrink: 0;
+  padding: vh(6) vh(10);
+  border-radius: vh(999);
+  background: rgba(255, 115, 74, 0.12);
+  color: #d45b37;
+  font-size: vh(11);
+  font-weight: 900;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: vh(10);
+}
+
+.metaItem {
+  padding: vh(10);
+  border-radius: vh(12);
+  background: rgba(248, 250, 255, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: vh(4);
+
+  span {
+    font-size: vh(11);
+    color: rgba(0, 0, 0, 0.54);
+  }
+
+  strong {
+    font-size: vh(14);
+  }
+}
+
+.contentSection {
+  display: flex;
+  flex-direction: column;
+  gap: vh(8);
+
+  h3 {
+    margin: 0;
+    font-size: vh(13);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.58);
+  }
+
+  p {
+    margin: 0;
+    font-size: vh(14);
+    line-height: 1.55;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vh(8);
+}
+
+.tag {
+  padding: vh(6) vh(10);
+  border-radius: vh(999);
+  background: rgba(0, 0, 0, 0.05);
+  font-size: vh(11);
+  font-weight: 800;
+}
+
+.contentList {
+  margin: 0;
+  padding-left: vh(18);
+  display: flex;
+  flex-direction: column;
+  gap: vh(8);
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: vh(3);
+    font-size: vh(14);
+    line-height: 1.45;
+  }
+
+  small {
+    font-size: vh(11);
+    color: rgba(0, 0, 0, 0.54);
+  }
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: vh(8);
+}
+
+.historyCard {
+  padding: vh(10);
+  border-radius: vh(12);
+  background: rgba(248, 250, 255, 0.92);
+
+  p {
+    margin: vh(6) 0 0;
+    font-size: vh(13);
+    line-height: 1.45;
+  }
+}
+
+.historyHead {
+  display: flex;
+  justify-content: space-between;
+  gap: vh(8);
+  align-items: flex-start;
+
+  strong {
+    font-size: vh(12);
+  }
+
+  small {
+    font-size: vh(11);
+    color: rgba(0, 0, 0, 0.56);
+  }
+}
+
+.reviewCard {
+  border-style: dashed;
+  display: flex;
+  flex-direction: column;
+  gap: vh(10);
+}
+
+.commentField {
+  display: flex;
+  flex-direction: column;
+  gap: vh(6);
+
+  span {
+    font-size: vh(12);
+    font-weight: 800;
+  }
+
+  textarea {
+    min-height: vh(100);
+    border: vh(1) solid rgba(0, 0, 0, 0.16);
+    border-radius: vh(12);
+    background: rgba(248, 250, 255, 0.92);
+    padding: vh(10);
+    font-size: vh(14);
+    resize: vertical;
+    outline: none;
+  }
+}
+
+.actionRow {
+  display: grid;
+  gap: vh(8);
+}
+
+.approveBtn,
+.needsChangesBtn,
+.rejectBtn {
+  min-height: vh(42);
+  border-radius: vh(12);
+  border: vh(1) solid rgba(0, 0, 0, 0.12);
+  color: #fff;
+  font-size: vh(13);
+  font-weight: 900;
+}
+
+.approveBtn {
+  background: #2d9d62;
+}
+
+.needsChangesBtn {
+  background: #f39c2c;
+}
+
+.rejectBtn {
+  background: #dd5a52;
+}
+
+.errorBox {
+  background: rgba(221, 90, 82, 0.08);
+  border-color: rgba(221, 90, 82, 0.2);
+  color: #a63d38;
+}
+
+.noticeBox {
+  background: rgba(45, 157, 98, 0.08);
+  border-color: rgba(45, 157, 98, 0.18);
+  color: #28764d;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  gap: vh(6);
+  text-align: center;
+
+  strong {
+    font-size: vh(14);
+  }
+
+  span {
+    font-size: vh(12);
+    line-height: 1.45;
+    color: rgba(0, 0, 0, 0.62);
+  }
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(vw(240), vw(300)) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .actionRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

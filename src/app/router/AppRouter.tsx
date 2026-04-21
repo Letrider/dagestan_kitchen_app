@@ -14,6 +14,7 @@ import {
 	Filter,
 	FilteredDishes,
 	Login,
+	Moderation,
 	Profile,
 	Register,
 } from "../../pages";
@@ -110,6 +111,7 @@ const AppRouter = () => {
 				<Route exact path="/profile" render={() => <Profile />} />
 				<Route exact path="/author/drafts/:draftId" render={() => <AuthorDraftEditor />} />
 				<Route exact path="/author" render={() => <AuthorStudio />} />
+				<Route exact path="/moderation" render={() => <Moderation />} />
 				<Route exact path="/login" render={() => <Login />} />
 				<Route exact path="/register" render={() => <Register />} />
 				<Route exact path="/favorites" render={() => <Favorites />} />

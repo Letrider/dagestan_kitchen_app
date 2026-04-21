@@ -302,6 +302,15 @@ export const Profile = () => {
 									{i18n.profileAuthorOpenCabinet}
 								</button>
 							)}
+							{user?.canModerate && (
+								<button
+									type="button"
+									className={s["secondaryBtn"]}
+									onClick={() => router.push("/moderation", "forward")}
+								>
+									{i18n.profileAuthorOpenModeration}
+								</button>
+							)}
 
 							{authorSavedMessageVisible && (
 								<div className={s["savedMessage"]}>{i18n.profileAuthorSaved}</div>

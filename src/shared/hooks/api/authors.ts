@@ -1,9 +1,21 @@
 import { buildAuthHeaders, getStoredAccessToken } from "./auth-token";
 import { buildApiUrl } from "./api-url";
 
+export type RecipeDraftStatus =
+	| "draft"
+	| "pending_review"
+	| "needs_changes"
+	| "approved"
+	| "rejected";
+
+export type RecipeModerationAction = Extract<
+	RecipeDraftStatus,
+	"approved" | "needs_changes" | "rejected"
+>;
+
 export type AuthorDraftSummary = {
 	id: string;
-	status: string;
+	status: RecipeDraftStatus;
 	name: string;
 	categories?: string[];
 	time?: number | null;
@@ -26,14 +38,32 @@ export type AuthorDraft = AuthorDraftSummary & {
 	reviewedAt?: string | null;
 };
 
-export type AuthorProfileResponse = {
+export type AuthorProfileSummary = {
 	id: string;
 	userId: string;
 	displayName: string;
 	bio?: string | null;
 	avatarUrl?: string | null;
 	links: string[];
+};
+
+export type AuthorProfileResponse = {
+} & AuthorProfileSummary & {
 	drafts: AuthorDraftSummary[];
+};
+
+export type RecipeModerationEvent = {
+	id: string;
+	draftId: string;
+	moderatorId?: string | null;
+	action: "submitted" | RecipeModerationAction;
+	comment?: string | null;
+	createdAt: string;
+};
+
+export type ModerationQueueItem = AuthorDraft & {
+	author: AuthorProfileSummary;
+	moderationEvents: RecipeModerationEvent[];
 };
 
 export type UpsertAuthorProfilePayload = {
@@ -64,6 +94,11 @@ export type UploadAuthorImageResponse = {
 	url: string;
 	mimeType: string;
 	size: number;
+};
+
+export type ReviewModerationDraftPayload = {
+	action: RecipeModerationAction;
+	comment?: string;
 };
 
 const normalizeAuthorProfile = (profile: AuthorProfileResponse | null) => {
@@ -211,4 +246,40 @@ export async function uploadAuthorRecipeImage(file: File) {
 	}
 
 	return (await response.json()) as UploadAuthorImageResponse;
+}
+
+export async function fetchModerationQueue(status: RecipeDraftStatus = "pending_review") {
+	const token = getRequiredToken();
+	const response = await fetch(
+		buildApiUrl(`/api/authors/moderation/queue?status=${encodeURIComponent(status)}`),
+		{
+			headers: buildAuthHeaders(token),
+		},
+	);
+
+	if (!response.ok) {
+		throw new Error("Failed to fetch moderation queue");
+	}
+
+	return (await response.json()) as ModerationQueueItem[];
+}
+
+export async function reviewModerationDraft(
+	draftId: string,
+	payload: ReviewModerationDraftPayload,
+) {
+	const token = getRequiredToken();
+	const response = await fetch(buildApiUrl(`/api/authors/moderation/${draftId}/review`), {
+		method: "POST",
+		headers: buildAuthHeaders(token, {
+			"Content-Type": "application/json",
+		}),
+		body: JSON.stringify(payload),
+	});
+
+	if (!response.ok) {
+		throw new Error("Failed to review moderation draft");
+	}
+
+	return (await response.json()) as AuthorDraft;
 }

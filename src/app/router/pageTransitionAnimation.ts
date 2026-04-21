@@ -31,6 +31,7 @@ const getRoutePreset = (route?: string): RouteAnimationPreset => {
 		route === "/author" ||
 		route === "/author/drafts" ||
 		route.startsWith("/author/drafts/") ||
+		route === "/moderation" ||
 		route === "/favorites" ||
 		route === "/filters" ||
 		route === "/dish-list/filtered" ||
