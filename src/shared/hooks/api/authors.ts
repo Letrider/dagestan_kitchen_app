@@ -5,6 +5,7 @@ export type AuthorDraftSummary = {
 	id: string;
 	status: string;
 	name: string;
+	info?: string | null;
 	updatedAt: string;
 };
 
@@ -23,6 +24,25 @@ export type UpsertAuthorProfilePayload = {
 	bio?: string;
 	avatarUrl?: string;
 	links?: string[];
+};
+
+export type CreateAuthorDraftPayload = {
+	name: string;
+	info?: string;
+	categories?: string[];
+	steps?: string[];
+	ingredients?: string[];
+};
+
+const normalizeAuthorProfile = (profile: AuthorProfileResponse | null) => {
+	if (!profile) {
+		return null;
+	}
+
+	return {
+		...profile,
+		drafts: profile.drafts ?? [],
+	};
 };
 
 const getRequiredToken = () => {
@@ -49,7 +69,7 @@ export async function fetchAuthorProfile() {
 		throw new Error("Failed to fetch author profile");
 	}
 
-	return (await response.json()) as AuthorProfileResponse | null;
+	return normalizeAuthorProfile((await response.json()) as AuthorProfileResponse | null);
 }
 
 export async function upsertAuthorProfile(payload: UpsertAuthorProfilePayload) {
@@ -66,5 +86,35 @@ export async function upsertAuthorProfile(payload: UpsertAuthorProfilePayload) {
 		throw new Error("Failed to save author profile");
 	}
 
-	return (await response.json()) as AuthorProfileResponse;
+	return normalizeAuthorProfile((await response.json()) as AuthorProfileResponse)!;
+}
+
+export async function fetchAuthorDrafts() {
+	const token = getRequiredToken();
+	const response = await fetch(buildApiUrl("/api/authors/drafts"), {
+		headers: buildAuthHeaders(token),
+	});
+
+	if (!response.ok) {
+		throw new Error("Failed to fetch author drafts");
+	}
+
+	return (await response.json()) as AuthorDraftSummary[];
+}
+
+export async function createAuthorDraft(payload: CreateAuthorDraftPayload) {
+	const token = getRequiredToken();
+	const response = await fetch(buildApiUrl("/api/authors/drafts"), {
+		method: "POST",
+		headers: buildAuthHeaders(token, {
+			"Content-Type": "application/json",
+		}),
+		body: JSON.stringify(payload),
+	});
+
+	if (!response.ok) {
+		throw new Error("Failed to create author draft");
+	}
+
+	return (await response.json()) as AuthorDraftSummary;
 }

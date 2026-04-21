@@ -185,7 +185,7 @@ export const Profile = () => {
 				displayName: authorDisplayName.trim(),
 				bio: authorBio.trim(),
 			});
-			setAuthorProfile(savedProfile);
+			setAuthorProfile({ ...savedProfile, drafts: savedProfile.drafts ?? [] });
 			setAuthorDisplayName(savedProfile.displayName);
 			setAuthorBio(savedProfile.bio ?? "");
 			setAuthorSavedMessageVisible(true);
@@ -276,7 +276,7 @@ export const Profile = () => {
 
 							<div className={s["authorMeta"]}>
 								<div className={s["statCard"]}>
-									<div className={s["statValue"]}>{authorProfile?.drafts.length ?? 0}</div>
+									<div className={s["statValue"]}>{authorProfile?.drafts?.length ?? 0}</div>
 									<div className={s["statLabel"]}>{i18n.profileAuthorDrafts}</div>
 								</div>
 							</div>
@@ -293,6 +293,15 @@ export const Profile = () => {
 										? i18n.profileAuthorUpdate
 										: i18n.profileAuthorCreate}
 							</button>
+							{authorProfile && (
+								<button
+									type="button"
+									className={s["secondaryBtn"]}
+									onClick={() => router.push("/author", "forward")}
+								>
+									{i18n.profileAuthorOpenCabinet}
+								</button>
+							)}
 
 							{authorSavedMessageVisible && (
 								<div className={s["savedMessage"]}>{i18n.profileAuthorSaved}</div>

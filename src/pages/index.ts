@@ -1,3 +1,4 @@
+export * from './AuthorStudio';
 export * from './ChooseLanguage';
 export * from './CookMode';
 export * from './Dish';

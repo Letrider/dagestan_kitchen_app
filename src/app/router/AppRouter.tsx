@@ -6,6 +6,7 @@ import { Route } from "react-router-dom";
 import { DishModalHost, SideMenu } from "../../components/main";
 import {
 	ChooseLanguage,
+	AuthorStudio,
 	CookMode,
 	Dish,
 	Favorites,
@@ -106,6 +107,7 @@ const AppRouter = () => {
 				<Route exact path="/dish-list/filtered" render={() => <FilteredDishes />} />
 				<Route exact path="/dish-list/:category" render={() => <DishListPage />} />
 				<Route exact path="/profile" render={() => <Profile />} />
+				<Route exact path="/author" render={() => <AuthorStudio />} />
 				<Route exact path="/login" render={() => <Login />} />
 				<Route exact path="/register" render={() => <Register />} />
 				<Route exact path="/favorites" render={() => <Favorites />} />

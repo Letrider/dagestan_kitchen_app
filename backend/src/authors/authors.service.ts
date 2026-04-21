@@ -65,6 +65,11 @@ export class AuthorsService {
         avatarUrl: dto.avatarUrl,
         links: dto.links,
       },
+      include: {
+        drafts: {
+          orderBy: { updatedAt: 'desc' },
+        },
+      },
     });
   }
 
