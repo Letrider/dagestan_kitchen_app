@@ -14,6 +14,7 @@ import { buildApiUrl } from "../shared/hooks/api/api-url";
 import { useAuth } from "../shared/hooks/use-auth";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { i18n } from "../shared/i18n/i18n";
+import { approvedRecipeCategories, localizeCategoryLabel } from "../shared/utils/dish-localization";
 import s from "./AuthorDraftEditor.module.scss";
 
 type AuthorDraftEditorParams = {
@@ -49,26 +50,6 @@ type DraftFormState = {
 type RecipeSize = "small" | "medium" | "large";
 
 const editableStatuses = new Set(["draft", "needs_changes"]);
-
-const approvedCategories = [
-	"традиционное",
-	"мясо",
-	"чуду",
-	"вегетарианское",
-	"десерт",
-	"сладости",
-	"на гриле",
-	"рис",
-	"горячее",
-	"овощи",
-	"заготовки",
-	"суп",
-	"здоровое питание",
-	"тесто",
-	"мучное",
-	"выпечка",
-	"лепешки",
-];
 
 const sizeOptions: Array<{ value: RecipeSize; label: string }> = [
 	{ value: "small", label: i18n.authorDraftSizeSmall },
@@ -393,7 +374,7 @@ export const AuthorDraftEditor = () => {
 									<p>{i18n.authorDraftCategoriesApprovedHint}</p>
 								</div>
 								<div className={s.chips}>
-									{approvedCategories.map((category) => (
+									{approvedRecipeCategories.map((category) => (
 										<button
 											key={category}
 											type="button"
@@ -401,7 +382,7 @@ export const AuthorDraftEditor = () => {
 											onClick={() => toggleCategory(category)}
 											disabled={!canEdit}
 										>
-											{category}
+											{localizeCategoryLabel(category)}
 										</button>
 									))}
 								</div>

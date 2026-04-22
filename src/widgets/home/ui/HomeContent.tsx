@@ -1,4 +1,4 @@
-import { DishItem, Search } from "@/components/main";
+import { DishItem, DishItemSkeleton, Search } from "@/components/main";
 import s from "@/pages/Home.module.scss";
 import { i18n } from "@/shared/i18n/i18n";
 import { AuthRequiredModal } from "@/shared/ui/AuthRequiredModal";
@@ -7,9 +7,10 @@ import { Link } from "react-router-dom";
 import { useHomeContent, usePopularBlocks } from "../hooks";
 
 export const HomeContent = () => {
-	const { dishes, mustTryDishes, hasMustTryDishes, isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } =
+	const { dishes, isLoading, mustTryDishes, hasMustTryDishes, isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } =
 		useHomeContent();
 	const popularBlocks = usePopularBlocks();
+	const skeletonItems = Array.from({ length: 5 }, (_, index) => index);
 
 	return (
 		<div className={s["body"]}>
@@ -20,18 +21,20 @@ export const HomeContent = () => {
 
 				<Search />
 
-				{hasMustTryDishes && (
+				{(isLoading || hasMustTryDishes) && (
 					<div className={s["tourist-start"]}>
 						<div className={s["list-title"]}><h1>{i18n.touristStart}</h1></div>
 						<div className={s["list__item-group"]}>
-							{mustTryDishes.map((item) => (
-								<DishItem
-									key={`must-try-${item.id}`}
-									{...item}
-									isFavorite={isFavorite(item.id)}
-									onToggleFavorite={toggleFavorite}
-								/>
-							))}
+							{isLoading
+								? skeletonItems.slice(0, 3).map((item) => <DishItemSkeleton key={`must-try-skeleton-${item}`} />)
+								: mustTryDishes.map((item) => (
+									<DishItem
+										key={`must-try-${item.id}`}
+										{...item}
+										isFavorite={isFavorite(item.id)}
+										onToggleFavorite={toggleFavorite}
+									/>
+								))}
 						</div>
 					</div>
 				)}
@@ -55,14 +58,16 @@ export const HomeContent = () => {
 					<div className={s["list"]}>
 						<div className={s["list-title"]}><h1>{i18n.list}</h1></div>
 						<div className={s["list__item-group"]}>
-							{dishes.map((item) => (
-								<DishItem
-									key={item.id}
-									{...item}
-									isFavorite={isFavorite(item.id)}
-									onToggleFavorite={toggleFavorite}
-								/>
-							))}
+							{isLoading
+								? skeletonItems.map((item) => <DishItemSkeleton key={`dish-skeleton-${item}`} />)
+								: dishes.map((item) => (
+									<DishItem
+										key={item.id}
+										{...item}
+										isFavorite={isFavorite(item.id)}
+										onToggleFavorite={toggleFavorite}
+									/>
+								))}
 						</div>
 					</div>
 				</div>

@@ -7,6 +7,7 @@ import { RECENT_SEARCHES_KEY } from "../../../shared/constants/storage-keys";
 import { dishMetadataMap } from "../../../shared/data/dish-metadata";
 import { useNavigateDish } from "../../../shared/hooks/use-navigate-dish";
 import { i18n } from "../../../shared/i18n/i18n";
+import { localizeCategoryLabel } from "../../../shared/utils/dish-localization";
 import {
   buildSearchResults,
   buildTrendingDishes,
@@ -409,7 +410,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                           <img src={dish.img} alt={dish.name} className={ms.thumb} />
                           <div className={ms.content}>
                             <p className={ms.name}>{highlightSearchText(dish.name, normalizedQuery)}</p>
-                            <span className={ms.meta}>{dish.categories[0] ?? ""}</span>
+                            <span className={ms.meta}>{localizeCategoryLabel(dish.categories[0] ?? "")}</span>
                           </div>
                         </button>
                       ))}
@@ -446,7 +447,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                           <img src={dish.img} alt={dish.name} className={ms.thumb} />
                           <div className={ms.content}>
                             <p className={ms.name}>{dish.name}</p>
-                            <span className={ms.meta}>{dish.categories[0] ?? ""}</span>
+                            <span className={ms.meta}>{localizeCategoryLabel(dish.categories[0] ?? "")}</span>
                           </div>
                         </button>
                       ))}

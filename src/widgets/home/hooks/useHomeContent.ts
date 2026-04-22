@@ -19,7 +19,7 @@ export const useHomeContent = () => {
 		[filters.halalOnly, filters.maxTime, filters.minRate, filters.mustTry, filters.vegetarianOnly],
 	);
 
-	const { dishes } = useDishes(dishFilters);
+	const { dishes, isLoading } = useDishes(dishFilters);
 	const mustTryDishes = useMemo(
 		() => dishes.filter((dish) => dish.isMustTry).slice(0, 5),
 		[dishes]
@@ -30,6 +30,7 @@ export const useHomeContent = () => {
 
 	return {
 		dishes,
+		isLoading,
 		mustTryDishes,
 		hasMustTryDishes: mustTryDishes.length > 0,
 		isAuthRequiredOpen,

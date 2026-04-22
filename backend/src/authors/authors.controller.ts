@@ -23,6 +23,7 @@ import { AuthorsService } from './authors.service';
 import { CreateRecipeDraftDto, UpdateRecipeDraftDto } from './dto/recipe-draft.dto';
 import { ReviewRecipeDraftDto } from './dto/review-recipe-draft.dto';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
+import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
 
 type AuthenticatedRequest = Request & { user: AuthUser };
 type UploadedRecipeImage = {
@@ -135,9 +136,9 @@ export class AuthorsController {
   @ApiOperation({ summary: 'List recipe drafts waiting for moderation' })
   listModerationQueue(
     @Req() req: AuthenticatedRequest,
-    @Query('status') status?: string,
+    @Query() query: ListModerationQueueDto,
   ) {
-    return this.authorsService.listModerationQueue(req.user, status);
+    return this.authorsService.listModerationQueue(req.user, query);
   }
 
   @Post('moderation/:draftId/review')

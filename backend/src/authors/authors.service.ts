@@ -17,6 +17,7 @@ import {
   APPROVED_RECIPE_SIZES,
 } from './dish-taxonomy';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
+import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
 
 const EDITABLE_STATUSES = new Set(['draft', 'needs_changes']);
 const REVIEWABLE_STATUSES = new Set(['pending_review']);
@@ -191,17 +192,61 @@ export class AuthorsService {
     });
   }
 
-  async listModerationQueue(user: AuthUser, status = 'pending_review') {
+  async listModerationQueue(user: AuthUser, query: ListModerationQueueDto) {
     await this.assertModerator(user);
+    const status = query.status ?? 'pending_review';
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
+    const searchQuery = query.query?.trim();
+    const where = {
+      status,
+      ...(searchQuery
+        ? {
+            OR: [
+              {
+                name: {
+                  contains: searchQuery,
+                  mode: 'insensitive' as const,
+                },
+              },
+              {
+                author: {
+                  displayName: {
+                    contains: searchQuery,
+                    mode: 'insensitive' as const,
+                  },
+                },
+              },
+            ],
+          }
+        : {}),
+    };
 
-    return this.prisma.recipeDraft.findMany({
-      where: { status },
-      include: {
-        author: true,
-        moderationEvents: { orderBy: { createdAt: 'desc' }, take: 5 },
-      },
-      orderBy: { submittedAt: 'asc' },
-    });
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.recipeDraft.findMany({
+        where,
+        include: {
+          author: true,
+          moderationEvents: { orderBy: { createdAt: 'desc' }, take: 5 },
+        },
+        orderBy: [{ submittedAt: 'asc' }, { updatedAt: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.recipeDraft.count({ where }),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      hasNextPage: page * pageSize < total,
+      hasPreviousPage: page > 1,
+      query: searchQuery ?? '',
+      status,
+    };
   }
 
   async reviewDraft(

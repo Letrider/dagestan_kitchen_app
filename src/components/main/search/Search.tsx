@@ -6,6 +6,7 @@ import { useDishes } from "../../../entities/dish";
 import { RECENT_SEARCHES_KEY } from "../../../shared/constants/storage-keys";
 import { useNavigateDish } from "../../../shared/hooks/use-navigate-dish";
 import { i18n } from "../../../shared/i18n/i18n";
+import { localizeCategoryLabel } from "../../../shared/utils/dish-localization";
 import {
   buildSearchResults,
   buildTrendingDishes,
@@ -177,7 +178,7 @@ export const Search: React.FC = () => {
                     <img src={dish.img} alt={dish.name} className={s["result-image"]} />
                     <div className={s["result-content"]}>
                       <div className={s["result-text"]}>{highlightSearchText(dish.name, normalizedQuery)}</div>
-                      <div className={s["result-meta"]}>{dish.categories[0] ?? ""}</div>
+                      <div className={s["result-meta"]}>{localizeCategoryLabel(dish.categories[0] ?? "")}</div>
                     </div>
                   </button>
                 ))
@@ -218,7 +219,7 @@ export const Search: React.FC = () => {
                   <img src={dish.img} alt={dish.name} className={s["result-image"]} />
                   <div className={s["result-content"]}>
                     <div className={s["result-text"]}>{dish.name}</div>
-                    <div className={s["result-meta"]}>{dish.categories[0] ?? ""}</div>
+                    <div className={s["result-meta"]}>{localizeCategoryLabel(dish.categories[0] ?? "")}</div>
                   </div>
                 </button>
               ))}

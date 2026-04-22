@@ -45,6 +45,55 @@
   gap: vh(8);
 }
 
+.toolbar {
+  display: grid;
+  gap: vh(10);
+}
+
+.searchField {
+  display: flex;
+  flex-direction: column;
+  gap: vh(6);
+
+  span {
+    font-size: vh(12);
+    font-weight: 900;
+    color: rgba(0, 0, 0, 0.58);
+    text-transform: uppercase;
+  }
+
+  input {
+    min-height: vh(42);
+    border: vh(1) solid rgba(0, 0, 0, 0.12);
+    border-radius: vh(12);
+    background: rgba(255, 255, 255, 0.92);
+    padding: 0 vh(12);
+    font-size: vh(14);
+    outline: none;
+  }
+}
+
+.summaryCard {
+  padding: vh(12) vh(14);
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(16);
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: vh(4);
+
+  strong {
+    font-size: vh(24);
+    font-weight: 900;
+  }
+
+  span {
+    font-size: vh(12);
+    color: rgba(0, 0, 0, 0.58);
+    text-transform: uppercase;
+  }
+}
+
 .filterBtn,
 .filterBtnActive {
   min-height: vh(38);
@@ -75,11 +124,23 @@
   gap: vh(10);
 }
 
+.queueHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: vh(10);
+  align-items: center;
+}
+
 .sectionTitle {
   font-size: vh(12);
   font-weight: 900;
   text-transform: uppercase;
   color: rgba(0, 0, 0, 0.58);
+}
+
+.pageIndicator {
+  font-size: vh(11);
+  color: rgba(0, 0, 0, 0.54);
 }
 
 .queueCard,
@@ -124,6 +185,22 @@
 .queueCardActive small,
 .mutedText {
   color: rgba(0, 0, 0, 0.58);
+}
+
+.paginationRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: vh(8);
+}
+
+.paginationBtn {
+  min-height: vh(40);
+  border-radius: vh(12);
+  border: vh(1) solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: vh(13);
+  font-weight: 800;
+  color: rgba(0, 0, 0, 0.72);
 }
 
 .detailCard,
@@ -369,6 +446,11 @@
 }
 
 @media (min-width: 900px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) vh(160);
+    align-items: end;
+  }
+
   .layout {
     grid-template-columns: minmax(vw(240), vw(300)) minmax(0, 1fr);
     align-items: start;

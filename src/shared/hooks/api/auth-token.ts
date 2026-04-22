@@ -7,11 +7,11 @@ type AuthTokenResponse = {
 };
 
 export type AuthSessionUser = {
-	id: string;
-	email: string | null;
-	isGuest: boolean;
-	role?: string | null;
-	canModerate?: boolean;
+	readonly id: string;
+	readonly email: string | null;
+	readonly isGuest: boolean;
+	readonly role?: string | null;
+	readonly canModerate?: boolean;
 };
 
 type JwtPayload = {

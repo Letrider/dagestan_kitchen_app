@@ -4,13 +4,14 @@ import { Header } from "../components/main";
 import {
 	fetchModerationQueue,
 	reviewModerationDraft,
-	type ModerationQueueItem,
+	type ModerationQueueResponse,
 	type RecipeDraftStatus,
 	type RecipeModerationAction,
 } from "../shared/hooks/api/authors";
 import { useAuth } from "../shared/hooks/use-auth";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { i18n } from "../shared/i18n/i18n";
+import { localizeCategoryLabel, localizeRecipeSize } from "../shared/utils/dish-localization";
 import s from "./Moderation.module.scss";
 
 type ModerationFilter = Extract<
@@ -62,13 +63,17 @@ export const Moderation = () => {
 	const { user, isGuest } = useAuth();
 	const { goBack } = useNavigateDish();
 	const [activeFilter, setActiveFilter] = useState<ModerationFilter>("pending_review");
-	const [queue, setQueue] = useState<ModerationQueueItem[]>([]);
+	const [queueResponse, setQueueResponse] = useState<ModerationQueueResponse | null>(null);
 	const [selectedDraftId, setSelectedDraftId] = useState<string | null>(null);
 	const [moderatorComment, setModeratorComment] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState("");
 	const [notice, setNotice] = useState("");
+	const [searchInput, setSearchInput] = useState("");
+	const [searchQuery, setSearchQuery] = useState("");
+	const [page, setPage] = useState(1);
+	const pageSize = 20;
 	const moderationFilters: Array<{ value: ModerationFilter; label: string }> = [
 		{ value: "pending_review", label: i18n.authorStudioStatusPending },
 		{ value: "needs_changes", label: i18n.authorStudioStatusNeedsChanges },
@@ -103,6 +108,15 @@ export const Moderation = () => {
 	}, [isGuest, router, user?.canModerate]);
 
 	useEffect(() => {
+		const timeoutId = window.setTimeout(() => {
+			setPage(1);
+			setSearchQuery(searchInput.trim());
+		}, 250);
+
+		return () => window.clearTimeout(timeoutId);
+	}, [searchInput]);
+
+	useEffect(() => {
 		if (isGuest || !user?.canModerate) {
 			return;
 		}
@@ -112,19 +126,24 @@ export const Moderation = () => {
 		setError("");
 		setNotice("");
 
-		void fetchModerationQueue(activeFilter)
-			.then((items) => {
+		void fetchModerationQueue({
+			status: activeFilter,
+			page,
+			pageSize,
+			query: searchQuery,
+		})
+			.then((response) => {
 				if (!isMounted) {
 					return;
 				}
 
-				setQueue(items);
+				setQueueResponse(response);
 				setSelectedDraftId((currentSelectedId) => {
-					if (currentSelectedId && items.some((item) => item.id === currentSelectedId)) {
+					if (currentSelectedId && response.items.some((item) => item.id === currentSelectedId)) {
 						return currentSelectedId;
 					}
 
-					return items[0]?.id ?? null;
+					return response.items[0]?.id ?? null;
 				});
 			})
 			.catch(() => {
@@ -141,7 +160,13 @@ export const Moderation = () => {
 		return () => {
 			isMounted = false;
 		};
-	}, [activeFilter, isGuest, user?.canModerate]);
+	}, [activeFilter, isGuest, page, pageSize, searchQuery, user?.canModerate]);
+
+	const queue = queueResponse?.items ?? [];
+	const total = queueResponse?.total ?? 0;
+	const totalPages = queueResponse?.totalPages ?? 1;
+	const hasNextPage = queueResponse?.hasNextPage ?? false;
+	const hasPreviousPage = queueResponse?.hasPreviousPage ?? false;
 
 	const selectedDraft = useMemo(
 		() => queue.find((item) => item.id === selectedDraftId) ?? null,
@@ -172,7 +197,20 @@ export const Moderation = () => {
 			});
 			const remainingQueue = queue.filter((item) => item.id !== selectedDraft.id);
 
-			setQueue(remainingQueue);
+			setQueueResponse((prev) => {
+				if (!prev) {
+					return prev;
+				}
+
+				return {
+					...prev,
+					items: remainingQueue,
+					total: Math.max(0, prev.total - 1),
+				};
+			});
+			if (remainingQueue.length === 0 && hasPreviousPage) {
+				setPage((prev) => Math.max(1, prev - 1));
+			}
 			setSelectedDraftId((currentSelectedId) => {
 				if (currentSelectedId !== selectedDraft.id) {
 					return currentSelectedId;
@@ -215,7 +253,10 @@ export const Moderation = () => {
 								key={filter.value}
 								type="button"
 								className={filter.value === activeFilter ? s.filterBtnActive : s.filterBtn}
-								onClick={() => setActiveFilter(filter.value)}
+								onClick={() => {
+									setActiveFilter(filter.value);
+									setPage(1);
+								}}
 								disabled={isLoading || isSubmitting}
 							>
 								{filter.label}
@@ -223,16 +264,37 @@ export const Moderation = () => {
 						))}
 					</section>
 
+					<section className={s.toolbar}>
+						<label className={s.searchField}>
+							<span>{i18n.moderationSearchLabel}</span>
+							<input
+								value={searchInput}
+								onChange={(event) => setSearchInput(event.target.value)}
+								placeholder={i18n.moderationSearchPlaceholder}
+								disabled={isSubmitting}
+							/>
+						</label>
+						<div className={s.summaryCard}>
+							<strong>{total}</strong>
+							<span>{i18n.moderationResultsLabel}</span>
+						</div>
+					</section>
+
 					{error && <div className={s.errorBox}>{error}</div>}
 					{notice && <div className={s.noticeBox}>{notice}</div>}
 
 					<div className={s.layout}>
 						<section className={s.queueColumn}>
-							<div className={s.sectionTitle}>{i18n.moderationQueueTitle}</div>
+							<div className={s.queueHeader}>
+								<div className={s.sectionTitle}>{i18n.moderationQueueTitle}</div>
+								<small className={s.pageIndicator}>
+									{i18n.moderationPageLabel.replace("{page}", String(page)).replace("{totalPages}", String(totalPages))}
+								</small>
+							</div>
 							{!isLoading && queue.length === 0 && (
 								<div className={s.emptyState}>
 									<strong>{i18n.moderationEmptyTitle}</strong>
-									<span>{i18n.moderationEmptyText}</span>
+									<span>{searchQuery ? i18n.moderationEmptySearchText : i18n.moderationEmptyText}</span>
 								</div>
 							)}
 
@@ -251,6 +313,25 @@ export const Moderation = () => {
 									<small>{formatDate(draft.submittedAt ?? draft.updatedAt)}</small>
 								</button>
 							))}
+
+							<div className={s.paginationRow}>
+								<button
+									type="button"
+									className={s.paginationBtn}
+									onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+									disabled={!hasPreviousPage || isLoading || isSubmitting}
+								>
+									{i18n.moderationPrevPage}
+								</button>
+								<button
+									type="button"
+									className={s.paginationBtn}
+									onClick={() => setPage((prev) => prev + 1)}
+									disabled={!hasNextPage || isLoading || isSubmitting}
+								>
+									{i18n.moderationNextPage}
+								</button>
+							</div>
 						</section>
 
 						<section className={s.detailsColumn}>
@@ -280,7 +361,7 @@ export const Moderation = () => {
 										</div>
 										<div className={s.metaItem}>
 											<span>{i18n.authorDraftSize}</span>
-											<strong>{selectedDraft.size ?? "—"}</strong>
+											<strong>{selectedDraft.size ? localizeRecipeSize(selectedDraft.size) : "—"}</strong>
 										</div>
 									</div>
 
@@ -297,7 +378,7 @@ export const Moderation = () => {
 											<div className={s.tags}>
 												{selectedDraft.categories.map((category) => (
 													<span key={category} className={s.tag}>
-														{category}
+														{localizeCategoryLabel(category)}
 													</span>
 												))}
 											</div>

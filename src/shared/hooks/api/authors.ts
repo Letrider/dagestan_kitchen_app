@@ -66,6 +66,18 @@ export type ModerationQueueItem = AuthorDraft & {
 	moderationEvents: RecipeModerationEvent[];
 };
 
+export type ModerationQueueResponse = {
+	items: ModerationQueueItem[];
+	total: number;
+	page: number;
+	pageSize: number;
+	totalPages: number;
+	hasNextPage: boolean;
+	hasPreviousPage: boolean;
+	query: string;
+	status: Extract<RecipeDraftStatus, "pending_review" | "needs_changes" | "approved" | "rejected">;
+};
+
 export type UpsertAuthorProfilePayload = {
 	displayName?: string;
 	bio?: string;
@@ -99,6 +111,13 @@ export type UploadAuthorImageResponse = {
 export type ReviewModerationDraftPayload = {
 	action: RecipeModerationAction;
 	comment?: string;
+};
+
+export type FetchModerationQueueParams = {
+	status?: Extract<RecipeDraftStatus, "pending_review" | "needs_changes" | "approved" | "rejected">;
+	page?: number;
+	pageSize?: number;
+	query?: string;
 };
 
 const normalizeAuthorProfile = (profile: AuthorProfileResponse | null) => {
@@ -248,10 +267,25 @@ export async function uploadAuthorRecipeImage(file: File) {
 	return (await response.json()) as UploadAuthorImageResponse;
 }
 
-export async function fetchModerationQueue(status: RecipeDraftStatus = "pending_review") {
+export async function fetchModerationQueue({
+	status = "pending_review",
+	page = 1,
+	pageSize = 20,
+	query = "",
+}: FetchModerationQueueParams = {}) {
 	const token = getRequiredToken();
+	const searchParams = new URLSearchParams({
+		status,
+		page: String(page),
+		pageSize: String(pageSize),
+	});
+
+	if (query.trim()) {
+		searchParams.set("query", query.trim());
+	}
+
 	const response = await fetch(
-		buildApiUrl(`/api/authors/moderation/queue?status=${encodeURIComponent(status)}`),
+		buildApiUrl(`/api/authors/moderation/queue?${searchParams.toString()}`),
 		{
 			headers: buildAuthHeaders(token),
 		},
@@ -261,7 +295,7 @@ export async function fetchModerationQueue(status: RecipeDraftStatus = "pending_
 		throw new Error("Failed to fetch moderation queue");
 	}
 
-	return (await response.json()) as ModerationQueueItem[];
+	return (await response.json()) as ModerationQueueResponse;
 }
 
 export async function reviewModerationDraft(
