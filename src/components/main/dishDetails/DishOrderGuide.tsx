@@ -1,4 +1,5 @@
 import s from "@/pages/Dish.module.scss";
+import { useI18nLanguage } from "@/shared/hooks/use-i18n-language";
 import { i18n } from "@/shared/i18n/i18n";
 import { DishType } from "@/shared/types";
 import { localizeCategoryList } from "@/shared/utils/dish-localization";
@@ -8,6 +9,7 @@ type DishOrderGuideProps = {
 };
 
 export const DishOrderGuide = ({ dish }: DishOrderGuideProps) => {
+	useI18nLanguage();
 	const categoryHint = localizeCategoryList(dish.categories.slice(0, 2)).join(", ");
 	const russianOrderPhrase = dish.orderPhraseRu || `Здравствуйте, можно ${dish.name.toLowerCase()}?`;
 

@@ -12,6 +12,7 @@ import {
 } from "../shared/hooks/api/authors";
 import { buildApiUrl } from "../shared/hooks/api/api-url";
 import { useAuth } from "../shared/hooks/use-auth";
+import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { i18n } from "../shared/i18n/i18n";
 import { approvedRecipeCategories, localizeCategoryLabel } from "../shared/utils/dish-localization";
@@ -163,6 +164,7 @@ const emptyFormState: DraftFormState = {
 };
 
 export const AuthorDraftEditor = () => {
+	useI18nLanguage();
 	const { draftId } = useParams<AuthorDraftEditorParams>();
 	const router = useIonRouter();
 	const { isGuest } = useAuth();

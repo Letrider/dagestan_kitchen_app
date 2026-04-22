@@ -21,6 +21,14 @@ import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
 
 const EDITABLE_STATUSES = new Set(['draft', 'needs_changes']);
 const REVIEWABLE_STATUSES = new Set(['pending_review']);
+const SUPPORTED_TRANSLATION_LANGUAGES = ['en', 'fr'] as const;
+
+type DraftTranslationContent = {
+  name?: string;
+  info?: string;
+  steps?: string[];
+  ingredients?: string[];
+};
 
 @Injectable()
 export class AuthorsService {
@@ -280,6 +288,33 @@ export class AuthorsService {
           create: this.toDishData(draft, publishedDishId),
           update: this.toDishData(draft, publishedDishId),
         });
+
+        const translations = this.extractDraftTranslations(draft.translations);
+
+        for (const translation of translations) {
+          await tx.dishTranslation.upsert({
+            where: {
+              dishId_language: {
+                dishId: publishedDishId,
+                language: translation.language,
+              },
+            },
+            create: {
+              dishId: publishedDishId,
+              language: translation.language,
+              name: translation.name,
+              info: translation.info,
+              steps: translation.steps,
+              ingredients: translation.ingredients,
+            },
+            update: {
+              name: translation.name,
+              info: translation.info,
+              steps: translation.steps,
+              ingredients: translation.ingredients,
+            },
+          });
+        }
       }
 
       const updated = await tx.recipeDraft.update({
@@ -443,5 +478,48 @@ export class AuthorsService {
       authorId: draft.authorId,
       rate: 0,
     };
+  }
+
+  private extractDraftTranslations(translations: unknown) {
+    if (!translations || typeof translations !== 'object') {
+      return [];
+    }
+
+    const translationRecord = translations as Record<string, unknown>;
+
+    return SUPPORTED_TRANSLATION_LANGUAGES.flatMap((language) => {
+      const value = translationRecord[language];
+
+      if (!value || typeof value !== 'object') {
+        return [];
+      }
+
+      const content = value as DraftTranslationContent;
+      const name = content.name?.trim();
+
+      if (!name) {
+        return [];
+      }
+
+      return [
+        {
+          language,
+          name,
+          info: content.info?.trim() ?? null,
+          steps: Array.isArray(content.steps)
+            ? content.steps
+                .map((step) => (typeof step === 'string' ? step.trim() : ''))
+                .filter(Boolean)
+            : [],
+          ingredients: Array.isArray(content.ingredients)
+            ? content.ingredients
+                .map((ingredient) =>
+                  typeof ingredient === 'string' ? ingredient.trim() : '',
+                )
+                .filter(Boolean)
+            : [],
+        },
+      ];
+    });
   }
 }

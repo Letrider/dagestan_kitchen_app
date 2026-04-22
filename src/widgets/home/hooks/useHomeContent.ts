@@ -1,6 +1,7 @@
 import { useDishes } from '@/entities/dish';
 import { useDishEngagement } from '@/features/dish-engagement';
 import { useDishFilters } from '@/features/dish-filters';
+import { useI18nLanguage } from '@/shared/hooks/use-i18n-language';
 import { i18n } from '@/shared/i18n/i18n';
 import { DishFilters, PopularItem } from '@/shared/types';
 import { useMemo } from 'react';
@@ -41,6 +42,8 @@ export const useHomeContent = () => {
 };
 
 export const usePopularBlocks = (): PopularItem[] => {
+	const language = useI18nLanguage();
+
 	return useMemo(
 		() => [
 			{ title: i18n.chudu, img: '/images/food/chudu-full.png', category: 'Chudu' },
@@ -48,6 +51,6 @@ export const usePopularBlocks = (): PopularItem[] => {
 			{ title: i18n.curze, img: '/images/food/curze-full.png', category: 'Curze' },
 			{ title: i18n.kebab, img: '/images/food/kebab-full.png', category: 'Kebab' },
 		],
-		[]
+		[language]
 	);
 };

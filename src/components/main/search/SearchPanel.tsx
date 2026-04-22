@@ -5,6 +5,7 @@ import React, { KeyboardEvent, useEffect, useMemo, useRef, useState } from "reac
 import { useDishes } from "../../../entities/dish";
 import { RECENT_SEARCHES_KEY } from "../../../shared/constants/storage-keys";
 import { dishMetadataMap } from "../../../shared/data/dish-metadata";
+import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
 import { useNavigateDish } from "../../../shared/hooks/use-navigate-dish";
 import { i18n } from "../../../shared/i18n/i18n";
 import { localizeCategoryLabel } from "../../../shared/utils/dish-localization";
@@ -45,6 +46,7 @@ const INITIAL_ADVANCED_FILTERS: AdvancedSearchFilters = {
 };
 
 export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => {
+  useI18nLanguage();
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState<string[]>([]);

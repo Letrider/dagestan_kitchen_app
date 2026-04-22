@@ -28,6 +28,7 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 	const [summary, setSummary] = useState<ReactionSummary>({});
 	const [isAuthRequiredOpen, setIsAuthRequiredOpen] = useState(false);
 	const shouldSyncProfile = Boolean(user && !isGuest);
+	const dishIdsKey = dishIds.join(",");
 
 	useEffect(() => {
 		if (isAuthLoading || shouldSyncProfile) {
@@ -93,13 +94,13 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 
 	useEffect(() => {
 		const loadSummary = async () => {
-			if (!dishIds.length) {
+			if (!dishIdsKey) {
 				setSummary({});
 				return;
 			}
 
 			try {
-				const response = await fetch(buildApiUrl(`/api/reactions/summary?dishIds=${dishIds.join(",")}`));
+				const response = await fetch(buildApiUrl(`/api/reactions/summary?dishIds=${dishIdsKey}`));
 
 				if (!response.ok) {
 					return;
@@ -113,7 +114,7 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 		};
 
 		void loadSummary();
-	}, [dishIds]);
+	}, [dishIdsKey]);
 
 	const requireAccount = () => {
 		setIsAuthRequiredOpen(true);

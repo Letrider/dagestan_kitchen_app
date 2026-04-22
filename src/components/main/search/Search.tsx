@@ -4,6 +4,7 @@ import React, { KeyboardEvent, useEffect, useMemo, useRef, useState } from "reac
 import { useHistory } from "react-router-dom";
 import { useDishes } from "../../../entities/dish";
 import { RECENT_SEARCHES_KEY } from "../../../shared/constants/storage-keys";
+import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
 import { useNavigateDish } from "../../../shared/hooks/use-navigate-dish";
 import { i18n } from "../../../shared/i18n/i18n";
 import { localizeCategoryLabel } from "../../../shared/utils/dish-localization";
@@ -21,6 +22,7 @@ import s from "./Search.module.scss";
 const MAX_RECENT_SEARCHES = 6;
 
 export const Search: React.FC = () => {
+  useI18nLanguage();
   const [query, setQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);

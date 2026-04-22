@@ -13,6 +13,15 @@ export type RecipeModerationAction = Extract<
 	"approved" | "needs_changes" | "rejected"
 >;
 
+export type DraftTranslationContent = {
+	name?: string;
+	info?: string;
+	steps?: string[];
+	ingredients?: string[];
+};
+
+export type DraftTranslations = Partial<Record<"en" | "fr", DraftTranslationContent>>;
+
 export type AuthorDraftSummary = {
 	id: string;
 	status: RecipeDraftStatus;
@@ -98,6 +107,7 @@ export type CreateAuthorDraftPayload = {
 	orderPhraseRu?: string;
 	persons?: number;
 	size?: string;
+	translations?: DraftTranslations;
 };
 
 export type UpdateAuthorDraftPayload = Partial<CreateAuthorDraftPayload>;

@@ -156,3 +156,6 @@ export const approvedRecipeCategories = [
 	"выпечка",
 	"лепешки",
 ] as const;
+
+export const getLocalizedCategoryLabel = (value: string, language: Languages) =>
+	localizeCategoryLabel(value, language);

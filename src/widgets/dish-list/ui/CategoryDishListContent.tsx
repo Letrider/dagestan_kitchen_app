@@ -2,16 +2,20 @@ import { DishItem } from "../../../components/main/dishItem/DishItem";
 import { useDishesByCategory } from "../../../entities/dish";
 import { useDishEngagement } from "../../../features/dish-engagement";
 import s from "../../../pages/DishList.module.scss";
+import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
 import { categoryTitleMap, i18n } from "../../../shared/i18n/i18n";
 import { AuthRequiredModal } from "../../../shared/ui/AuthRequiredModal";
+import { useMemo } from "react";
 
 type CategoryDishListContentProps = {
 	category: string;
 };
 
 export const CategoryDishListContent = ({ category }: CategoryDishListContentProps) => {
+	useI18nLanguage();
 	const { dishes } = useDishesByCategory(category);
-	const { isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } = useDishEngagement(dishes.map((dish) => dish.id));
+	const dishIds = useMemo(() => dishes.map((dish) => dish.id), [dishes]);
+	const { isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } = useDishEngagement(dishIds);
 	const categoryTitle = categoryTitleMap[category]?.() ?? category;
 
 	const categoryDescriptions: Record<string, string> = {

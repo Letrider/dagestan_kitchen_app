@@ -9,6 +9,7 @@ import {
 	type RecipeModerationAction,
 } from "../shared/hooks/api/authors";
 import { useAuth } from "../shared/hooks/use-auth";
+import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
 import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { i18n } from "../shared/i18n/i18n";
 import { localizeCategoryLabel, localizeRecipeSize } from "../shared/utils/dish-localization";
@@ -59,6 +60,7 @@ const formatDate = (value?: string | null) => {
 };
 
 export const Moderation = () => {
+	useI18nLanguage();
 	const router = useIonRouter();
 	const { user, isGuest } = useAuth();
 	const { goBack } = useNavigateDish();
