@@ -70,6 +70,140 @@
 	background: none;
 }
 
+.skeletonBlock {
+	position: relative;
+	overflow: hidden;
+	border-radius: vh(14);
+	background: linear-gradient(90deg, #eceff4 0%, #f6f8fc 50%, #eceff4 100%);
+	background-size: 200% 100%;
+	animation: dishSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+.skeletonBlock::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	transform: translateX(-100%);
+	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+	animation: dishSkeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonChips,
+.skeletonTabs {
+	width: 100%;
+	display: flex;
+	gap: vh(8);
+}
+
+.skeletonChips {
+	margin-top: vh(10);
+}
+
+.skeletonChip {
+	width: vh(84);
+	height: vh(28);
+	border-radius: vh(999);
+}
+
+.skeletonChipWide {
+	width: vh(118);
+	height: vh(28);
+	border-radius: vh(999);
+}
+
+.skeletonHero {
+	width: 100%;
+	height: vh(276);
+	margin-top: vh(14);
+	border-radius: vh(24);
+}
+
+.skeletonTabs {
+	margin-top: vh(18);
+}
+
+.skeletonTab {
+	flex: 1;
+	height: vh(44);
+	border-radius: vh(14);
+}
+
+.skeletonGuide,
+.skeletonRecipe {
+	width: 100%;
+	margin-top: vh(14);
+	padding: vh(14);
+	border: vh(1) solid rgba(0, 0, 0, 0.06);
+	border-radius: vh(14);
+	background: #fff;
+	display: flex;
+	flex-direction: column;
+	gap: vh(10);
+}
+
+.skeletonBadge {
+	width: vh(108);
+	height: vh(24);
+	border-radius: vh(999);
+}
+
+.skeletonTitle {
+	width: 72%;
+	height: vh(26);
+}
+
+.skeletonText {
+	width: 100%;
+	height: vh(16);
+}
+
+.skeletonTextShort {
+	width: 68%;
+	height: vh(16);
+}
+
+.skeletonSectionTitle {
+	width: 42%;
+	height: vh(20);
+	margin-top: vh(4);
+}
+
+.skeletonRow {
+	width: 100%;
+	height: vh(18);
+}
+
+.skeletonRowShort {
+	width: 58%;
+	height: vh(18);
+}
+
+.skeletonStep {
+	width: 100%;
+	height: vh(68);
+}
+
+.skeletonStepShort {
+	width: 78%;
+	height: vh(68);
+	margin-bottom: vh(2);
+}
+
+@keyframes dishSkeletonPulse {
+	0% {
+		background-position: 200% 0;
+	}
+	100% {
+		background-position: -200% 0;
+	}
+}
+
+@keyframes dishSkeletonShimmer {
+	100% {
+		transform: translateX(100%);
+	}
+}
+
 // 
 
 .map {

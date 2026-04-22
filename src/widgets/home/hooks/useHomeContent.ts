@@ -6,6 +6,18 @@ import { i18n } from '@/shared/i18n/i18n';
 import { DishFilters, PopularItem } from '@/shared/types';
 import { useMemo } from 'react';
 
+export interface HomeContentData {
+	dishes: ReturnType<typeof useDishes>["dishes"];
+	isLoading: boolean;
+	refresh: () => Promise<void>;
+	mustTryDishes: ReturnType<typeof useDishes>["dishes"];
+	hasMustTryDishes: boolean;
+	isAuthRequiredOpen: boolean;
+	closeAuthRequired: () => void;
+	isFavorite: (dishId: string) => boolean;
+	toggleFavorite: (dishId: string) => Promise<boolean>;
+}
+
 export const useHomeContent = () => {
 	const { filters } = useDishFilters();
 
@@ -20,7 +32,7 @@ export const useHomeContent = () => {
 		[filters.halalOnly, filters.maxTime, filters.minRate, filters.mustTry, filters.vegetarianOnly],
 	);
 
-	const { dishes, isLoading } = useDishes(dishFilters);
+	const { dishes, isLoading, refresh } = useDishes(dishFilters);
 	const mustTryDishes = useMemo(
 		() => dishes.filter((dish) => dish.isMustTry).slice(0, 5),
 		[dishes]
@@ -32,13 +44,14 @@ export const useHomeContent = () => {
 	return {
 		dishes,
 		isLoading,
+		refresh,
 		mustTryDishes,
 		hasMustTryDishes: mustTryDishes.length > 0,
 		isAuthRequiredOpen,
 		closeAuthRequired,
 		isFavorite,
 		toggleFavorite,
-	};
+	} satisfies HomeContentData;
 };
 
 export const usePopularBlocks = (): PopularItem[] => {

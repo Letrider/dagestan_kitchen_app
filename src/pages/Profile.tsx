@@ -1,202 +1,44 @@
-import { IonContent, IonPage, useIonRouter } from "@ionic/react";
-import { useEffect, useMemo, useState } from "react";
+import { IonContent, IonPage } from "@ionic/react";
 import { Header } from "../components/main";
-import { RECENT_SEARCHES_KEY, SHOPPING_LIST_KEY } from "../shared/constants/storage-keys";
-import { fetchAuthorProfile, type AuthorProfileResponse, upsertAuthorProfile } from "../shared/hooks/api/authors";
-import { useAuth } from "../shared/hooks/use-auth";
-import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
-import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
-import { flagMap, i18n, I18N_setLanguage, LanguageNameMap } from "../shared/i18n/i18n";
-import { changeLanguageInStorage } from "../shared/i18n/language";
+import { flagMap, i18n, LanguageNameMap } from "../shared/i18n/i18n";
 import { Languages } from "../shared/types";
+import { useProfilePage } from "./hooks/useProfilePage";
 import s from "./Profile.module.scss";
 
-const PROFILE_SETTINGS_KEY = "dagestan_profile_settings";
-
-type ProfileSettings = {
-	name: string;
-	city: string;
-	about: string;
-	preferredLanguage: Languages;
-	prefersVegetarian: boolean;
-	prefersHalal: boolean;
-};
-
-const defaultSettings = (language: Languages): ProfileSettings => ({
-	name: "",
-	city: "",
-	about: "",
-	preferredLanguage: language,
-	prefersVegetarian: false,
-	prefersHalal: true,
-});
-
 export const Profile = () => {
-	const router = useIonRouter();
-	const currentLanguage = useI18nLanguage();
-	const { user, isGuest, logout } = useAuth();
-	const [settings, setSettings] = useState<ProfileSettings>(defaultSettings(currentLanguage));
-	const [isSaving, setIsSaving] = useState(false);
-	const [savedMessageVisible, setSavedMessageVisible] = useState(false);
-	const [isLoggingOut, setIsLoggingOut] = useState(false);
-	const [authorProfile, setAuthorProfile] = useState<AuthorProfileResponse | null>(null);
-	const [authorDisplayName, setAuthorDisplayName] = useState("");
-	const [authorBio, setAuthorBio] = useState("");
-	const [isAuthorLoading, setIsAuthorLoading] = useState(false);
-	const [isAuthorSaving, setIsAuthorSaving] = useState(false);
-	const [authorSavedMessageVisible, setAuthorSavedMessageVisible] = useState(false);
-	const { goBack } = useNavigateDish();
-
-	useEffect(() => {
-		if (isGuest) {
-			setAuthorProfile(null);
-			setAuthorDisplayName("");
-			setAuthorBio("");
-			return;
-		}
-
-		let isMounted = true;
-		setIsAuthorLoading(true);
-
-		void fetchAuthorProfile()
-			.then((profile) => {
-				if (!isMounted) {
-					return;
-				}
-
-				setAuthorProfile(profile);
-				setAuthorDisplayName(profile?.displayName ?? settings.name ?? "");
-				setAuthorBio(profile?.bio ?? "");
-			})
-			.finally(() => {
-				if (isMounted) {
-					setIsAuthorLoading(false);
-				}
-			});
-
-		return () => {
-			isMounted = false;
-		};
-	}, [isGuest, user?.id]);
-
-	useEffect(() => {
-		const raw = localStorage.getItem(PROFILE_SETTINGS_KEY);
-
-		if (!raw) {
-			setSettings((prev) => ({
-				...prev,
-				preferredLanguage: currentLanguage,
-			}));
-			return;
-		}
-
-		try {
-			const parsed = JSON.parse(raw) as Partial<ProfileSettings>;
-			setSettings({
-				...defaultSettings(currentLanguage),
-				...parsed,
-				preferredLanguage: currentLanguage,
-			});
-		} catch {
-			setSettings(defaultSettings(currentLanguage));
-		}
-	}, [currentLanguage]);
-
-	const stats = useMemo(() => {
-		let recentSearchesCount = 0;
-		let shoppingItemsCount = 0;
-
-		try {
-			const recentRaw = localStorage.getItem(RECENT_SEARCHES_KEY);
-			recentSearchesCount = recentRaw ? (JSON.parse(recentRaw) as unknown[]).length : 0;
-		} catch {
-			recentSearchesCount = 0;
-		}
-
-		try {
-			const shoppingRaw = localStorage.getItem(SHOPPING_LIST_KEY);
-			shoppingItemsCount = shoppingRaw ? (JSON.parse(shoppingRaw) as unknown[]).length : 0;
-		} catch {
-			shoppingItemsCount = 0;
-		}
-
-		return {
-			recentSearchesCount,
-			shoppingItemsCount,
-		};
-	}, []);
-
-	const displayedName = settings.name || user?.email || i18n.profileDefaultName;
-
-	const initials = displayedName
-		.split(" ")
-		.filter(Boolean)
-		.slice(0, 2)
-		.map((item) => item[0]?.toUpperCase())
-		.join("") || "DK";
-
-	const handleLogout = async () => {
-		setIsLoggingOut(true);
-
-		try {
-			await logout();
-		} finally {
-			setIsLoggingOut(false);
-		}
-	};
-
-	const updateField = <K extends keyof ProfileSettings>(key: K, value: ProfileSettings[K]) => {
-		setSettings((prev) => ({
-			...prev,
-			[key]: value,
-		}));
-		setSavedMessageVisible(false);
-	};
-
-	const handleSave = async () => {
-		setIsSaving(true);
-
-		try {
-			localStorage.setItem(PROFILE_SETTINGS_KEY, JSON.stringify(settings));
-			await changeLanguageInStorage(settings.preferredLanguage);
-			I18N_setLanguage(settings.preferredLanguage);
-			setSavedMessageVisible(true);
-		} finally {
-			setIsSaving(false);
-		}
-	};
-
-	const handleReset = () => {
-		const resetValue = defaultSettings(currentLanguage);
-		setSettings(resetValue);
-		localStorage.setItem(PROFILE_SETTINGS_KEY, JSON.stringify(resetValue));
-		setSavedMessageVisible(false);
-	};
-
-	const handleSaveAuthorProfile = async () => {
-		if (!authorDisplayName.trim()) {
-			return;
-		}
-
-		setIsAuthorSaving(true);
-
-		try {
-			const savedProfile = await upsertAuthorProfile({
-				displayName: authorDisplayName.trim(),
-				bio: authorBio.trim(),
-			});
-			setAuthorProfile({ ...savedProfile, drafts: savedProfile.drafts ?? [] });
-			setAuthorDisplayName(savedProfile.displayName);
-			setAuthorBio(savedProfile.bio ?? "");
-			setAuthorSavedMessageVisible(true);
-		} finally {
-			setIsAuthorSaving(false);
-		}
-	};
+	const {
+		user,
+		isGuest,
+		settings,
+		stats,
+		isSaving,
+		savedMessageVisible,
+		isLoggingOut,
+		authorProfile,
+		authorDisplayName,
+		authorBio,
+		isAuthorLoading,
+		isAuthorSaving,
+		authorSavedMessageVisible,
+		displayedName,
+		initials,
+		updateField,
+		handleLogout,
+		handleSave,
+		handleReset,
+		handleAuthorDisplayNameChange,
+		handleAuthorBioChange,
+		handleSaveAuthorProfile,
+		handleClose,
+		openLogin,
+		openRegister,
+		openAuthorStudio,
+		openModeration,
+	} = useProfilePage();
 
 	return (
 		<IonPage data-route="/profile">
-			<Header currentState="dish" title={i18n.routeUser} onExit={goBack} />
+			<Header currentState="dish" title={i18n.routeUser} onExit={handleClose} />
 			<IonContent fullscreen scrollY>
 				<div className={s["body"]}>
 					<section className={s["hero"]}>
@@ -213,10 +55,10 @@ export const Profile = () => {
 								<h2>{i18n.authProfileGuestTitle}</h2>
 								<p className={s["authText"]}>{i18n.authProfileGuestSubtitle}</p>
 								<div className={s["authActions"]}>
-									<button type="button" className={s["secondaryBtn"]} onClick={() => router.push('/login', 'forward', 'replace')}>
+									<button type="button" className={s["secondaryBtn"]} onClick={openLogin}>
 										{i18n.authLoginSubmit}
 									</button>
-									<button type="button" className={s["primaryBtn"]} onClick={() => router.push('/register', 'forward', 'replace')}>
+									<button type="button" className={s["primaryBtn"]} onClick={openRegister}>
 										{i18n.authRegisterSubmit}
 									</button>
 								</div>
@@ -224,7 +66,7 @@ export const Profile = () => {
 						) : (
 							<>
 								<h2>{i18n.authProfileAccountTitle}</h2>
-								<p className={s["authText"]}>{user?.email ?? '—'}</p>
+								<p className={s["authText"]}>{user?.email ?? "—"}</p>
 								<button
 									type="button"
 									className={s["secondaryBtn"]}
@@ -253,10 +95,7 @@ export const Profile = () => {
 								<span>{i18n.profileAuthorNameLabel}</span>
 								<input
 									value={authorDisplayName}
-									onChange={(event) => {
-										setAuthorDisplayName(event.target.value);
-										setAuthorSavedMessageVisible(false);
-									}}
+									onChange={(event) => handleAuthorDisplayNameChange(event.target.value)}
 									placeholder={i18n.profileAuthorNamePlaceholder}
 								/>
 							</label>
@@ -265,10 +104,7 @@ export const Profile = () => {
 								<span>{i18n.profileAuthorBioLabel}</span>
 								<textarea
 									value={authorBio}
-									onChange={(event) => {
-										setAuthorBio(event.target.value);
-										setAuthorSavedMessageVisible(false);
-									}}
+									onChange={(event) => handleAuthorBioChange(event.target.value)}
 									placeholder={i18n.profileAuthorBioPlaceholder}
 									rows={3}
 								/>
@@ -297,7 +133,7 @@ export const Profile = () => {
 								<button
 									type="button"
 									className={s["secondaryBtn"]}
-									onClick={() => router.push("/author", "forward")}
+									onClick={openAuthorStudio}
 								>
 									{i18n.profileAuthorOpenCabinet}
 								</button>
@@ -306,7 +142,7 @@ export const Profile = () => {
 								<button
 									type="button"
 									className={s["secondaryBtn"]}
-									onClick={() => router.push("/moderation", "forward")}
+									onClick={openModeration}
 								>
 									{i18n.profileAuthorOpenModeration}
 								</button>

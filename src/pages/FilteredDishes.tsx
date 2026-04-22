@@ -1,11 +1,11 @@
-import { IonContent, IonPage } from "@ionic/react";
+import { IonContent, IonPage, useIonRouter } from "@ionic/react";
 import { useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { DishItem } from "../components/main/dishItem/DishItem";
 import { Header } from "../components/main/header/Header";
+import { APP_ROUTES } from "../shared/constants/routes";
 import { useDishes } from "../shared/hooks/api/use-dishes";
 import { useDishEngagement } from "../shared/hooks/use-dish-engagement";
-import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
 import { i18n } from "../shared/i18n/i18n";
 import { DishFilters } from "../shared/types";
 import { AuthRequiredModal } from "../shared/ui/AuthRequiredModal";
@@ -30,8 +30,8 @@ const buildFiltersFromQuery = (search: string): DishFilters => {
 };
 
 export const FilteredDishes: React.FC = () => {
+	const router = useIonRouter();
 	const { search } = useLocation();
-	const { goBack } = useNavigateDish();
 
 	const filters = useMemo(() => buildFiltersFromQuery(search), [search]);
 	const { dishes } = useDishes(filters);
@@ -72,7 +72,7 @@ export const FilteredDishes: React.FC = () => {
 			<Header
 				title={i18n.searchResults}
 				currentState="dish"
-				onExit={goBack}
+				onExit={() => router.push(APP_ROUTES.filters, "back", "replace")}
 			/>
 			<IonContent fullscreen scrollY={true}>
 				<div className={s["dish-list"]}>

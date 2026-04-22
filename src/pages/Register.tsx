@@ -1,50 +1,25 @@
-import { IonContent, IonPage, useIonRouter } from '@ionic/react';
-import { FormEvent, useState } from 'react';
+import { IonContent, IonPage } from '@ionic/react';
 import { CircleButton } from '../components/UI/CircleButton/CircleButton';
 import { CloseIcon } from '../components/icons/CloseIcon/CloseIcon';
 import { LogoIcon } from '../components/icons/LogoIcon/LogoIcon';
-import { useAuth } from '../shared/hooks/use-auth';
 import { i18n } from '../shared/i18n/i18n';
+import { useRegisterPage } from './hooks/useRegisterPage';
 import s from './Auth.module.scss';
 
 export const Register = () => {
-	const router = useIonRouter();
-	const { register } = useAuth();
-	const [email, setEmail] = useState('');
-	const [password, setPassword] = useState('');
-	const [repeatPassword, setRepeatPassword] = useState('');
-	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [error, setError] = useState('');
-
-	const closeAuthPage = () => {
-		if (router.canGoBack()) {
-			router.goBack();
-			return;
-		}
-
-		router.push('/profile', 'back', 'replace');
-	};
-
-	const handleSubmit = async (event: FormEvent) => {
-		event.preventDefault();
-		setError('');
-
-		if (password !== repeatPassword) {
-			setError(i18n.authPasswordMismatch);
-			return;
-		}
-
-		setIsSubmitting(true);
-
-		try {
-			await register(email.trim(), password);
-			router.push('/profile', 'root', 'replace');
-		} catch {
-			setError(i18n.authErrorCommon);
-		} finally {
-			setIsSubmitting(false);
-		}
-	};
+	const {
+		email,
+		setEmail,
+		password,
+		setPassword,
+		repeatPassword,
+		setRepeatPassword,
+		isSubmitting,
+		error,
+		closeAuthPage,
+		handleSubmit,
+		openLogin,
+	} = useRegisterPage();
 
 	return (
 		<IonPage data-route="/register">
@@ -99,7 +74,7 @@ export const Register = () => {
 
 					<div className={s.switchRow}>
 						<span>{i18n.authHasAccount}</span>
-						<button type="button" className={s.linkBtn} onClick={() => router.push('/login', 'back', 'replace')}>
+						<button type="button" className={s.linkBtn} onClick={openLogin}>
 							{i18n.authGoLogin}
 						</button>
 					</div>

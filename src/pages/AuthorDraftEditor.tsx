@@ -2,7 +2,9 @@ import { IonContent, IonPage, useIonRouter } from "@ionic/react";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { Header } from "../components/main";
+import { APP_ROUTES } from "../shared/constants/routes";
 import {
+	type DraftTranslations,
 	fetchAuthorDraft,
 	submitAuthorDraft,
 	updateAuthorDraft,
@@ -13,9 +15,9 @@ import {
 import { buildApiUrl } from "../shared/hooks/api/api-url";
 import { useAuth } from "../shared/hooks/use-auth";
 import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
-import { useNavigateDish } from "../shared/hooks/use-navigate-dish";
-import { i18n } from "../shared/i18n/i18n";
+import { i18n, LanguageNameMap } from "../shared/i18n/i18n";
 import { approvedRecipeCategories, localizeCategoryLabel } from "../shared/utils/dish-localization";
+import { Languages } from "../shared/types";
 import s from "./AuthorDraftEditor.module.scss";
 
 type AuthorDraftEditorParams = {
@@ -35,6 +37,15 @@ type StepItem = {
 	seconds: string;
 };
 
+type TranslationLanguage = "en" | "fr";
+
+type TranslationFields = {
+	name: string;
+	info: string;
+	ingredientsText: string;
+	stepsText: string;
+};
+
 type DraftFormState = {
 	name: string;
 	info: string;
@@ -46,23 +57,25 @@ type DraftFormState = {
 	size: RecipeSize;
 	orderPhraseRu: string;
 	imageUrl: string;
+	translations: Record<TranslationLanguage, TranslationFields>;
 };
 
 type RecipeSize = "small" | "medium" | "large";
 
 const editableStatuses = new Set(["draft", "needs_changes"]);
-
-const sizeOptions: Array<{ value: RecipeSize; label: string }> = [
-	{ value: "small", label: i18n.authorDraftSizeSmall },
-	{ value: "medium", label: i18n.authorDraftSizeMedium },
-	{ value: "large", label: i18n.authorDraftSizeLarge },
-];
-
 const units = ["г", "кг", "мл", "л", "шт.", "ст. л.", "ч. л.", "по вкусу"];
+const translationLanguages: TranslationLanguage[] = ["en", "fr"];
 
 const createId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "");
+const parseMultilineList = (value: string) =>
+	value
+		.split("\n")
+		.map((item) => item.trim())
+		.filter(Boolean);
+
+const formatMultilineList = (items?: string[]) => (items ?? []).join("\n");
 
 const parsePositiveInt = (value: string) => {
 	const digits = onlyDigits(value);
@@ -114,6 +127,53 @@ const toAbsoluteImageUrl = (value: string) => {
 	return buildApiUrl(value);
 };
 
+const emptyTranslationFields = (): TranslationFields => ({
+	name: "",
+	info: "",
+	ingredientsText: "",
+	stepsText: "",
+});
+
+const toTranslationFormState = (translations?: DraftTranslations | null): Record<TranslationLanguage, TranslationFields> => ({
+	en: {
+		name: translations?.en?.name ?? "",
+		info: translations?.en?.info ?? "",
+		ingredientsText: formatMultilineList(translations?.en?.ingredients),
+		stepsText: formatMultilineList(translations?.en?.steps),
+	},
+	fr: {
+		name: translations?.fr?.name ?? "",
+		info: translations?.fr?.info ?? "",
+		ingredientsText: formatMultilineList(translations?.fr?.ingredients),
+		stepsText: formatMultilineList(translations?.fr?.steps),
+	},
+});
+
+const toDraftTranslationsPayload = (translations: Record<TranslationLanguage, TranslationFields>): DraftTranslations | undefined => {
+	const normalizedTranslations = translationLanguages.reduce<DraftTranslations>((acc, language) => {
+		const translation = translations[language];
+		const name = translation.name.trim();
+		const info = translation.info.trim();
+		const ingredients = parseMultilineList(translation.ingredientsText);
+		const steps = parseMultilineList(translation.stepsText);
+
+		if (!name && !info && ingredients.length === 0 && steps.length === 0) {
+			return acc;
+		}
+
+		acc[language] = {
+			name: name || undefined,
+			info: info || undefined,
+			ingredients,
+			steps,
+		};
+
+		return acc;
+	}, {});
+
+	return Object.keys(normalizedTranslations).length > 0 ? normalizedTranslations : undefined;
+};
+
 const toFormState = (draft: AuthorDraft): DraftFormState => ({
 	name: draft.name ?? "",
 	info: draft.info ?? "",
@@ -131,6 +191,7 @@ const toFormState = (draft: AuthorDraft): DraftFormState => ({
 	size: (draft.size as RecipeSize) || "medium",
 	orderPhraseRu: draft.orderPhraseRu ?? "",
 	imageUrl: draft.imageUrl ?? "",
+	translations: toTranslationFormState(draft.translations),
 });
 
 const toPayload = (form: DraftFormState): UpdateAuthorDraftPayload => ({
@@ -148,6 +209,7 @@ const toPayload = (form: DraftFormState): UpdateAuthorDraftPayload => ({
 	orderPhraseRu: form.orderPhraseRu.trim() || undefined,
 	imageUrl: form.imageUrl.trim() || undefined,
 	imgClass: "Traditional_FULL",
+	translations: toDraftTranslationsPayload(form.translations),
 });
 
 const emptyFormState: DraftFormState = {
@@ -161,14 +223,17 @@ const emptyFormState: DraftFormState = {
 	size: "medium",
 	orderPhraseRu: "",
 	imageUrl: "",
+	translations: {
+		en: emptyTranslationFields(),
+		fr: emptyTranslationFields(),
+	},
 };
 
 export const AuthorDraftEditor = () => {
-	useI18nLanguage();
+	const currentLanguage = useI18nLanguage();
 	const { draftId } = useParams<AuthorDraftEditorParams>();
 	const router = useIonRouter();
 	const { isGuest } = useAuth();
-	const { goBack } = useNavigateDish();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const [draft, setDraft] = useState<AuthorDraft | null>(null);
 	const [form, setForm] = useState<DraftFormState>(emptyFormState);
@@ -179,10 +244,26 @@ export const AuthorDraftEditor = () => {
 	const [notice, setNotice] = useState("");
 	const [error, setError] = useState("");
 	const [stepToDeleteId, setStepToDeleteId] = useState<string | null>(null);
+	const sizeOptions: Array<{ value: RecipeSize; label: string }> = useMemo(
+		() => [
+			{ value: "small", label: i18n.authorDraftSizeSmall },
+			{ value: "medium", label: i18n.authorDraftSizeMedium },
+			{ value: "large", label: i18n.authorDraftSizeLarge },
+		],
+		[currentLanguage],
+	);
+	const translationSections = useMemo(
+		() =>
+			translationLanguages.map((language) => ({
+				language,
+				title: LanguageNameMap[language as Languages](),
+			})),
+		[currentLanguage],
+	);
 
 	useEffect(() => {
 		if (isGuest) {
-			router.push("/profile", "back", "replace");
+			router.push(APP_ROUTES.profile, "back", "replace");
 			return;
 		}
 
@@ -201,8 +282,21 @@ export const AuthorDraftEditor = () => {
 	const canEdit = useMemo(() => Boolean(draft?.status && editableStatuses.has(draft.status)), [draft?.status]);
 	const imagePreviewUrl = useMemo(() => toAbsoluteImageUrl(form.imageUrl), [form.imageUrl]);
 
-	const updateField = (field: keyof DraftFormState, value: string | string[]) => {
+	const updateField = (field: keyof Omit<DraftFormState, "translations">, value: string | string[]) => {
 		setForm((prev) => ({ ...prev, [field]: value }));
+	};
+
+	const updateTranslationField = (language: TranslationLanguage, field: keyof TranslationFields, value: string) => {
+		setForm((prev) => ({
+			...prev,
+			translations: {
+				...prev.translations,
+				[language]: {
+					...prev.translations[language],
+					[field]: value,
+				},
+			},
+		}));
 	};
 
 	const toggleCategory = (category: string) => {
@@ -329,7 +423,7 @@ export const AuthorDraftEditor = () => {
 
 	return (
 		<IonPage data-route="/author/drafts">
-			<Header currentState="dish" title={i18n.authorDraftEditorTitle} onExit={goBack} />
+			<Header currentState="dish" title={i18n.authorDraftEditorTitle} onExit={() => router.push(APP_ROUTES.authorStudio, "back", "replace")} />
 			<IonContent fullscreen scrollY>
 				<div className={s.body}>
 					<section className={s.hero}>
@@ -369,6 +463,63 @@ export const AuthorDraftEditor = () => {
 									rows={4}
 								/>
 							</label>
+
+							<section className={s.section}>
+								<div className={s.sectionHead}>
+									<h2>{i18n.authorDraftTranslationsTitle}</h2>
+									<p>{i18n.authorDraftTranslationsSubtitle}</p>
+								</div>
+								<div className={s.translationGrid}>
+									{translationSections.map(({ language, title }) => {
+										const translation = form.translations[language];
+
+										return (
+											<div key={language} className={s.translationCard}>
+												<div className={s.translationTitle}>{title}</div>
+												<label className={s.field}>
+													<span>{i18n.authorDraftTranslationName}</span>
+													<input
+														value={translation.name}
+														onChange={(event) => updateTranslationField(language, "name", event.target.value)}
+														disabled={!canEdit}
+														placeholder={i18n.authorDraftTranslationNamePlaceholder}
+													/>
+												</label>
+												<label className={s.field}>
+													<span>{i18n.authorDraftTranslationInfo}</span>
+													<textarea
+														value={translation.info}
+														onChange={(event) => updateTranslationField(language, "info", event.target.value)}
+														disabled={!canEdit}
+														rows={3}
+														placeholder={i18n.authorDraftTranslationInfoPlaceholder}
+													/>
+												</label>
+												<label className={s.field}>
+													<span>{i18n.authorDraftTranslationIngredients}</span>
+													<textarea
+														value={translation.ingredientsText}
+														onChange={(event) => updateTranslationField(language, "ingredientsText", event.target.value)}
+														disabled={!canEdit}
+														rows={5}
+														placeholder={i18n.authorDraftTranslationIngredientsPlaceholder}
+													/>
+												</label>
+												<label className={s.field}>
+													<span>{i18n.authorDraftTranslationSteps}</span>
+													<textarea
+														value={translation.stepsText}
+														onChange={(event) => updateTranslationField(language, "stepsText", event.target.value)}
+														disabled={!canEdit}
+														rows={5}
+														placeholder={i18n.authorDraftTranslationStepsPlaceholder}
+													/>
+												</label>
+											</div>
+										);
+									})}
+								</div>
+							</section>
 
 							<section className={s.section}>
 								<div className={s.sectionHead}>
@@ -595,7 +746,7 @@ export const AuthorDraftEditor = () => {
 							</section>
 
 							<div className={s.actions}>
-								<button type="button" className={s.secondaryBtn} onClick={() => router.push("/author", "back")}>
+								<button type="button" className={s.secondaryBtn} onClick={() => router.push(APP_ROUTES.authorStudio, "back", "replace")}>
 									{i18n.cookModePrevious}
 								</button>
 								<button type="button" className={s.primaryBtn} onClick={saveDraft} disabled={!canEdit || isSaving}>

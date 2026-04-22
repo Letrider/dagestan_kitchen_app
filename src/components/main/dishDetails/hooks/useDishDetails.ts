@@ -7,7 +7,7 @@ type Tab = 'near' | 'recipe';
 
 export const useDishDetailsTab = (dishId: string) => {
 	const [tab, setTab] = useState<Tab>('recipe');
-	const { dish } = useDish(dishId);
+	const { dish, isLoading } = useDish(dishId);
 
 	const nearDataState = useNearData({
 		dishSize: String(dish?.size ?? '—'),
@@ -20,6 +20,7 @@ export const useDishDetailsTab = (dishId: string) => {
 		tab,
 		setTab,
 		dish,
+		isLoading,
 		nearDataState,
 	};
 };

@@ -66,6 +66,28 @@
   gap: vh(10);
 }
 
+.translationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: vh(10);
+}
+
+.translationCard {
+  padding: vh(12);
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(14);
+  background: rgba(248, 250, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: vh(10);
+}
+
+.translationTitle {
+  font-size: vh(13);
+  font-weight: 900;
+  color: #10131a;
+}
+
 .sectionHead {
   h2 {
     margin: 0;
@@ -431,7 +453,8 @@
 @media (max-width: 420px) {
   .grid,
   .actions,
-  .segmented {
+  .segmented,
+  .translationGrid {
     grid-template-columns: 1fr;
   }
 

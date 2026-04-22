@@ -1,5 +1,6 @@
 export * from './animatedSplash/AnimatedSplash';
 export * from './dishDetails/DishDetailsContent';
+export * from './dishDetails/DishDetailsSkeleton';
 export * from './dishItem/DishItem';
 export * from './dishItem/DishItemSkeleton';
 export * from './dishModal/DishModalHost';

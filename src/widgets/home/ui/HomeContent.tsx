@@ -4,11 +4,19 @@ import { i18n } from "@/shared/i18n/i18n";
 import { AuthRequiredModal } from "@/shared/ui/AuthRequiredModal";
 import { IonImg } from "@ionic/react";
 import { Link } from "react-router-dom";
-import { useHomeContent, usePopularBlocks } from "../hooks";
+import type { HomeContentData } from "../hooks";
+import { usePopularBlocks } from "../hooks";
 
-export const HomeContent = () => {
-	const { dishes, isLoading, mustTryDishes, hasMustTryDishes, isFavorite, toggleFavorite, isAuthRequiredOpen, closeAuthRequired } =
-		useHomeContent();
+export const HomeContent: React.FC<HomeContentData> = ({
+	dishes,
+	isLoading,
+	mustTryDishes,
+	hasMustTryDishes,
+	isFavorite,
+	toggleFavorite,
+	isAuthRequiredOpen,
+	closeAuthRequired,
+}) => {
 	const popularBlocks = usePopularBlocks();
 	const skeletonItems = Array.from({ length: 5 }, (_, index) => index);
 

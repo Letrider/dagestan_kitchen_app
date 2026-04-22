@@ -38,6 +38,7 @@ export type AuthorDraftSummary = {
 	persons?: number | null;
 	size?: string | null;
 	moderatorComment?: string | null;
+	translations?: DraftTranslations | null;
 	updatedAt: string;
 };
 

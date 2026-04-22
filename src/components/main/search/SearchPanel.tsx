@@ -1,252 +1,51 @@
-import { InputInputEventDetail, IonInputCustomEvent } from "@ionic/core";
 import { IonContent, IonInput, IonModal } from "@ionic/react";
 import { AnimatePresence, motion, PanInfo } from "framer-motion";
-import React, { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useDishes } from "../../../entities/dish";
-import { RECENT_SEARCHES_KEY } from "../../../shared/constants/storage-keys";
-import { dishMetadataMap } from "../../../shared/data/dish-metadata";
-import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
-import { useNavigateDish } from "../../../shared/hooks/use-navigate-dish";
+import React from "react";
 import { i18n } from "../../../shared/i18n/i18n";
 import { localizeCategoryLabel } from "../../../shared/utils/dish-localization";
 import {
-  buildSearchResults,
-  buildTrendingDishes,
   highlightSearchText,
-  normalizeSearchQuery,
-  upsertRecentSearches,
 } from "../../../shared/utils/search";
+import { INITIAL_ADVANCED_FILTERS, useSearchModal } from "./hooks/useSearchModal";
 import { CircleButton } from "../../UI/CircleButton/CircleButton";
 import { CloseIcon } from "../../icons/CloseIcon/CloseIcon";
 import { FilterIcon } from "../../icons/FilterIcon/FilterIcon";
 import { SearchIcon } from "../../icons/SearchIcon/SearchIcon";
 import ms from "./SearchModal.module.scss";
 
-const MAX_RECENT_SEARCHES = 6;
-
-type AdvancedSearchFilters = {
-  maxTime?: number;
-  mustTry: boolean;
-  vegetarianOnly: boolean;
-  halalOnly: boolean;
-  minRate?: number;
-};
-
 type SearchModalProps = {
   isOpen: boolean;
   onClose: () => void;
 };
 
-const INITIAL_ADVANCED_FILTERS: AdvancedSearchFilters = {
-  maxTime: undefined,
-  mustTry: false,
-  vegetarianOnly: false,
-  halalOnly: false,
-  minRate: undefined,
-};
-
 export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => {
-  useI18nLanguage();
-  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const [advancedFilters, setAdvancedFilters] = useState<AdvancedSearchFilters>(INITIAL_ADVANCED_FILTERS);
-  const inputRef = useRef<HTMLIonInputElement | null>(null);
-  const { openDish } = useNavigateDish();
-  const { dishes: productList } = useDishes();
-
-  const normalizedQuery = normalizeSearchQuery(query);
-
-  useEffect(() => {
-    const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
-
-    if (!raw) {
-      return;
-    }
-
-    try {
-      setRecentSearches(JSON.parse(raw));
-    } catch {
-      setRecentSearches([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      inputRef.current?.setFocus();
-    }, 120);
-
-    return () => window.clearTimeout(timeout);
-  }, [isOpen]);
-
-  useEffect(() => {
-    setActiveIndex(-1);
-  }, [normalizedQuery, isOpen]);
-
-  const filteredProducts = useMemo(() => {
-    return productList.filter((dish) => {
-      if (typeof advancedFilters.maxTime === "number" && (dish.time ?? 0) > advancedFilters.maxTime) {
-        return false;
-      }
-
-      if (typeof advancedFilters.minRate === "number" && (dish.rate ?? 0) < advancedFilters.minRate) {
-        return false;
-      }
-
-      const metadata = dishMetadataMap[dish.id];
-      const isMustTry = metadata?.isMustTry ?? false;
-      const isVegetarian = metadata?.isVegetarian ?? false;
-      const isHalalFriendly = metadata?.isHalalFriendly ?? true;
-
-      if (advancedFilters.mustTry && !isMustTry) {
-        return false;
-      }
-
-      if (advancedFilters.vegetarianOnly && !isVegetarian) {
-        return false;
-      }
-
-      if (advancedFilters.halalOnly && !isHalalFriendly) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [advancedFilters, productList]);
-
-  const activeAdvancedFiltersCount = useMemo(() => {
-    let count = 0;
-
-    if (typeof advancedFilters.maxTime === "number") {
-      count += 1;
-    }
-
-    if (advancedFilters.mustTry) {
-      count += 1;
-    }
-
-    if (advancedFilters.vegetarianOnly) {
-      count += 1;
-    }
-
-    if (advancedFilters.halalOnly) {
-      count += 1;
-    }
-
-    if (typeof advancedFilters.minRate === "number") {
-      count += 1;
-    }
-
-    return count;
-  }, [advancedFilters]);
-
-  const hasActiveAdvancedFilters = activeAdvancedFiltersCount > 0;
-  const filteredCountLabel = i18n.searchFilteredCount.replace("{count}", String(filteredProducts.length));
-
-  const results = useMemo(() => {
-    return buildSearchResults(filteredProducts, normalizedQuery, 10);
-  }, [filteredProducts, normalizedQuery]);
-
-  const trending = useMemo(
-    () => buildTrendingDishes(filteredProducts, 5),
-    [filteredProducts],
-  );
-
-  const keyboardItems = normalizedQuery ? results : trending;
-
-  const toggleBooleanAdvancedFilter = (key: "mustTry" | "vegetarianOnly" | "halalOnly") => {
-    setAdvancedFilters((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  };
-
-  const selectMaxTime = (maxTime?: number) => {
-    setAdvancedFilters((prev) => ({
-      ...prev,
-      maxTime,
-    }));
-  };
-
-  const selectMinRate = (minRate?: number) => {
-    setAdvancedFilters((prev) => ({
-      ...prev,
-      minRate,
-    }));
-  };
-
-  const handleInput = (ev: IonInputCustomEvent<InputInputEventDetail>) => {
-    setQuery(ev.detail.value ?? "");
-    setActiveIndex(-1);
-  };
-
-  const saveRecent = (value: string) => {
-    setRecentSearches((prev) => {
-      const next = upsertRecentSearches(prev, value, MAX_RECENT_SEARCHES);
-      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const handleClose = () => {
-    onClose();
-    setQuery("");
-    setActiveIndex(-1);
-  };
-
-  const openByDish = (dish: { id: string; name: string; }) => {
-    saveRecent(dish.name);
-    handleClose();
-    openDish(dish.id);
-  };
-
-  const handleSearchKeyDown = (event: KeyboardEvent<HTMLIonInputElement>) => {
-    if (!keyboardItems.length) {
-      if (event.key === "Escape") {
-        handleClose();
-      }
-
-      return;
-    }
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % keyboardItems.length);
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActiveIndex((prev) => (prev <= 0 ? keyboardItems.length - 1 : prev - 1));
-      return;
-    }
-
-    if (event.key === "Enter") {
-      event.preventDefault();
-      const selectedDish = keyboardItems[activeIndex] ?? keyboardItems[0];
-
-      if (selectedDish) {
-        openByDish(selectedDish);
-      }
-
-      return;
-    }
-
-    if (event.key === "Escape") {
-      handleClose();
-    }
-  };
-
-  const handleSheetDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (info.offset.y > 130 || info.velocity.y > 900) {
-      handleClose();
-    }
-  };
+  const {
+    isAdvancedOpen,
+    setIsAdvancedOpen,
+    query,
+    setQuery,
+    recentSearches,
+    activeIndex,
+    inputRef,
+    advancedFilters,
+    normalizedQuery,
+    filteredProducts,
+    activeAdvancedFiltersCount,
+    hasActiveAdvancedFilters,
+    filteredCountLabel,
+    results,
+    trending,
+    toggleBooleanAdvancedFilter,
+    selectMaxTime,
+    selectMinRate,
+    resetAdvancedFilters,
+    handleInput,
+    clearQuery,
+    handleClose,
+    openByDish,
+    handleSearchKeyDown,
+    handleSheetDragEnd,
+  } = useSearchModal(isOpen, onClose);
 
   return (
     <IonModal isOpen={isOpen} onDidDismiss={handleClose} className={ms.modal}>
@@ -284,7 +83,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
               className={ms.input}
             />
             {query && (
-              <button className={ms.clear} onClick={() => setQuery("")} type="button" aria-label="clear">
+              <button className={ms.clear} onClick={clearQuery} type="button" aria-label="clear">
                 ✕
               </button>
             )}
@@ -313,7 +112,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                     <button
                       type="button"
                       className={ms.resetBtn}
-                      onClick={() => setAdvancedFilters(INITIAL_ADVANCED_FILTERS)}
+                      onClick={resetAdvancedFilters}
                     >
                       {i18n.filterReset}
                     </button>

@@ -11,6 +11,7 @@ import { DishRecipe } from "../../sub/DishRecipe/DishRecipe";
 import { DishTabs } from "../../sub/DishTabs/DishTabs";
 import { MapView } from "../map/Map";
 import { DishOrderGuide } from "./DishOrderGuide";
+import { DishDetailsSkeleton } from "./DishDetailsSkeleton";
 import { useDishDetailsLayout, useDishDetailsTab } from "./hooks";
 
 type DishDetailsContentProps = {
@@ -30,7 +31,7 @@ export const DishDetailsContent = ({
 	className,
 	variant = "page",
 }: DishDetailsContentProps) => {
-	const { tab, setTab, dish, nearDataState } = useDishDetailsTab(dishId);
+	const { tab, setTab, dish, isLoading, nearDataState } = useDishDetailsTab(dishId);
 	const { contentClassName, isSheet } = useDishDetailsLayout(className, variant);
 	const pageContentRef = useRef<HTMLIonContentElement | null>(null);
 	const sheetContentRef = useRef<HTMLIonContentElement | null>(null);
@@ -50,6 +51,32 @@ export const DishDetailsContent = ({
 			window.clearTimeout(timeoutId);
 		};
 	}, [dish?.id, dishId, isSheet]);
+
+	if (isLoading) {
+		if (isSheet) {
+			return (
+				<IonModal
+					isOpen={isOpen}
+					onDidDismiss={onDidDismiss ?? onClose}
+					breakpoints={[0, 0.86, 1]}
+					initialBreakpoint={0.86}
+					handle={true}
+					backdropDismiss={true}
+					className={contentClassName}
+				>
+					<IonContent key={`${dishId}-loading`} ref={sheetContentRef} scrollY={true}>
+						<DishDetailsSkeleton isSheet />
+					</IonContent>
+				</IonModal>
+			);
+		}
+
+		return (
+			<IonContent key={`${dishId}-loading`} ref={pageContentRef} fullscreen={true} scrollY={true} className={contentClassName}>
+				<DishDetailsSkeleton onClose={onClose} />
+			</IonContent>
+		);
+	}
 
 	if (!dish) {
 		return null;
