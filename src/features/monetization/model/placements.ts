@@ -6,9 +6,15 @@ export type MonetizationPlacementId =
 	| "home_feed"
 	| "category_feed"
 	| "filtered_feed"
-	| "nearby_places";
+	| "nearby_places"
+	| "app_open";
 
-export type MonetizationCampaignType = "house" | "direct" | "adfox" | "yandex-native";
+export type MonetizationCampaignType =
+	| "house"
+	| "direct"
+	| "adfox"
+	| "yandex-native"
+	| "yandex-app-open";
 
 export type MonetizationPlacementContext = {
 	categoryTitle?: string;

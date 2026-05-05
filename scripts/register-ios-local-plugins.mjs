@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const capacitorConfigPath = new URL("../ios/App/App/capacitor.config.json", import.meta.url);
-const localPlugins = ["CookingLiveActivityPlugin"];
+const localPlugins = ["CookingLiveActivityPlugin", "YandexAdsPlugin"];
 
 const config = JSON.parse(await readFile(capacitorConfigPath, "utf8"));
 const packageClassList = Array.isArray(config.packageClassList) ? config.packageClassList : [];

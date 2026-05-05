@@ -7,6 +7,7 @@ import { ONBOARDING_SEEN_KEY } from "../../../shared/constants/storage-keys";
 import animationData from "../../../shared/data/logoLottie.json";
 import { useServerHealth } from "../../../shared/hooks/api/use-server-health";
 import { i18n } from "../../../shared/i18n/i18n";
+import { useYandexAppOpenAds } from "../../../shared/native/use-yandex-app-open-ads";
 import { NotificationProvider, useNotifications } from "../../../shared/ui/notifications";
 import { Onboarding } from "../onboarding/Onboarding";
 import s from './AnimatedSplash.module.scss';
@@ -31,6 +32,7 @@ const AnimatedSplashContent: React.FC = () => {
 	const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 	const { shouldShowConnectionToast } = useServerHealth();
 	const { error } = useNotifications();
+	useYandexAppOpenAds({ canShow: !showSplash && showOnboarding === false });
 
 	useEffect(() => {
 		const timer = setTimeout(() => {

@@ -15,6 +15,7 @@ Implemented placements:
 - Category list: full-width sponsor card inside the category feed
 - Filtered dishes: full-width sponsor card inside filtered results
 - Dish `near` tab: sponsor card between the map and nearby places
+- App open: native Yandex App Open Ads after splash / on resume with cooldown
 
 Implemented infrastructure:
 
@@ -24,7 +25,10 @@ Implemented infrastructure:
 - click tracking before CTA navigation
 - backend `GET /api/monetization/placements/:placementId`
 - backend `POST /api/monetization/events`
+- backend admin campaign endpoints
 - Redis-backed counters for placement performance
+- iOS-first Yandex App Open Ads scaffold for Capacitor
+- persistent Prisma-backed monetization campaigns with priority and schedule
 
 Intentional no-ad zones:
 
@@ -79,18 +83,25 @@ For physical goods and offline services, Yandex Pay / YooKassa is a strong fit.
 
 For digital premium content inside iOS, account for Apple In-App Purchase rules before choosing an external payment flow.
 
-## What still needs to be built
+## Operational next steps
 
-### Backend campaign layer
+### Campaign operations
 
-The current backend already returns a house campaign per placement and tracks impressions / clicks.
+Admin API is now ready for persistent campaigns:
 
-The next step is a persistent campaign entity with:
+- `GET /api/monetization/admin/campaigns`
+- `POST /api/monetization/admin/campaigns`
+- `PATCH /api/monetization/admin/campaigns/:campaignId`
+
+Campaigns are stored in PostgreSQL through Prisma and already support:
 
 - `id`
 - `placementId`
+- `campaignType`
+- `sponsorName`
 - `title`
 - `description`
+- `meta`
 - `imageUrl`
 - `ctaLabel`
 - `ctaUrl`
@@ -100,7 +111,36 @@ The next step is a persistent campaign entity with:
 - `startsAt`
 - `endsAt`
 - `isActive`
-- `campaignType` (`direct`, `adfox`, `yandex-native`, `house`)
+
+Recommended first real records:
+
+- `nearby_places` for restaurants and table booking
+- `home_tourist` for gastro tours and guides
+- `category_feed` for category-specific partner offers
+
+### Example admin payload
+
+```json
+{
+  "placementId": "nearby_places",
+  "campaignType": "direct",
+  "sponsorName": "Ресторан Горянка",
+  "title": "Попробуйте чуду рядом",
+  "description": "Партнерский слот для ресторана в пяти минутах от пользователя.",
+  "meta": "Лучше всего работает в карточках с офлайн-намерением.",
+  "ctaLabel": "Открыть маршрут",
+  "ctaUrl": "https://yandex.ru/maps",
+  "imageUrl": "/images/food/chudu-full.png",
+  "tone": "sunset",
+  "variant": "near",
+  "priority": 100,
+  "isActive": true,
+  "startsAt": "2026-05-10T09:00:00.000Z",
+  "endsAt": "2026-06-10T21:00:00.000Z",
+  "categories": ["Чуду"],
+  "cities": ["Махачкала"]
+}
+```
 
 ### Metrics
 
@@ -108,6 +148,7 @@ Track:
 
 - impressions
 - clicks
+- App Open impressions / clicks in the same dataset
 - CTR by placement
 - open dish after impression
 - open map after impression
@@ -123,12 +164,14 @@ Track:
 ## Environment flags
 
 - Frontend: `VITE_MONETIZATION_ENABLED`, `VITE_MONETIZATION_REMOTE_ENABLED`, `VITE_MONETIZATION_TRACKING_ENABLED`
+- Frontend Yandex App Open: `VITE_YANDEX_APP_OPEN_ENABLED`, `VITE_YANDEX_APP_OPEN_AD_UNIT_ID`, `VITE_YANDEX_APP_OPEN_TEST_MODE`, `VITE_YANDEX_APP_OPEN_DEBUG`, `VITE_YANDEX_APP_OPEN_MIN_INTERVAL_SECONDS`
 - Backend: `MONETIZATION_ENABLED`
+- Backend admin access: `ADMIN_EMAILS`
 
 ## Suggested launch order
 
 1. Launch direct sponsor sales on `nearby_places` and `home_tourist`
 2. Add simple impression/click tracking
 3. Connect Adfox or backend-managed campaigns
-4. Add Yandex App Open Ads carefully after onboarding/splash
+4. Add Yandex App Open Ads carefully after onboarding/splash with a cooldown
 5. Add payments for offline experiences and physical products

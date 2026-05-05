@@ -4,6 +4,7 @@ export const MONETIZATION_PLACEMENTS = [
   'category_feed',
   'filtered_feed',
   'nearby_places',
+  'app_open',
 ] as const;
 
 export const MONETIZATION_EVENT_TYPES = ['impression', 'click'] as const;
@@ -13,6 +14,7 @@ export const MONETIZATION_CAMPAIGN_TYPES = [
   'direct',
   'adfox',
   'yandex-native',
+  'yandex-app-open',
 ] as const;
 
 export const MONETIZATION_TONES = ['sunset', 'forest', 'sky'] as const;

@@ -1,4 +1,5 @@
 import {
+  Patch,
   BadRequestException,
   Body,
   Controller,
@@ -8,15 +9,24 @@ import {
   Param,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Request } from 'express';
+import { AuthUser } from '../auth/auth-user.type';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { GetPlacementDto } from './dto/get-placement.dto';
+import { ListMonetizationCampaignsDto } from './dto/list-monetization-campaigns.dto';
 import { TrackMonetizationEventDto } from './dto/track-monetization-event.dto';
+import { UpsertMonetizationCampaignDto } from './dto/upsert-monetization-campaign.dto';
 import {
   isMonetizationPlacementId,
   MonetizationPlacementId,
 } from './monetization.types';
 import { MonetizationService } from './monetization.service';
+
+type AuthenticatedRequest = Request & { user: AuthUser };
 
 @Controller('monetization')
 @ApiTags('monetization')
@@ -25,7 +35,7 @@ export class MonetizationController {
 
   @Get('placements/:placementId')
   @ApiOperation({ summary: 'Get monetization card for a placement' })
-  getPlacement(
+  async getPlacement(
     @Param('placementId') placementId: string,
     @Query() query: GetPlacementDto,
   ) {
@@ -44,5 +54,39 @@ export class MonetizationController {
   @ApiOperation({ summary: 'Track monetization impression or click' })
   async trackEvent(@Body() body: TrackMonetizationEventDto) {
     await this.monetizationService.trackEvent(body);
+  }
+
+  @Get('admin/campaigns')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List monetization campaigns for admins' })
+  listCampaigns(
+    @Req() req: AuthenticatedRequest,
+    @Query() query: ListMonetizationCampaignsDto,
+  ) {
+    return this.monetizationService.listCampaigns(req.user, query);
+  }
+
+  @Post('admin/campaigns')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create monetization campaign as admin' })
+  createCampaign(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpsertMonetizationCampaignDto,
+  ) {
+    return this.monetizationService.createCampaign(req.user, dto);
+  }
+
+  @Patch('admin/campaigns/:campaignId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update monetization campaign as admin' })
+  updateCampaign(
+    @Req() req: AuthenticatedRequest,
+    @Param('campaignId') campaignId: string,
+    @Body() dto: UpsertMonetizationCampaignDto,
+  ) {
+    return this.monetizationService.updateCampaign(req.user, campaignId, dto);
   }
 }

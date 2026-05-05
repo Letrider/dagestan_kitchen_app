@@ -1,7 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { PrismaService } from '../common/prisma.service';
+import { AuthUser } from '../auth/auth-user.type';
 import { RedisService } from '../common/redis.service';
 import { GetPlacementDto } from './dto/get-placement.dto';
+import { ListMonetizationCampaignsDto } from './dto/list-monetization-campaigns.dto';
 import { TrackMonetizationEventDto } from './dto/track-monetization-event.dto';
+import { UpsertMonetizationCampaignDto } from './dto/upsert-monetization-campaign.dto';
 import {
   MonetizationPlacementContext,
   MonetizationPlacementId,
@@ -179,6 +189,34 @@ const HOUSE_CAMPAIGNS: Record<MonetizationPlacementId, HouseCampaign> = {
       fr: 'Ouvrir le parcours',
     },
   },
+  app_open: {
+    id: 'house-app-open',
+    placementId: 'app_open',
+    sponsorName: 'Yandex Advertising Network',
+    imageSrc: '/images/food/traditional-full.png',
+    tone: 'sky',
+    variant: 'feed',
+    title: {
+      ru: 'Полноэкранный показ после запуска приложения',
+      en: 'A full-screen placement after app launch',
+      fr: 'Un placement plein écran après le lancement',
+    },
+    description: {
+      ru: 'Этот placement лучше ограничивать по частоте и показывать только после загрузки интерфейса.',
+      en: 'This placement should be frequency-capped and shown only after the interface is ready.',
+      fr: 'Ce placement doit être limité en fréquence et affiché seulement après le chargement de l’interface.',
+    },
+    meta: {
+      ru: 'Подходит как аккуратный fill-слой поверх прямой монетизации ленты.',
+      en: 'Works well as a soft fill layer on top of direct feed monetization.',
+      fr: 'Convient comme couche de remplissage discrète au-dessus de la monétisation directe du flux.',
+    },
+    ctaLabel: {
+      ru: 'App Open',
+      en: 'App Open',
+      fr: 'App Open',
+    },
+  },
 };
 
 const normalizeLanguage = (lang?: string): SupportedLanguage => {
@@ -197,24 +235,31 @@ const applyContext = (
     .replace(/\{category\}/g, context.categoryTitle?.trim() || 'категории')
     .replace(/\{dish\}/g, context.dishName?.trim() || 'этого блюда');
 
+const normalizeComparableValue = (value?: string) =>
+  value
+    ?.trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[^\p{L}\p{N}\s-]/gu, '') ?? '';
+
 @Injectable()
 export class MonetizationService {
   private readonly logger = new Logger(MonetizationService.name);
 
-  constructor(private readonly redis: RedisService) {}
+  constructor(
+    private readonly redis: RedisService,
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
+  ) {}
 
   private isEnabled() {
     return process.env.MONETIZATION_ENABLED !== 'false';
   }
 
-  getPlacement(
+  private resolveHouseCampaign(
     placementId: MonetizationPlacementId,
     query: GetPlacementDto = {},
-  ): MonetizationPlacementResponse | null {
-    if (!this.isEnabled()) {
-      return null;
-    }
-
+  ) {
     const campaign = HOUSE_CAMPAIGNS[placementId];
 
     if (!campaign) {
@@ -231,7 +276,7 @@ export class MonetizationService {
       id: campaign.id,
       campaignId: campaign.id,
       placementId: campaign.placementId,
-      campaignType: 'house',
+      campaignType: 'house' as const,
       sponsorName: campaign.sponsorName,
       title: applyContext(campaign.title[lang], context),
       description: applyContext(campaign.description[lang], context),
@@ -243,6 +288,216 @@ export class MonetizationService {
       variant: campaign.variant,
       fullSpan: campaign.fullSpan,
     };
+  }
+
+  private matchesCampaignContext(
+    campaign: { categories: string[]; cities: string[] },
+    context: Pick<MonetizationPlacementContext, 'categoryTitle'>,
+  ) {
+    if (campaign.categories.length > 0) {
+      const normalizedCategory = normalizeComparableValue(context.categoryTitle);
+
+      if (!normalizedCategory) {
+        return false;
+      }
+
+      const categoryMatches = campaign.categories.some(
+        (item) => normalizeComparableValue(item) === normalizedCategory,
+      );
+
+      if (!categoryMatches) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  private async assertAdmin(user: AuthUser) {
+    if (!user?.sub || user.isGuest) {
+      throw new ForbiddenException('Admin access required');
+    }
+
+    const dbUser = await this.prisma.user.findUnique({
+      where: { id: user.sub },
+      select: { email: true, role: true },
+    });
+
+    const adminEmails = new Set(
+      this.configService
+        .get<string>('ADMIN_EMAILS')
+        ?.split(',')
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean) ?? [],
+    );
+
+    const isAdmin =
+      dbUser?.role === 'admin' ||
+      adminEmails.has((dbUser?.email ?? '').toLowerCase());
+
+    if (!isAdmin) {
+      throw new ForbiddenException('Admin access required');
+    }
+  }
+
+  async getPlacement(
+    placementId: MonetizationPlacementId,
+    query: GetPlacementDto = {},
+  ): Promise<MonetizationPlacementResponse | null> {
+    if (!this.isEnabled()) {
+      return null;
+    }
+
+    const context = {
+      categoryTitle: query.categoryTitle,
+      dishName: query.dishName,
+    };
+
+    const now = new Date();
+    const dbCampaigns = await this.prisma.monetizationCampaign.findMany({
+      where: {
+        placementId,
+        isActive: true,
+        OR: [{ startsAt: null }, { startsAt: { lte: now } }],
+        AND: [{ OR: [{ endsAt: null }, { endsAt: { gte: now } }] }],
+      },
+      orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
+    });
+
+    const matchedDbCampaign = dbCampaigns.find((campaign) =>
+      this.matchesCampaignContext(campaign, context),
+    );
+
+    if (matchedDbCampaign) {
+      return {
+        id: matchedDbCampaign.id,
+        campaignId: matchedDbCampaign.id,
+        placementId: matchedDbCampaign.placementId as MonetizationPlacementId,
+        campaignType: matchedDbCampaign.campaignType as
+          MonetizationPlacementResponse['campaignType'],
+        sponsorName: matchedDbCampaign.sponsorName,
+        title: applyContext(matchedDbCampaign.title, context),
+        description: applyContext(matchedDbCampaign.description, context),
+        meta: applyContext(matchedDbCampaign.meta ?? '', context),
+        ctaLabel: applyContext(matchedDbCampaign.ctaLabel ?? '', context),
+        ctaUrl: matchedDbCampaign.ctaUrl ?? undefined,
+        imageSrc: matchedDbCampaign.imageUrl,
+        tone: matchedDbCampaign.tone as MonetizationTone,
+        variant: matchedDbCampaign.variant as MonetizationVariant,
+        fullSpan: matchedDbCampaign.fullSpan,
+      };
+    }
+
+    const houseCampaign = this.resolveHouseCampaign(placementId, query);
+
+    if (!houseCampaign) {
+      return null;
+    }
+
+    return {
+      ...houseCampaign,
+    };
+  }
+
+  async listCampaigns(user: AuthUser, query: ListMonetizationCampaignsDto = {}) {
+    await this.assertAdmin(user);
+
+    return this.prisma.monetizationCampaign.findMany({
+      where: {
+        ...(query.placementId ? { placementId: query.placementId } : {}),
+        ...(query.campaignType ? { campaignType: query.campaignType } : {}),
+        ...(typeof query.isActive === 'boolean'
+          ? { isActive: query.isActive }
+          : {}),
+        ...(query.query
+          ? {
+              OR: [
+                {
+                  sponsorName: {
+                    contains: query.query,
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  title: {
+                    contains: query.query,
+                    mode: 'insensitive',
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
+    });
+  }
+
+  async createCampaign(user: AuthUser, dto: UpsertMonetizationCampaignDto) {
+    await this.assertAdmin(user);
+
+    return this.prisma.monetizationCampaign.create({
+      data: {
+        placementId: dto.placementId,
+        campaignType: dto.campaignType,
+        sponsorName: dto.sponsorName,
+        title: dto.title,
+        description: dto.description,
+        meta: dto.meta,
+        ctaLabel: dto.ctaLabel,
+        ctaUrl: dto.ctaUrl,
+        imageUrl: dto.imageUrl,
+        tone: dto.tone ?? 'sky',
+        variant: dto.variant ?? 'feed',
+        fullSpan: dto.fullSpan ?? false,
+        categories: dto.categories ?? [],
+        cities: dto.cities ?? [],
+        priority: dto.priority ?? 0,
+        isActive: dto.isActive ?? true,
+        startsAt: dto.startsAt,
+        endsAt: dto.endsAt,
+      },
+    });
+  }
+
+  async updateCampaign(
+    user: AuthUser,
+    campaignId: string,
+    dto: UpsertMonetizationCampaignDto,
+  ) {
+    await this.assertAdmin(user);
+
+    const existing = await this.prisma.monetizationCampaign.findUnique({
+      where: { id: campaignId },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    return this.prisma.monetizationCampaign.update({
+      where: { id: campaignId },
+      data: {
+        placementId: dto.placementId,
+        campaignType: dto.campaignType,
+        sponsorName: dto.sponsorName,
+        title: dto.title,
+        description: dto.description,
+        meta: dto.meta,
+        ctaLabel: dto.ctaLabel,
+        ctaUrl: dto.ctaUrl,
+        imageUrl: dto.imageUrl,
+        tone: dto.tone ?? 'sky',
+        variant: dto.variant ?? 'feed',
+        fullSpan: dto.fullSpan ?? false,
+        categories: dto.categories ?? [],
+        cities: dto.cities ?? [],
+        priority: dto.priority ?? 0,
+        isActive: dto.isActive ?? true,
+        startsAt: dto.startsAt,
+        endsAt: dto.endsAt,
+      },
+    });
   }
 
   async trackEvent(body: TrackMonetizationEventDto) {

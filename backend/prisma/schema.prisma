@@ -162,3 +162,30 @@ model DishRating {
   @@index([dishId])
   @@index([userId])
 }
+
+model MonetizationCampaign {
+  id          String   @id @default(uuid())
+  placementId String
+  campaignType String  @default("house")
+  sponsorName String
+  title       String
+  description String
+  meta        String?
+  ctaLabel    String?
+  ctaUrl      String?
+  imageUrl    String
+  tone        String   @default("sky")
+  variant     String   @default("feed")
+  fullSpan    Boolean  @default(false)
+  categories  String[] @default([])
+  cities      String[] @default([])
+  priority    Int      @default(0)
+  isActive    Boolean  @default(true)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([placementId, isActive, priority])
+  @@index([startsAt, endsAt])
+}

@@ -3,6 +3,7 @@ import { requestApi } from "../../../shared/hooks/api/api-client";
 import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
 import {
 	buildMonetizationCard,
+	MonetizationCampaignType,
 	MonetizationPlacementCard,
 	MonetizationPlacementContext,
 	MonetizationPlacementId,
@@ -12,7 +13,7 @@ type MonetizationPlacementResponse = {
 	id: string;
 	campaignId?: string;
 	placementId: MonetizationPlacementId;
-	campaignType?: "house" | "direct" | "adfox" | "yandex-native";
+	campaignType?: MonetizationCampaignType;
 	sponsorName?: string;
 	title?: string;
 	description?: string;
