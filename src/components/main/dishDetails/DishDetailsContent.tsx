@@ -1,4 +1,5 @@
 import s from "@/pages/Dish.module.scss";
+import { MonetizationCard, useMonetizationPlacement } from "@/features/monetization";
 import { i18n } from "@/shared/i18n/i18n";
 import { IonContent, IonModal } from "@ionic/react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -35,6 +36,7 @@ export const DishDetailsContent = ({
 	const { contentClassName, isSheet } = useDishDetailsLayout(className, variant);
 	const pageContentRef = useRef<HTMLIonContentElement | null>(null);
 	const sheetContentRef = useRef<HTMLIonContentElement | null>(null);
+	const nearPromoCard = useMonetizationPlacement("nearby_places", { dishName: dish?.name });
 
 	useEffect(() => {
 		const content = isSheet ? sheetContentRef.current : pageContentRef.current;
@@ -161,6 +163,8 @@ export const DishDetailsContent = ({
 									nearbyPlaces={nearbyPlaces}
 								/>
 							</motion.div>
+
+							{nearPromoCard && <MonetizationCard card={nearPromoCard} />}
 
 							<motion.div className={s['nearPlaces']} layout>
 								<AnimatePresence initial={false}>

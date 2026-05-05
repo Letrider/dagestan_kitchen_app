@@ -1,8 +1,10 @@
 import { DishItem, DishItemSkeleton, Search } from "@/components/main";
+import { injectMonetizationCard, MonetizationCard, useMonetizationPlacement } from "@/features/monetization";
 import s from "@/pages/Home.module.scss";
 import { i18n } from "@/shared/i18n/i18n";
 import { AuthRequiredModal } from "@/shared/ui/AuthRequiredModal";
 import { IonImg } from "@ionic/react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { HomeContentData } from "../hooks";
 import { usePopularBlocks } from "../hooks";
@@ -19,6 +21,24 @@ export const HomeContent: React.FC<HomeContentData> = ({
 }) => {
 	const popularBlocks = usePopularBlocks();
 	const skeletonItems = Array.from({ length: 5 }, (_, index) => index);
+	const touristPromoCard = useMonetizationPlacement("home_tourist");
+	const homeFeedPromoCard = useMonetizationPlacement("home_feed");
+	const monetizedMustTryDishes = useMemo(
+		() => injectMonetizationCard(mustTryDishes, touristPromoCard, 1),
+		[mustTryDishes, touristPromoCard],
+	);
+	const monetizedFeedDishes = useMemo(
+		() => injectMonetizationCard(dishes, homeFeedPromoCard, 1),
+		[dishes, homeFeedPromoCard],
+	);
+	const monetizedSkeletonFeed = useMemo(
+		() => injectMonetizationCard(skeletonItems, homeFeedPromoCard, 1),
+		[homeFeedPromoCard, skeletonItems],
+	);
+	const monetizedSkeletonTourist = useMemo(
+		() => injectMonetizationCard(skeletonItems.slice(0, 3), touristPromoCard, 1),
+		[skeletonItems, touristPromoCard],
+	);
 
 	return (
 		<div className={s["body"]}>
@@ -34,15 +54,25 @@ export const HomeContent: React.FC<HomeContentData> = ({
 						<div className={s["list-title"]}><h1>{i18n.touristStart}</h1></div>
 						<div className={s["list__item-group"]}>
 							{isLoading
-								? skeletonItems.slice(0, 3).map((item) => <DishItemSkeleton key={`must-try-skeleton-${item}`} />)
-								: mustTryDishes.map((item) => (
-									<DishItem
-										key={`must-try-${item.id}`}
-										{...item}
-										isFavorite={isFavorite(item.id)}
-										onToggleFavorite={toggleFavorite}
-									/>
-								))}
+								? monetizedSkeletonTourist.map((entry) =>
+									entry.type === "promo" ? (
+										<MonetizationCard key={entry.card.id} card={entry.card} />
+									) : (
+										<DishItemSkeleton key={`must-try-skeleton-${entry.item}`} />
+									),
+								)
+								: monetizedMustTryDishes.map((entry) =>
+									entry.type === "promo" ? (
+										<MonetizationCard key={entry.card.id} card={entry.card} />
+									) : (
+										<DishItem
+											key={`must-try-${entry.item.id}`}
+											{...entry.item}
+											isFavorite={isFavorite(entry.item.id)}
+											onToggleFavorite={toggleFavorite}
+										/>
+									),
+								)}
 						</div>
 					</div>
 				)}
@@ -67,15 +97,25 @@ export const HomeContent: React.FC<HomeContentData> = ({
 						<div className={s["list-title"]}><h1>{i18n.list}</h1></div>
 						<div className={s["list__item-group"]}>
 							{isLoading
-								? skeletonItems.map((item) => <DishItemSkeleton key={`dish-skeleton-${item}`} />)
-								: dishes.map((item) => (
-									<DishItem
-										key={item.id}
-										{...item}
-										isFavorite={isFavorite(item.id)}
-										onToggleFavorite={toggleFavorite}
-									/>
-								))}
+								? monetizedSkeletonFeed.map((entry) =>
+									entry.type === "promo" ? (
+										<MonetizationCard key={entry.card.id} card={entry.card} />
+									) : (
+										<DishItemSkeleton key={`dish-skeleton-${entry.item}`} />
+									),
+								)
+								: monetizedFeedDishes.map((entry) =>
+									entry.type === "promo" ? (
+										<MonetizationCard key={entry.card.id} card={entry.card} />
+									) : (
+										<DishItem
+											key={entry.item.id}
+											{...entry.item}
+											isFavorite={isFavorite(entry.item.id)}
+											onToggleFavorite={toggleFavorite}
+										/>
+									),
+								)}
 						</div>
 					</div>
 				</div>

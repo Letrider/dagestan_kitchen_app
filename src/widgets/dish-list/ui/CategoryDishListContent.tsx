@@ -1,6 +1,7 @@
 import { DishItem } from "../../../components/main/dishItem/DishItem";
 import { useDishesByCategory } from "../../../entities/dish";
 import { useDishEngagement } from "../../../features/dish-engagement";
+import { injectMonetizationCard, MonetizationCard, useMonetizationPlacement } from "../../../features/monetization";
 import s from "../../../pages/DishList.module.scss";
 import { useI18nLanguage } from "../../../shared/hooks/use-i18n-language";
 import { categoryTitleMap, i18n } from "../../../shared/i18n/i18n";
@@ -35,6 +36,11 @@ export const CategoryDishListContent = ({ category }: CategoryDishListContentPro
 	const averageRate = dishes.length
 		? (dishes.reduce((sum, dish) => sum + dish.rate, 0) / dishes.length).toFixed(1)
 		: "0.0";
+	const categoryPromoCard = useMonetizationPlacement("category_feed", { categoryTitle });
+	const monetizedDishes = useMemo(
+		() => injectMonetizationCard(dishes, categoryPromoCard, 2),
+		[categoryPromoCard, dishes],
+	);
 
 	return (
 		<div className={s["dish-list"]}>
@@ -65,14 +71,18 @@ export const CategoryDishListContent = ({ category }: CategoryDishListContentPro
 
 			<div className={s["dish-list-items"]}>
 				{dishes.length > 0 ? (
-					dishes.map((dish) => (
-						<DishItem
-							key={dish.id}
-							{...dish}
-							isFavorite={isFavorite(dish.id)}
-							onToggleFavorite={toggleFavorite}
-						/>
-					))
+					monetizedDishes.map((entry) =>
+						entry.type === "promo" ? (
+							<MonetizationCard key={entry.card.id} card={entry.card} />
+						) : (
+							<DishItem
+								key={entry.item.id}
+								{...entry.item}
+								isFavorite={isFavorite(entry.item.id)}
+								onToggleFavorite={toggleFavorite}
+							/>
+						),
+					)
 				) : (
 					<div className={s["empty-state"]}>
 						<div className={s["empty-title"]}>{i18n.noResults}</div>

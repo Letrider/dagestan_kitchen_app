@@ -10,6 +10,7 @@ import { PrismaModule } from './common/prisma.module';
 import { RedisModule } from './common/redis.module';
 import { DishesModule } from './dishes/dishes.module';
 import { FavoritesModule } from './favorites/favorites.module';
+import { MonetizationModule } from './monetization/monetization.module';
 import { PlacesModule } from './places/places.module';
 import { UsersModule } from './users/users.module';
 
@@ -31,6 +32,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     DishesModule,
     FavoritesModule,
+    MonetizationModule,
     PlacesModule,
   ],
   controllers: [AppController],

@@ -2,6 +2,7 @@ import { IonContent, IonPage, useIonRouter } from "@ionic/react";
 import { useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { DishItem } from "../components/main/dishItem/DishItem";
+import { injectMonetizationCard, MonetizationCard, useMonetizationPlacement } from "../features/monetization";
 import { Header } from "../components/main/header/Header";
 import { APP_ROUTES } from "../shared/constants/routes";
 import { useDishes } from "../shared/hooks/api/use-dishes";
@@ -66,6 +67,11 @@ export const FilteredDishes: React.FC = () => {
 	const averageRate = dishes.length
 		? (dishes.reduce((sum, dish) => sum + dish.rate, 0) / dishes.length).toFixed(1)
 		: "0.0";
+	const filteredPromoCard = useMonetizationPlacement("filtered_feed");
+	const monetizedDishes = useMemo(
+		() => injectMonetizationCard(dishes, filteredPromoCard, 2),
+		[dishes, filteredPromoCard],
+	);
 
 	return (
 		<IonPage data-route="/dish-list/filtered">
@@ -103,14 +109,18 @@ export const FilteredDishes: React.FC = () => {
 
 					<div className={s["dish-list-items"]}>
 						{dishes.length > 0 ? (
-							dishes.map((dish) => (
-								<DishItem
-									key={dish.id}
-									{...dish}
-									isFavorite={isFavorite(dish.id)}
-									onToggleFavorite={toggleFavorite}
-								/>
-							))
+							monetizedDishes.map((entry) =>
+								entry.type === "promo" ? (
+									<MonetizationCard key={entry.card.id} card={entry.card} />
+								) : (
+									<DishItem
+										key={entry.item.id}
+										{...entry.item}
+										isFavorite={isFavorite(entry.item.id)}
+										onToggleFavorite={toggleFavorite}
+									/>
+								),
+							)
 						) : (
 							<div className={s["empty-state"]}>
 								<div className={s["empty-title"]}>{i18n.noResults}</div>

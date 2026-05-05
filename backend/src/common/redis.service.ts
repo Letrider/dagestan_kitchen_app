@@ -114,4 +114,45 @@ export class RedisService implements OnModuleDestroy {
 			// Ignore cache invalidation errors.
 		}
 	}
+
+	async increment(key: string, ttlSeconds?: number) {
+		if (!this.client) {
+			return 0;
+		}
+
+		try {
+			const value = await this.client.incr(key);
+
+			if (ttlSeconds && ttlSeconds > 0) {
+				await this.client.expire(key, ttlSeconds);
+			}
+
+			return value;
+		} catch {
+			return 0;
+		}
+	}
+
+	async incrementHashField(
+		key: string,
+		field: string,
+		value = 1,
+		ttlSeconds?: number,
+	) {
+		if (!this.client) {
+			return 0;
+		}
+
+		try {
+			const nextValue = await this.client.hincrby(key, field, value);
+
+			if (ttlSeconds && ttlSeconds > 0) {
+				await this.client.expire(key, ttlSeconds);
+			}
+
+			return nextValue;
+		} catch {
+			return 0;
+		}
+	}
 }
