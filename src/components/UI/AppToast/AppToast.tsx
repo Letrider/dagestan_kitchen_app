@@ -33,6 +33,7 @@ export const AppToast: React.FC<AppToastProps> = ({
 			message={message}
 			duration={duration}
 			position="top"
+			layout="stacked"
 			icon={TOAST_ICON_BY_VARIANT[variant]}
 			cssClass={`${s["toast"]} ${s[variant]}`}
 			buttons={[

@@ -6,8 +6,10 @@ import {
 	fetchAuthorDrafts,
 	type AuthorDraftSummary,
 } from "../../shared/hooks/api/authors";
+import { getAuthoringErrorMessage } from "../../shared/hooks/api/api-error-message";
 import { useAuth } from "../../shared/hooks/use-auth";
 import { i18n } from "../../shared/i18n/i18n";
+import { useNotifications } from "../../shared/ui/notifications";
 
 export const getAuthorStudioStatusLabel = (status: string) => {
 	switch (status) {
@@ -27,10 +29,12 @@ export const getAuthorStudioStatusLabel = (status: string) => {
 export const useAuthorStudioPage = () => {
 	const router = useIonRouter();
 	const { isGuest } = useAuth();
+	const { success, error: showError } = useNotifications();
 	const [drafts, setDrafts] = useState<AuthorDraftSummary[]>([]);
 	const [draftName, setDraftName] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [isCreating, setIsCreating] = useState(false);
+	const [error, setError] = useState("");
 
 	const loadDrafts = useCallback(async () => {
 		if (isGuest) {
@@ -39,8 +43,12 @@ export const useAuthorStudioPage = () => {
 		}
 
 		setIsLoading(true);
+		setError("");
+
 		try {
 			setDrafts(await fetchAuthorDrafts());
+		} catch (loadError) {
+			setError(getAuthoringErrorMessage(loadError, i18n.authorStudioLoadError));
 		} finally {
 			setIsLoading(false);
 		}
@@ -65,6 +73,7 @@ export const useAuthorStudioPage = () => {
 		}
 
 		setIsCreating(true);
+		setError("");
 
 		try {
 			const createdDraft = await createAuthorDraft({
@@ -75,11 +84,14 @@ export const useAuthorStudioPage = () => {
 			});
 			setDrafts((prev) => [createdDraft, ...prev]);
 			setDraftName("");
+			success(i18n.authorStudioCreated);
 			router.push(buildAuthorDraftRoute(createdDraft.id), "forward");
+		} catch (createError) {
+			showError(getAuthoringErrorMessage(createError, i18n.authorStudioCreateError));
 		} finally {
 			setIsCreating(false);
 		}
-	}, [draftName, router]);
+	}, [draftName, router, showError, success]);
 
 	const handleClose = useCallback(() => {
 		router.push(APP_ROUTES.profile, "back", "replace");
@@ -97,6 +109,7 @@ export const useAuthorStudioPage = () => {
 		setDraftName,
 		isLoading,
 		isCreating,
+		error,
 		sortedDrafts,
 		handleCreateDraft,
 		handleClose,

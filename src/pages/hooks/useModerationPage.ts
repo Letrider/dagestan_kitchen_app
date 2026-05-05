@@ -8,8 +8,10 @@ import {
 	type RecipeDraftStatus,
 	type RecipeModerationAction,
 } from "../../shared/hooks/api/authors";
+import { getModerationErrorMessage } from "../../shared/hooks/api/api-error-message";
 import { useAuth } from "../../shared/hooks/use-auth";
 import { i18n } from "../../shared/i18n/i18n";
+import { useNotifications } from "../../shared/ui/notifications";
 
 export type ModerationFilter = Extract<
 	RecipeDraftStatus,
@@ -58,6 +60,7 @@ export const formatModerationDate = (value?: string | null) => {
 export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 	const router = useIonRouter();
 	const { user, isGuest } = useAuth();
+	const { success, error: showError } = useNotifications();
 	const [activeFilter, setActiveFilter] = useState<ModerationFilter>("pending_review");
 	const [queueResponse, setQueueResponse] = useState<ModerationQueueResponse | null>(null);
 	const [selectedDraftId, setSelectedDraftId] = useState<string | null>(null);
@@ -65,7 +68,6 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState("");
-	const [notice, setNotice] = useState("");
 	const [searchInput, setSearchInput] = useState("");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [page, setPage] = useState(1);
@@ -77,6 +79,20 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 		}
 	}, [isGuest, router, user?.canModerate]);
 
+	useEffect(() => {
+		const timeoutId = window.setTimeout(() => {
+			const normalizedQuery = searchInput.trim();
+			if (normalizedQuery !== searchQuery) {
+				setSearchQuery(normalizedQuery);
+				setPage(1);
+			}
+		}, 250);
+
+		return () => {
+			window.clearTimeout(timeoutId);
+		};
+	}, [searchInput, searchQuery]);
+
 	const loadQueue = useCallback(async () => {
 		if (isGuest || !user?.canModerate) {
 			return;
@@ -84,7 +100,6 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 
 		setIsLoading(true);
 		setError("");
-		setNotice("");
 
 		try {
 			const response = await fetchModerationQueue({
@@ -102,8 +117,8 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 
 				return response.items[0]?.id ?? null;
 			});
-		} catch {
-			setError(i18n.moderationLoadError);
+		} catch (loadError) {
+			setError(getModerationErrorMessage(loadError, i18n.moderationLoadError));
 		} finally {
 			setIsLoading(false);
 		}
@@ -150,7 +165,6 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 
 		setIsSubmitting(true);
 		setError("");
-		setNotice("");
 
 		try {
 			const nextDraft = await reviewModerationDraft(selectedDraft.id, {
@@ -183,7 +197,7 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 				return remainingQueue[0]?.id ?? null;
 			});
 			setModeratorComment("");
-			setNotice(
+			success(
 				config.action === "approved"
 					? i18n.moderationApprovedNotice
 					: config.action === "needs_changes"
@@ -193,13 +207,16 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 
 			if (nextDraft.status !== config.action) {
 				setError(i18n.moderationReviewError);
+				showError(i18n.moderationReviewError);
 			}
-		} catch {
-			setError(i18n.moderationReviewError);
+		} catch (reviewError) {
+			const message = getModerationErrorMessage(reviewError, i18n.moderationReviewError);
+			setError(message);
+			showError(message);
 		} finally {
 			setIsSubmitting(false);
 		}
-	}, [canReview, hasPreviousPage, moderatorComment, queue, selectedDraft]);
+	}, [canReview, hasPreviousPage, moderatorComment, queue, selectedDraft, showError, success]);
 
 	const moderationFilters: Array<{ value: ModerationFilter; label: string }> = useMemo(
 		() => [
@@ -229,7 +246,6 @@ export const useModerationPage = (reviewActions: ReviewActionConfig[]) => {
 		isLoading,
 		isSubmitting,
 		error,
-		notice,
 		searchInput,
 		setSearchInput,
 		searchQuery,

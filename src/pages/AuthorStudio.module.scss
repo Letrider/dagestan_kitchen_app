@@ -10,7 +10,8 @@
 .hero,
 .card,
 .draftCard,
-.emptyState {
+.emptyState,
+.errorBox {
   border: vh(1) solid rgba(0, 0, 0, 0.08);
   border-radius: vh(16);
   background: #fff;
@@ -132,4 +133,14 @@
     line-height: 1.45;
     color: rgba(0, 0, 0, 0.62);
   }
+}
+
+.errorBox {
+  padding: vh(12);
+  border-color: rgba(211, 64, 64, 0.22);
+  background: rgba(211, 64, 64, 0.08);
+  color: #b22d2d;
+  font-size: vh(12);
+  font-weight: 700;
+  line-height: 1.45;
 }

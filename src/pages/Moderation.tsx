@@ -50,7 +50,6 @@ export const Moderation = () => {
 		isLoading,
 		isSubmitting,
 		error,
-		notice,
 		searchInput,
 		setSearchInput,
 		searchQuery,
@@ -103,7 +102,6 @@ export const Moderation = () => {
 					</section>
 
 					{error && <div className={s.errorBox}>{error}</div>}
-					{notice && <div className={s.noticeBox}>{notice}</div>}
 
 					<div className={s.layout}>
 						<section className={s.queueColumn}>

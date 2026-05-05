@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { buildApiUrl } from "../../../shared/hooks/api/api-url";
 import { buildAuthHeaders, getStoredAccessToken } from "../../../shared/hooks/api/auth-token";
+import { getGenericApiErrorMessage } from "../../../shared/hooks/api/api-error-message";
+import { requestApi } from "../../../shared/hooks/api/api-client";
 import { useAuth } from "../../../shared/hooks/use-auth";
+import { i18n } from "../../../shared/i18n/i18n";
+import { useNotifications } from "../../../shared/ui/notifications";
 import { ReactionSummary, ReactionType } from "../../../shared/types";
 
 type BackendFavorite = {
@@ -23,6 +26,7 @@ const toReactionSummary = (value: unknown): ReactionSummary => {
 
 export const useDishEngagement = (dishIds: string[] = []) => {
 	const { isGuest, isLoading: isAuthLoading, user } = useAuth();
+	const { success, error: showError } = useNotifications();
 	const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 	const [reactions, setReactions] = useState<Record<string, ReactionType>>({});
 	const [summary, setSummary] = useState<ReactionSummary>({});
@@ -54,22 +58,13 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 					return;
 				}
 
-				const [favoriteRes, reactionRes] = await Promise.all([
-					fetch(buildApiUrl("/api/favorites"), {
-						headers: buildAuthHeaders(token),
-					}),
-					fetch(buildApiUrl("/api/reactions"), {
-						headers: buildAuthHeaders(token),
-					}),
-				]);
-
-				if (!favoriteRes.ok || !reactionRes.ok) {
-					return;
-				}
-
 				const [favoriteData, reactionData] = await Promise.all([
-					favoriteRes.json() as Promise<BackendFavorite[]>,
-					reactionRes.json() as Promise<BackendReaction[]>,
+					requestApi<BackendFavorite[]>("/api/favorites", {
+						headers: buildAuthHeaders(token),
+					}),
+					requestApi<BackendReaction[]>("/api/reactions", {
+						headers: buildAuthHeaders(token),
+					}),
 				]);
 
 				if (Array.isArray(favoriteData)) {
@@ -100,13 +95,9 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 			}
 
 			try {
-				const response = await fetch(buildApiUrl(`/api/reactions/summary?dishIds=${dishIdsKey}`));
-
-				if (!response.ok) {
-					return;
-				}
-
-				const data = toReactionSummary(await response.json());
+				const data = toReactionSummary(
+					await requestApi<ReactionSummary>(`/api/reactions/summary?dishIds=${dishIdsKey}`),
+				);
 				setSummary(data);
 			} catch {
 				setSummary({});
@@ -154,14 +145,15 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 				return false;
 			}
 
-			await fetch(buildApiUrl("/api/favorites/toggle"), {
+			const result = await requestApi<{ active: boolean }>("/api/favorites/toggle", {
 				method: "POST",
 				headers: buildAuthHeaders(token, {
 					"Content-Type": "application/json",
 				}),
 				body: JSON.stringify({ dishId }),
 			});
-		} catch {
+			success(result.active ? i18n.favoritesAddSuccess : i18n.favoritesRemoveSuccess);
+		} catch (toggleError) {
 			setFavoriteIds((prev) => {
 				const next = new Set(prev);
 				if (wasFavorite) {
@@ -171,6 +163,7 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 				}
 				return next;
 			});
+			showError(getGenericApiErrorMessage(toggleError, i18n.favoritesSaveError));
 			return false;
 		}
 
@@ -204,15 +197,21 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 					return false;
 				}
 
-				await fetch(buildApiUrl(`/api/reactions?dishId=${dishId}`), {
-					method: "DELETE",
-					headers: buildAuthHeaders(token),
-				});
-			} catch {
+				await requestApi(
+					`/api/reactions?dishId=${encodeURIComponent(dishId)}`,
+					{
+						method: "DELETE",
+						headers: buildAuthHeaders(token),
+					},
+					{ parseJson: false },
+				);
+				success(i18n.ratingRemoved);
+			} catch (removeError) {
 				setReactions((prev) => ({
 					...prev,
 					[dishId]: current,
 				}));
+				showError(getGenericApiErrorMessage(removeError, i18n.ratingSaveError));
 				return false;
 			}
 
@@ -241,14 +240,15 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 				return false;
 			}
 
-			await fetch(buildApiUrl("/api/reactions"), {
+			await requestApi("/api/reactions", {
 				method: "POST",
 				headers: buildAuthHeaders(token, {
 					"Content-Type": "application/json",
 				}),
 				body: JSON.stringify({ dishId, rating }),
 			});
-		} catch {
+			success(i18n.ratingSaved);
+		} catch (setError) {
 			setReactions((prev) => {
 				const next = { ...prev };
 				if (current) {
@@ -258,6 +258,7 @@ export const useDishEngagement = (dishIds: string[] = []) => {
 				}
 				return next;
 			});
+			showError(getGenericApiErrorMessage(setError, i18n.ratingSaveError));
 			return false;
 		}
 

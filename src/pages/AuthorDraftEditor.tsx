@@ -12,12 +12,14 @@ import {
 	type AuthorDraft,
 	type UpdateAuthorDraftPayload,
 } from "../shared/hooks/api/authors";
+import { getAuthoringErrorMessage } from "../shared/hooks/api/api-error-message";
 import { buildApiUrl } from "../shared/hooks/api/api-url";
 import { useAuth } from "../shared/hooks/use-auth";
 import { useI18nLanguage } from "../shared/hooks/use-i18n-language";
 import { i18n, LanguageNameMap } from "../shared/i18n/i18n";
 import { approvedRecipeCategories, localizeCategoryLabel } from "../shared/utils/dish-localization";
 import { Languages } from "../shared/types";
+import { useNotifications } from "../shared/ui/notifications";
 import s from "./AuthorDraftEditor.module.scss";
 
 type AuthorDraftEditorParams = {
@@ -234,6 +236,7 @@ export const AuthorDraftEditor = () => {
 	const { draftId } = useParams<AuthorDraftEditorParams>();
 	const router = useIonRouter();
 	const { isGuest } = useAuth();
+	const { success, error: showError } = useNotifications();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const [draft, setDraft] = useState<AuthorDraft | null>(null);
 	const [form, setForm] = useState<DraftFormState>(emptyFormState);
@@ -241,7 +244,6 @@ export const AuthorDraftEditor = () => {
 	const [isSaving, setIsSaving] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isUploading, setIsUploading] = useState(false);
-	const [notice, setNotice] = useState("");
 	const [error, setError] = useState("");
 	const [stepToDeleteId, setStepToDeleteId] = useState<string | null>(null);
 	const sizeOptions: Array<{ value: RecipeSize; label: string }> = useMemo(
@@ -275,7 +277,7 @@ export const AuthorDraftEditor = () => {
 				setDraft(item);
 				setForm(toFormState(item));
 			})
-			.catch(() => setError(i18n.authorDraftLoadError))
+			.catch((loadError) => setError(getAuthoringErrorMessage(loadError, i18n.authorDraftLoadError)))
 			.finally(() => setIsLoading(false));
 	}, [draftId, isGuest, router]);
 
@@ -365,14 +367,15 @@ export const AuthorDraftEditor = () => {
 
 		setIsUploading(true);
 		setError("");
-		setNotice("");
 
 		try {
 			const uploaded = await uploadAuthorRecipeImage(file);
 			updateField("imageUrl", uploaded.url);
-			setNotice(i18n.authorDraftImageUploaded);
-		} catch {
-			setError(i18n.authorDraftImageUploadError);
+			success(i18n.authorDraftImageUploaded);
+		} catch (uploadError) {
+			const message = getAuthoringErrorMessage(uploadError, i18n.authorDraftImageUploadError);
+			setError(message);
+			showError(message);
 		} finally {
 			setIsUploading(false);
 			event.target.value = "";
@@ -382,16 +385,17 @@ export const AuthorDraftEditor = () => {
 	const saveDraft = async () => {
 		setIsSaving(true);
 		setError("");
-		setNotice("");
 
 		try {
 			const saved = await updateAuthorDraft(draftId, toPayload(form));
 			setDraft(saved);
 			setForm(toFormState(saved));
-			setNotice(i18n.authorDraftSaved);
+			success(i18n.authorDraftSaved);
 			return saved;
-		} catch {
-			setError(i18n.authorDraftSaveError);
+		} catch (saveError) {
+			const message = getAuthoringErrorMessage(saveError, i18n.authorDraftSaveError);
+			setError(message);
+			showError(message);
 			return null;
 		} finally {
 			setIsSaving(false);
@@ -401,7 +405,6 @@ export const AuthorDraftEditor = () => {
 	const handleSubmit = async () => {
 		setIsSubmitting(true);
 		setError("");
-		setNotice("");
 
 		try {
 			const saved = await saveDraft();
@@ -413,9 +416,11 @@ export const AuthorDraftEditor = () => {
 			const submitted = await submitAuthorDraft(draftId);
 			setDraft(submitted);
 			setForm(toFormState(submitted));
-			setNotice(i18n.authorDraftSubmitted);
-		} catch {
-			setError(i18n.authorDraftSubmitError);
+			success(i18n.authorDraftSubmitted);
+		} catch (submitError) {
+			const message = getAuthoringErrorMessage(submitError, i18n.authorDraftSubmitError);
+			setError(message);
+			showError(message);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -436,7 +441,6 @@ export const AuthorDraftEditor = () => {
 						<div className={s.state}>{i18n.authLoading}</div>
 					) : (
 						<form className={s.form} onSubmit={(event) => event.preventDefault()}>
-							{notice && <div className={s.notice}>{notice}</div>}
 							{error && <div className={s.error}>{error}</div>}
 							{draft?.moderatorComment && (
 								<div className={s.comment}>

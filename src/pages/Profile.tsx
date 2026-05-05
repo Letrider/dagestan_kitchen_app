@@ -12,14 +12,12 @@ export const Profile = () => {
 		settings,
 		stats,
 		isSaving,
-		savedMessageVisible,
 		isLoggingOut,
 		authorProfile,
 		authorDisplayName,
 		authorBio,
 		isAuthorLoading,
 		isAuthorSaving,
-		authorSavedMessageVisible,
 		displayedName,
 		initials,
 		updateField,
@@ -147,10 +145,6 @@ export const Profile = () => {
 									{i18n.profileAuthorOpenModeration}
 								</button>
 							)}
-
-							{authorSavedMessageVisible && (
-								<div className={s["savedMessage"]}>{i18n.profileAuthorSaved}</div>
-							)}
 						</section>
 					)}
 
@@ -223,8 +217,6 @@ export const Profile = () => {
 							{isSaving ? i18n.profileSaving : i18n.profileSave}
 						</button>
 					</div>
-
-					{savedMessageVisible && <div className={s["savedMessage"]}>{i18n.profileSaved}</div>}
 				</div>
 			</IonContent>
 		</IonPage>

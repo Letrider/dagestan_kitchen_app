@@ -3,11 +3,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { RECENT_SEARCHES_KEY, SHOPPING_LIST_KEY } from "../../shared/constants/storage-keys";
 import { APP_ROUTES } from "../../shared/constants/routes";
 import { fetchAuthorProfile, type AuthorProfileResponse, upsertAuthorProfile } from "../../shared/hooks/api/authors";
+import { getAuthoringErrorMessage, getGenericApiErrorMessage } from "../../shared/hooks/api/api-error-message";
 import { useAuth } from "../../shared/hooks/use-auth";
 import { useI18nLanguage } from "../../shared/hooks/use-i18n-language";
 import { I18N_setLanguage, i18n } from "../../shared/i18n/i18n";
 import { changeLanguageInStorage } from "../../shared/i18n/language";
 import { Languages } from "../../shared/types";
+import { useNotifications } from "../../shared/ui/notifications";
 
 const PROFILE_SETTINGS_KEY = "dagestan_profile_settings";
 
@@ -38,20 +40,19 @@ export const useProfilePage = () => {
 	const router = useIonRouter();
 	const currentLanguage = useI18nLanguage();
 	const { user, isGuest, logout } = useAuth();
+	const { success, error } = useNotifications();
 	const [settings, setSettings] = useState<ProfileSettings>(getDefaultProfileSettings(currentLanguage));
 	const [stats, setStats] = useState<ProfileStats>({
 		recentSearchesCount: 0,
 		shoppingItemsCount: 0,
 	});
 	const [isSaving, setIsSaving] = useState(false);
-	const [savedMessageVisible, setSavedMessageVisible] = useState(false);
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const [authorProfile, setAuthorProfile] = useState<AuthorProfileResponse | null>(null);
 	const [authorDisplayName, setAuthorDisplayName] = useState("");
 	const [authorBio, setAuthorBio] = useState("");
 	const [isAuthorLoading, setIsAuthorLoading] = useState(false);
 	const [isAuthorSaving, setIsAuthorSaving] = useState(false);
-	const [authorSavedMessageVisible, setAuthorSavedMessageVisible] = useState(false);
 
 	const loadSettings = useCallback(() => {
 		const raw = localStorage.getItem(PROFILE_SETTINGS_KEY);
@@ -113,12 +114,14 @@ export const useProfilePage = () => {
 		try {
 			const profile = await fetchAuthorProfile();
 			setAuthorProfile(profile);
-			setAuthorDisplayName(profile?.displayName ?? settings.name ?? "");
+			setAuthorDisplayName((currentValue) => profile?.displayName ?? currentValue);
 			setAuthorBio(profile?.bio ?? "");
+		} catch (loadError) {
+			error(getAuthoringErrorMessage(loadError, i18n.profileAuthorLoadError));
 		} finally {
 			setIsAuthorLoading(false);
 		}
-	}, [isGuest, settings.name]);
+	}, [error, isGuest]);
 
 	useEffect(() => {
 		loadSettings();
@@ -131,6 +134,12 @@ export const useProfilePage = () => {
 	useEffect(() => {
 		void loadAuthorProfile();
 	}, [loadAuthorProfile, user?.id]);
+
+	useEffect(() => {
+		if (!authorProfile && !authorDisplayName.trim() && settings.name.trim()) {
+			setAuthorDisplayName(settings.name.trim());
+		}
+	}, [authorDisplayName, authorProfile, settings.name]);
 
 	useIonViewWillEnter(() => {
 		loadSettings();
@@ -155,7 +164,6 @@ export const useProfilePage = () => {
 			...prev,
 			[key]: value,
 		}));
-		setSavedMessageVisible(false);
 	}, []);
 
 	const handleLogout = useCallback(async () => {
@@ -175,31 +183,31 @@ export const useProfilePage = () => {
 			localStorage.setItem(PROFILE_SETTINGS_KEY, JSON.stringify(settings));
 			await changeLanguageInStorage(settings.preferredLanguage);
 			I18N_setLanguage(settings.preferredLanguage);
-			setSavedMessageVisible(true);
+			success(i18n.profileSaved);
+		} catch (saveError) {
+			error(getGenericApiErrorMessage(saveError, i18n.profileSaveError));
 		} finally {
 			setIsSaving(false);
 		}
-	}, [settings]);
+	}, [error, settings, success]);
 
 	const handleReset = useCallback(() => {
 		const resetValue = getDefaultProfileSettings(currentLanguage);
 		setSettings(resetValue);
 		localStorage.setItem(PROFILE_SETTINGS_KEY, JSON.stringify(resetValue));
-		setSavedMessageVisible(false);
 	}, [currentLanguage]);
 
 	const handleAuthorDisplayNameChange = useCallback((value: string) => {
 		setAuthorDisplayName(value);
-		setAuthorSavedMessageVisible(false);
 	}, []);
 
 	const handleAuthorBioChange = useCallback((value: string) => {
 		setAuthorBio(value);
-		setAuthorSavedMessageVisible(false);
 	}, []);
 
 	const handleSaveAuthorProfile = useCallback(async () => {
 		if (!authorDisplayName.trim()) {
+			error(i18n.profileAuthorNameRequired);
 			return;
 		}
 
@@ -213,11 +221,13 @@ export const useProfilePage = () => {
 			setAuthorProfile({ ...savedProfile, drafts: savedProfile.drafts ?? [] });
 			setAuthorDisplayName(savedProfile.displayName);
 			setAuthorBio(savedProfile.bio ?? "");
-			setAuthorSavedMessageVisible(true);
+			success(i18n.profileAuthorSaved);
+		} catch (saveError) {
+			error(getAuthoringErrorMessage(saveError, i18n.profileAuthorSaveError));
 		} finally {
 			setIsAuthorSaving(false);
 		}
-	}, [authorBio, authorDisplayName]);
+	}, [authorBio, authorDisplayName, error, success]);
 
 	const handleClose = useCallback(() => {
 		router.push(APP_ROUTES.home, "back", "replace");
@@ -245,14 +255,12 @@ export const useProfilePage = () => {
 		settings,
 		stats,
 		isSaving,
-		savedMessageVisible,
 		isLoggingOut,
 		authorProfile,
 		authorDisplayName,
 		authorBio,
 		isAuthorLoading,
 		isAuthorSaving,
-		authorSavedMessageVisible,
 		displayedName,
 		initials,
 		updateField,

@@ -1,5 +1,5 @@
 import { buildAuthHeaders, getStoredAccessToken } from "./auth-token";
-import { buildApiUrl } from "./api-url";
+import { isApiError, requestApi } from "./api-client";
 
 export type RecipeDraftStatus =
 	| "draft"
@@ -154,110 +154,73 @@ const getRequiredToken = () => {
 
 export async function fetchAuthorProfile() {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl("/api/authors/me"), {
-		headers: buildAuthHeaders(token),
-	});
 
-	if (response.status === 404) {
-		return null;
+	try {
+		return normalizeAuthorProfile(await requestApi<AuthorProfileResponse>("/api/authors/me", {
+			headers: buildAuthHeaders(token),
+		}));
+	} catch (error) {
+		if (isApiError(error) && error.status === 404) {
+			return null;
+		}
+
+		throw error;
 	}
-
-	if (!response.ok) {
-		throw new Error("Failed to fetch author profile");
-	}
-
-	return normalizeAuthorProfile((await response.json()) as AuthorProfileResponse | null);
 }
 
 export async function upsertAuthorProfile(payload: UpsertAuthorProfilePayload) {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl("/api/authors/profile"), {
+	return normalizeAuthorProfile(await requestApi<AuthorProfileResponse>("/api/authors/profile", {
 		method: "POST",
 		headers: buildAuthHeaders(token, {
 			"Content-Type": "application/json",
 		}),
 		body: JSON.stringify(payload),
-	});
-
-	if (!response.ok) {
-		throw new Error("Failed to save author profile");
-	}
-
-	return normalizeAuthorProfile((await response.json()) as AuthorProfileResponse)!;
+	}))!;
 }
 
 export async function fetchAuthorDrafts() {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl("/api/authors/drafts"), {
+	return requestApi<AuthorDraftSummary[]>("/api/authors/drafts", {
 		headers: buildAuthHeaders(token),
 	});
-
-	if (!response.ok) {
-		throw new Error("Failed to fetch author drafts");
-	}
-
-	return (await response.json()) as AuthorDraftSummary[];
 }
 
 export async function createAuthorDraft(payload: CreateAuthorDraftPayload) {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl("/api/authors/drafts"), {
+	return requestApi<AuthorDraftSummary>("/api/authors/drafts", {
 		method: "POST",
 		headers: buildAuthHeaders(token, {
 			"Content-Type": "application/json",
 		}),
 		body: JSON.stringify(payload),
 	});
-
-	if (!response.ok) {
-		throw new Error("Failed to create author draft");
-	}
-
-	return (await response.json()) as AuthorDraftSummary;
 }
 
 export async function fetchAuthorDraft(draftId: string) {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl(`/api/authors/drafts/${draftId}`), {
+	return requestApi<AuthorDraft>(`/api/authors/drafts/${draftId}`, {
 		headers: buildAuthHeaders(token),
 	});
-
-	if (!response.ok) {
-		throw new Error("Failed to fetch author draft");
-	}
-
-	return (await response.json()) as AuthorDraft;
 }
 
 export async function updateAuthorDraft(draftId: string, payload: UpdateAuthorDraftPayload) {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl(`/api/authors/drafts/${draftId}`), {
+	return requestApi<AuthorDraft>(`/api/authors/drafts/${draftId}`, {
 		method: "PATCH",
 		headers: buildAuthHeaders(token, {
 			"Content-Type": "application/json",
 		}),
 		body: JSON.stringify(payload),
 	});
-
-	if (!response.ok) {
-		throw new Error("Failed to update author draft");
-	}
-
-	return (await response.json()) as AuthorDraft;
 }
 
 export async function submitAuthorDraft(draftId: string) {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl(`/api/authors/drafts/${draftId}/submit`), {
+	return requestApi<AuthorDraft>(`/api/authors/drafts/${draftId}/submit`, {
 		method: "POST",
 		headers: buildAuthHeaders(token),
 	});
-
-	if (!response.ok) {
-		throw new Error("Failed to submit author draft");
-	}
-
-	return (await response.json()) as AuthorDraft;
 }
 
 export async function uploadAuthorRecipeImage(file: File) {
@@ -265,17 +228,11 @@ export async function uploadAuthorRecipeImage(file: File) {
 	const formData = new FormData();
 	formData.append("image", file);
 
-	const response = await fetch(buildApiUrl("/api/authors/uploads/image"), {
+	return requestApi<UploadAuthorImageResponse>("/api/authors/uploads/image", {
 		method: "POST",
 		headers: buildAuthHeaders(token),
 		body: formData,
 	});
-
-	if (!response.ok) {
-		throw new Error("Failed to upload author recipe image");
-	}
-
-	return (await response.json()) as UploadAuthorImageResponse;
 }
 
 export async function fetchModerationQueue({
@@ -295,18 +252,12 @@ export async function fetchModerationQueue({
 		searchParams.set("query", query.trim());
 	}
 
-	const response = await fetch(
-		buildApiUrl(`/api/authors/moderation/queue?${searchParams.toString()}`),
+	return requestApi<ModerationQueueResponse>(
+		`/api/authors/moderation/queue?${searchParams.toString()}`,
 		{
 			headers: buildAuthHeaders(token),
 		},
 	);
-
-	if (!response.ok) {
-		throw new Error("Failed to fetch moderation queue");
-	}
-
-	return (await response.json()) as ModerationQueueResponse;
 }
 
 export async function reviewModerationDraft(
@@ -314,17 +265,11 @@ export async function reviewModerationDraft(
 	payload: ReviewModerationDraftPayload,
 ) {
 	const token = getRequiredToken();
-	const response = await fetch(buildApiUrl(`/api/authors/moderation/${draftId}/review`), {
+	return requestApi<AuthorDraft>(`/api/authors/moderation/${draftId}/review`, {
 		method: "POST",
 		headers: buildAuthHeaders(token, {
 			"Content-Type": "application/json",
 		}),
 		body: JSON.stringify(payload),
 	});
-
-	if (!response.ok) {
-		throw new Error("Failed to review moderation draft");
-	}
-
-	return (await response.json()) as AuthorDraft;
 }

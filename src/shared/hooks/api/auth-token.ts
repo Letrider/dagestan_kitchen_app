@@ -1,4 +1,4 @@
-import { buildApiUrl } from './api-url';
+import { requestApi } from './api-client';
 
 const ACCESS_TOKEN_STORAGE_KEY = 'dagestan_access_token';
 
@@ -112,65 +112,40 @@ export async function getOrCreateAccessToken() {
 		return existing;
 	}
 
-	const response = await fetch(buildApiUrl('/api/auth/guest'), {
+	const data = await requestApi<AuthTokenResponse>('/api/auth/guest', {
 		method: 'POST',
 	});
-
-	if (!response.ok) {
-		throw new Error('Failed to get access token');
-	}
-
-	const data = (await response.json()) as AuthTokenResponse;
 	return saveAccessTokenFromResponse(data);
 }
 
 export async function loginWithEmail(email: string, password: string) {
-	const response = await fetch(buildApiUrl('/api/auth/login'), {
+	const data = await requestApi<AuthTokenResponse>('/api/auth/login', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
 		},
 		body: JSON.stringify({ email, password }),
 	});
-
-	if (!response.ok) {
-		throw new Error('Failed to login');
-	}
-
-	const data = (await response.json()) as AuthTokenResponse;
 	const token = saveAccessTokenFromResponse(data);
 	return token;
 }
 
 export async function registerWithEmail(email: string, password: string) {
-	const response = await fetch(buildApiUrl('/api/auth/register'), {
+	const data = await requestApi<AuthTokenResponse>('/api/auth/register', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
 		},
 		body: JSON.stringify({ email, password }),
 	});
-
-	if (!response.ok) {
-		throw new Error('Failed to register');
-	}
-
-	const data = (await response.json()) as AuthTokenResponse;
 	const token = saveAccessTokenFromResponse(data);
 	return token;
 }
 
 export async function fetchCurrentUser(accessToken: string) {
-	const response = await fetch(buildApiUrl('/api/auth/me'), {
+	return requestApi<AuthSessionUser>('/api/auth/me', {
 		headers: buildAuthHeaders(accessToken),
 	});
-
-	if (!response.ok) {
-		throw new Error('Failed to fetch current user');
-	}
-
-	const data = (await response.json()) as AuthSessionUser;
-	return data;
 }
 
 export function buildAuthHeaders(accessToken: string, extraHeaders?: HeadersInit) {

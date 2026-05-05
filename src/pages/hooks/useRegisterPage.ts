@@ -1,6 +1,7 @@
 import { useIonRouter } from "@ionic/react";
 import { useCallback, useState, type FormEvent } from "react";
 import { APP_ROUTES } from "../../shared/constants/routes";
+import { getAuthErrorMessage } from "../../shared/hooks/api/api-error-message";
 import { useAuth } from "../../shared/hooks/use-auth";
 import { i18n } from "../../shared/i18n/i18n";
 
@@ -31,8 +32,8 @@ export const useRegisterPage = () => {
 		try {
 			await register(email.trim(), password);
 			router.push(APP_ROUTES.profile, "root", "replace");
-		} catch {
-			setError(i18n.authErrorCommon);
+		} catch (error) {
+			setError(getAuthErrorMessage(error));
 		} finally {
 			setIsSubmitting(false);
 		}

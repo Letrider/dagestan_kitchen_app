@@ -10,6 +10,7 @@ export const AuthorStudio = () => {
 		setDraftName,
 		isLoading,
 		isCreating,
+		error,
 		sortedDrafts,
 		handleCreateDraft,
 		handleClose,
@@ -45,6 +46,8 @@ export const AuthorStudio = () => {
 							{isCreating ? i18n.authLoading : i18n.authorStudioCreateDraft}
 						</button>
 					</section>
+
+					{error && <div className={s.errorBox}>{error}</div>}
 
 					<section className={s.drafts}>
 						{!isLoading && sortedDrafts.length === 0 && (
