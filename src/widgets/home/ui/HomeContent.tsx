@@ -1,5 +1,10 @@
 import { DishItem, DishItemSkeleton, Search } from "@/components/main";
-import { injectMonetizationCard, MonetizationCard, useMonetizationPlacement } from "@/features/monetization";
+import {
+	injectMonetizationCard,
+	MonetizationCard,
+	useMonetizationPlacement,
+	YandexInlineBannerSlot,
+} from "@/features/monetization";
 import s from "@/pages/Home.module.scss";
 import { i18n } from "@/shared/i18n/i18n";
 import { AuthRequiredModal } from "@/shared/ui/AuthRequiredModal";
@@ -99,14 +104,24 @@ export const HomeContent: React.FC<HomeContentData> = ({
 							{isLoading
 								? monetizedSkeletonFeed.map((entry) =>
 									entry.type === "promo" ? (
-										<MonetizationCard key={entry.card.id} card={entry.card} />
+										<YandexInlineBannerSlot
+											key={entry.card.id}
+											slotId="home-feed-inline-banner"
+											placementId="home_feed"
+											fallbackCard={entry.card}
+										/>
 									) : (
 										<DishItemSkeleton key={`dish-skeleton-${entry.item}`} />
 									),
 								)
 								: monetizedFeedDishes.map((entry) =>
 									entry.type === "promo" ? (
-										<MonetizationCard key={entry.card.id} card={entry.card} />
+										<YandexInlineBannerSlot
+											key={entry.card.id}
+											slotId="home-feed-inline-banner"
+											placementId="home_feed"
+											fallbackCard={entry.card}
+										/>
 									) : (
 										<DishItem
 											key={entry.item.id}

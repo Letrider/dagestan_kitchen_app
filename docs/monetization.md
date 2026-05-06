@@ -11,6 +11,7 @@ The frontend now has reusable native ad / sponsor slots that can later be filled
 Implemented placements:
 
 - Home feed: inline slot after the second card in the main dish list
+- Home feed Yandex banner: adaptive inline banner can replace the native sponsor card on iOS
 - Tourist block: inline slot after the second `must try` card
 - Category list: full-width sponsor card inside the category feed
 - Filtered dishes: full-width sponsor card inside filtered results
@@ -28,6 +29,7 @@ Implemented infrastructure:
 - backend admin campaign endpoints
 - Redis-backed counters for placement performance
 - iOS-first Yandex App Open Ads scaffold for Capacitor
+- iOS-first Yandex adaptive inline banner scaffold for the home feed
 - persistent Prisma-backed monetization campaigns with priority and schedule
 
 Intentional no-ad zones:
@@ -61,7 +63,7 @@ Best placements for direct sales:
 
 Recommended split:
 
-- native / feed placements: Yandex native ads or Adfox direct placements
+- native / feed placements: Yandex adaptive inline banner, Yandex native ads, or Adfox direct placements
 - app open: Yandex App Open Ads
 - fallback fill: Yandex Advertising Network / Mediation
 
@@ -164,6 +166,7 @@ Track:
 ## Environment flags
 
 - Frontend: `VITE_MONETIZATION_ENABLED`, `VITE_MONETIZATION_REMOTE_ENABLED`, `VITE_MONETIZATION_TRACKING_ENABLED`
+- Frontend Yandex home banner: `VITE_YANDEX_HOME_FEED_BANNER_ENABLED`, `VITE_YANDEX_HOME_FEED_BANNER_AD_UNIT_ID`, `VITE_YANDEX_HOME_FEED_BANNER_TEST_MODE`, `VITE_YANDEX_HOME_FEED_BANNER_MAX_HEIGHT`
 - Frontend Yandex App Open: `VITE_YANDEX_APP_OPEN_ENABLED`, `VITE_YANDEX_APP_OPEN_AD_UNIT_ID`, `VITE_YANDEX_APP_OPEN_TEST_MODE`, `VITE_YANDEX_APP_OPEN_DEBUG`, `VITE_YANDEX_APP_OPEN_MIN_INTERVAL_SECONDS`
 - Backend: `MONETIZATION_ENABLED`
 - Backend admin access: `ADMIN_EMAILS`

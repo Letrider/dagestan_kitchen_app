@@ -13,6 +13,7 @@ export type MonetizationCampaignType =
 	| "house"
 	| "direct"
 	| "adfox"
+	| "yandex-banner"
 	| "yandex-native"
 	| "yandex-app-open";
 

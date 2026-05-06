@@ -1,0 +1,89 @@
+@use "../../../shared/styles/functions" as *;
+
+.slot {
+	width: 100%;
+	position: relative;
+	border-radius: vh(18);
+	overflow: hidden;
+}
+
+.slotPlaceholder {
+	min-height: vh(132);
+	padding: vh(14);
+	border: vh(1) dashed rgba(0, 0, 0, 0.16);
+	border-radius: vh(18);
+	background:
+		linear-gradient(135deg, rgba(238, 243, 255, 0.98) 0%, rgba(226, 236, 255, 0.96) 100%),
+		repeating-linear-gradient(
+			135deg,
+			rgba(255, 255, 255, 0.18) 0,
+			rgba(255, 255, 255, 0.18) vh(10),
+			rgba(255, 255, 255, 0.28) vh(10),
+			rgba(255, 255, 255, 0.28) vh(20)
+		);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: vh(10);
+	color: rgba(17, 19, 25, 0.8);
+}
+
+.slotBadges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: vh(6);
+}
+
+.slotBadge,
+.slotSponsor {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: vh(24);
+	padding: 0 vh(10);
+	border-radius: vh(999);
+	font-size: vh(10);
+	font-weight: 900;
+	letter-spacing: 0.02em;
+}
+
+.slotBadge {
+	background: rgba(17, 19, 25, 0.88);
+	color: #fff;
+	text-transform: uppercase;
+}
+
+.slotSponsor {
+	background: rgba(255, 255, 255, 0.72);
+	border: vh(1) solid rgba(17, 19, 25, 0.08);
+}
+
+.slotCopy {
+	display: flex;
+	flex-direction: column;
+	gap: vh(6);
+
+	h3,
+	p {
+		margin: 0;
+	}
+
+	h3 {
+		font-size: vh(16);
+		font-weight: 900;
+	}
+
+	p {
+		font-size: vh(12);
+		line-height: 1.45;
+		color: rgba(17, 19, 25, 0.68);
+	}
+}
+
+.slotHint {
+	font-size: vh(10);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: rgba(17, 19, 25, 0.54);
+}

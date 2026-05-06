@@ -13,6 +13,7 @@ export const MONETIZATION_CAMPAIGN_TYPES = [
   'house',
   'direct',
   'adfox',
+  'yandex-banner',
   'yandex-native',
   'yandex-app-open',
 ] as const;
