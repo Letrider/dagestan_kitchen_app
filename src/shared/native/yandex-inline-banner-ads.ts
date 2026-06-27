@@ -25,7 +25,7 @@ type YandexInlineBannerAdsPlugin = {
 	) => Promise<{ remove: () => Promise<void> }>;
 };
 
-const NativeYandexInlineBannerAds = registerPlugin<YandexInlineBannerAdsPlugin>("YandexAppOpenAds");
+const NativeYandexInlineBannerAds = registerPlugin<YandexInlineBannerAdsPlugin>("YandexInlineBannerAds");
 
 const isNativeIos = () => Capacitor.getPlatform() === "ios";
 
@@ -38,8 +38,7 @@ export const YandexInlineBannerAds = {
 		try {
 			const result = await NativeYandexInlineBannerAds.isAvailable();
 			return result.available;
-		} catch (error) {
-			console.warn("[YandexInlineBannerAds] Availability check failed", error);
+		} catch {
 			return false;
 		}
 	},
@@ -52,8 +51,7 @@ export const YandexInlineBannerAds = {
 		try {
 			const result = await NativeYandexInlineBannerAds.upsertInlineBanner(options);
 			return result.mounted;
-		} catch (error) {
-			console.warn("[YandexInlineBannerAds] Upsert failed", error);
+		} catch {
 			return false;
 		}
 	},
@@ -66,8 +64,7 @@ export const YandexInlineBannerAds = {
 		try {
 			const result = await NativeYandexInlineBannerAds.removeInlineBanner({ slotId });
 			return result.removed;
-		} catch (error) {
-			console.warn("[YandexInlineBannerAds] Remove failed", error);
+		} catch {
 			return false;
 		}
 	},

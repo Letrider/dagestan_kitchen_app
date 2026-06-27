@@ -1,22 +1,15 @@
 import { useIonRouter } from '@ionic/react';
-import { useDishModal } from './use-dish-modal';
 
 export const useNavigateDish = () => {
 	const router = useIonRouter();
-	const { isOpen, openDishModal, closeDishModal } = useDishModal();
 
 	const openDish = (dishId: string) => {
-		openDishModal(dishId);
+		router.push(`/dish/${encodeURIComponent(dishId)}`, 'forward');
 	};
 
 	const goBack = (fallbackRoute = '/home', forceFallback = false) => {
-		if (isOpen) {
-			closeDishModal();
-			return;
-		}
-
 		if (forceFallback) {
-			router.push(fallbackRoute, 'back', 'replace');
+			router.push(fallbackRoute, 'root', 'replace');
 			return;
 		}
 

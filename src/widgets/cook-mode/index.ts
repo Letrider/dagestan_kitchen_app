@@ -1,2 +1,2 @@
 export { useCookModeData, useCookModeLiveActivity, useCookModeStepAlerts, useCookModeWakeLock } from "./hooks";
-export { CookModeCompletionOverlay, CookModeContent, CookModeLoading } from "./ui";
+export { CookModeCompletionOverlay, CookModeContent, CookModeExitDialog, CookModeLoading } from "./ui";

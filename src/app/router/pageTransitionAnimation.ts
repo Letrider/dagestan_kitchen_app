@@ -286,7 +286,22 @@ export const pageTransitionAnimation = (_baseEl: HTMLElement, opts?: any) => {
 	const isBack = direction === "back";
 	const preset = getRoutePreset(isBack ? leavingRoute : enteringRoute);
 
-	const rootAnimation = createAnimation().duration(0);
+	const rootAnimation = createAnimation().fill("both");
+
+	if (enteringEl) {
+		rootAnimation
+			.addElement(enteringEl)
+			.beforeRemoveClass("ion-page-invisible");
+	}
+
+	rootAnimation.onFinish((currentStep) => {
+		if (currentStep !== 1 || !leavingEl || leavingEl === enteringEl) {
+			return;
+		}
+
+		leavingEl.classList.add("ion-page-hidden");
+		leavingEl.setAttribute("aria-hidden", "true");
+	});
 
 	return buildPresetAnimation(rootAnimation, preset, isBack, enteringEl, leavingEl);
 };

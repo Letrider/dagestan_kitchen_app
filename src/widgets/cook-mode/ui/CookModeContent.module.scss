@@ -263,6 +263,87 @@
 	backdrop-filter: blur(vh(4));
 }
 
+.exitOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 40000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding:
+		calc(env(safe-area-inset-top, 0px) + vh(20))
+		vh(20)
+		calc(env(safe-area-inset-bottom, 0px) + vh(20));
+	background: rgba(16, 15, 14, 0.56);
+	backdrop-filter: blur(vh(5));
+}
+
+.exitCard {
+	width: min(100%, vh(350));
+	display: flex;
+	flex-direction: column;
+	gap: vh(13);
+	padding: vh(20);
+	border: vh(1) solid #000;
+	border-radius: vh(18);
+	background: #fff;
+	box-shadow: vh(8) vh(8) 0 rgba(0, 0, 0, 0.26);
+	color: #282828;
+
+	h2 {
+		margin: 0;
+		font-size: vh(22);
+		line-height: 1.15;
+		font-weight: 900;
+	}
+
+	p {
+		margin: 0;
+		font-size: vh(14);
+		line-height: 1.45;
+		font-weight: 600;
+		color: rgba(40, 40, 40, 0.72);
+	}
+}
+
+.exitBadge {
+	width: fit-content;
+	padding: vh(6) vh(10);
+	border-radius: vh(999);
+	background: rgba(255, 115, 74, 0.14);
+	color: #d84b22;
+	font-size: vh(12);
+	font-weight: 900;
+}
+
+.exitActions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: vh(9);
+	margin-top: vh(3);
+
+	button {
+		min-height: vh(48);
+		padding: vh(10);
+		border: vh(1) solid #000;
+		border-radius: vh(8);
+		font-size: vh(13);
+		font-weight: 900;
+		touch-action: manipulation;
+	}
+}
+
+.exitCancel {
+	background: #fff;
+	color: #282828;
+}
+
+.exitConfirm {
+	background: #FF734A;
+	color: #fff;
+	box-shadow: 0 vh(3) 0 rgba(0, 0, 0, 0.2);
+}
+
 .completionCard {
 	width: min(100%, vh(340));
 	display: flex;

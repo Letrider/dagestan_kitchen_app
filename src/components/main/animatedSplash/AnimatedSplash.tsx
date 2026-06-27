@@ -2,6 +2,7 @@ import { Preferences } from "@capacitor/preferences";
 import { IonApp } from "@ionic/react";
 import React, { useEffect, useState } from "react";
 import LottieImport from "lottie-react";
+import { DISH_LOAD_FALLBACK_EVENT } from "../../../entities/dish";
 import Router from "../../../router";
 import { ONBOARDING_SEEN_KEY } from "../../../shared/constants/storage-keys";
 import animationData from "../../../shared/data/logoLottie.json";
@@ -31,7 +32,7 @@ const AnimatedSplashContent: React.FC = () => {
 	const [showSplash, setShowSplash] = useState(true);
 	const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 	const { shouldShowConnectionToast } = useServerHealth();
-	const { error } = useNotifications();
+	const { error, info } = useNotifications();
 	useYandexAppOpenAds({ canShow: !showSplash && showOnboarding === false });
 
 	useEffect(() => {
@@ -60,6 +61,31 @@ const AnimatedSplashContent: React.FC = () => {
 			error(i18n.connectionLostMessage, i18n.connectionLostTitle);
 		}
 	}, [error, shouldShowConnectionToast]);
+
+	useEffect(() => {
+		let lastNotificationAt = 0;
+
+		const handleDishFallback = (event: Event) => {
+			const now = Date.now();
+
+			if (now - lastNotificationAt < 2500) {
+				return;
+			}
+
+			lastNotificationAt = now;
+			const usedCache = (event as CustomEvent<{ usedCache?: boolean }>).detail?.usedCache;
+
+			if (usedCache) {
+				info(i18n.offlineDishesMessage, i18n.offlineDishesTitle);
+				return;
+			}
+
+			error(i18n.commonErrorNetwork, i18n.connectionLostTitle);
+		};
+
+		window.addEventListener(DISH_LOAD_FALLBACK_EVENT, handleDishFallback);
+		return () => window.removeEventListener(DISH_LOAD_FALLBACK_EVENT, handleDishFallback);
+	}, [error, info]);
 
 	return (
 		<>

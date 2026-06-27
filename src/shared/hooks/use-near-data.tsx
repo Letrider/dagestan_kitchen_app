@@ -81,8 +81,7 @@ export const useNearData = ({ dishSize, persons, dishId, enabled = true }: UseNe
 						note: `${i18n.priceLabel}: ${nearest.taxiPrice}₽`,
 					},
 				]);
-			} catch (e) {
-				console.warn("Ошибка получения nearData:", e);
+			} catch {
 				setNearbyPlaces([]);
 				setUserCoords(DEFAULT_MAKHACHKALA_COORDS);
 				setRestaurantCoords(null);

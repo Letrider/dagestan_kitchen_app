@@ -70,10 +70,12 @@ pod install
 The project is prepared for adding:
 
 ```ruby
-pod 'YandexMobileAds', '8.0.0'
+pod 'YandexMobileAds', '7.18.1'
 ```
 
 If the pod is not installed yet, the plugin stays in no-op mode due to `#if canImport(YandexMobileAds)`.
+
+If Xcode reports a Swift compiler mismatch for `YandexMobileAds 8.0.0`, use `7.18.1` with Xcode 16.4 / Swift 6.1.x. The current Yandex iOS quick start shows `pod 'YandexMobileAds', '7.18.1'` and requires `Xcode 16.1+`.
 
 ## Recommended first ad unit
 

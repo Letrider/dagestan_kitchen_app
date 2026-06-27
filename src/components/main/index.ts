@@ -3,7 +3,6 @@ export * from './dishDetails/DishDetailsContent';
 export * from './dishDetails/DishDetailsSkeleton';
 export * from './dishItem/DishItem';
 export * from './dishItem/DishItemSkeleton';
-export * from './dishModal/DishModalHost';
 export * from './header/Header';
 export * from './map/Map';
 export * from './search/Search';

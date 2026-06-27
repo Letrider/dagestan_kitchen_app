@@ -1,6 +1,50 @@
 import { buildApiUrl } from "../../../shared/hooks/api/api-url";
 import { Dish, DishFilters } from "../model/dish";
-import { enrichDishWithMetadata } from "../model/dish-metadata";
+import { applyDishFilters, enrichDishWithMetadata } from "../model/dish-metadata";
+
+const DISH_CACHE_VERSION = "v1";
+const DISH_CACHE_PREFIX = `dagestan_dishes_${DISH_CACHE_VERSION}`;
+export const DISH_LOAD_FALLBACK_EVENT = "dagestan:dish-load-fallback";
+
+const emitDishLoadFallback = (usedCache: boolean) => {
+	window.dispatchEvent(
+		new CustomEvent(DISH_LOAD_FALLBACK_EVENT, {
+			detail: { usedCache },
+		}),
+	);
+};
+
+const getDishCacheKey = (language: string) => `${DISH_CACHE_PREFIX}_${language}`;
+
+const readCachedDishes = (language: string): Dish[] => {
+	try {
+		const value = localStorage.getItem(getDishCacheKey(language));
+		const parsed = value ? JSON.parse(value) : null;
+		return Array.isArray(parsed?.dishes) ? parsed.dishes : [];
+	} catch {
+		return [];
+	}
+};
+
+const cacheDishes = (dishes: Dish[], language: string) => {
+	try {
+		const cachedById = new Map(readCachedDishes(language).map((dish) => [dish.id, dish]));
+
+		dishes.forEach((dish) => {
+			cachedById.set(dish.id, dish);
+		});
+
+		localStorage.setItem(
+			getDishCacheKey(language),
+			JSON.stringify({
+				updatedAt: new Date().toISOString(),
+				dishes: Array.from(cachedById.values()),
+			}),
+		);
+	} catch {
+		// use toast hook to show error message
+	}
+};
 
 const normalizeDish = (dish: Dish): Dish => {
 	return {
@@ -62,56 +106,101 @@ const buildDishQueryParams = (filters?: DishFilters, baseParams?: Record<string,
 };
 
 export const fetchDishes = async (filters?: DishFilters, language = "ru"): Promise<Dish[]> => {
-	const queryString = buildDishQueryParams(filters, { lang: language }).toString();
-	const response = await fetch(buildApiUrl(`/api/dishes${queryString ? `?${queryString}` : ""}`));
+	try {
+		const queryString = buildDishQueryParams(filters, { lang: language }).toString();
+		const response = await fetch(buildApiUrl(`/api/dishes${queryString ? `?${queryString}` : ""}`));
 
-	if (!response.ok) {
-		throw new Error(`Failed to fetch dishes: ${response.status}`);
+		if (!response.ok) {
+			throw new Error(`Failed to fetch dishes: ${response.status}`);
+		}
+
+		const data = (await response.json()) as Dish[];
+		const dishes = data.map((dish) => enrichDishWithMetadata(normalizeDish(dish)));
+		cacheDishes(dishes, language);
+		return dishes;
+	} catch (error) {
+		const cachedDishes = readCachedDishes(language);
+
+		if (cachedDishes.length > 0) {
+			emitDishLoadFallback(true);
+			return applyDishFilters(cachedDishes, filters);
+		}
+
+		emitDishLoadFallback(false);
+		throw error;
 	}
-
-	const data = (await response.json()) as Dish[];
-	return data.map(enrichDishWithMetadata);
 };
 
 export const fetchDishesByCategory = async (category: string, filters?: DishFilters, language = "ru"): Promise<Dish[]> => {
-	const queryString = buildDishQueryParams(filters, { category, lang: language }).toString();
-	const response = await fetch(buildApiUrl(`/api/dishes?${queryString}`));
+	try {
+		const queryString = buildDishQueryParams(filters, { category, lang: language }).toString();
+		const response = await fetch(buildApiUrl(`/api/dishes?${queryString}`));
 
-	if (!response.ok) {
-		throw new Error(`Failed to fetch dishes by category: ${response.status}`);
-	}
+		if (!response.ok) {
+			throw new Error(`Failed to fetch dishes by category: ${response.status}`);
+		}
 
-	const data = (await response.json()) as Dish[];
+		const data = (await response.json()) as Dish[];
 
-	if (data.length > 0) {
-		return data.map(enrichDishWithMetadata);
-	}
+		if (data.length > 0) {
+			const dishes = data.map((dish) => enrichDishWithMetadata(normalizeDish(dish)));
+			cacheDishes(dishes, language);
+			return dishes;
+		}
 
-	const fallbackQuery = buildDishQueryParams(filters, { lang: language }).toString();
-	const fallbackResponse = await fetch(
-		buildApiUrl(`/api/dishes${fallbackQuery ? `?${fallbackQuery}` : ""}`),
-	);
-
-	if (!fallbackResponse.ok) {
-		throw new Error(
-			`Failed to fetch fallback dishes by category: ${fallbackResponse.status}`,
+		const fallbackQuery = buildDishQueryParams(filters, { lang: language }).toString();
+		const fallbackResponse = await fetch(
+			buildApiUrl(`/api/dishes${fallbackQuery ? `?${fallbackQuery}` : ""}`),
 		);
-	}
 
-	const fallbackData = (await fallbackResponse.json()) as Dish[];
-	return fallbackData
-		.filter((dish) => matchesCategoryAlias(dish, category))
-		.map(enrichDishWithMetadata);
+		if (!fallbackResponse.ok) {
+			throw new Error(
+				`Failed to fetch fallback dishes by category: ${fallbackResponse.status}`,
+			);
+		}
+
+		const fallbackData = (await fallbackResponse.json()) as Dish[];
+		const dishes = fallbackData
+			.filter((dish) => matchesCategoryAlias(dish, category))
+			.map((dish) => enrichDishWithMetadata(normalizeDish(dish)));
+		cacheDishes(dishes, language);
+		return dishes;
+	} catch (error) {
+		const cachedDishes = applyDishFilters(readCachedDishes(language), filters)
+			.filter((dish) => matchesCategoryAlias(dish, category));
+
+		if (cachedDishes.length > 0) {
+			emitDishLoadFallback(true);
+			return cachedDishes;
+		}
+
+		emitDishLoadFallback(false);
+		throw error;
+	}
 };
 
 export const fetchDishById = async (dishId: string, language = "ru"): Promise<Dish> => {
-	const queryString = new URLSearchParams({ lang: language }).toString();
-	const response = await fetch(buildApiUrl(`/api/dishes/${encodeURIComponent(dishId)}?${queryString}`));
+	try {
+		const queryString = new URLSearchParams({ lang: language }).toString();
+		const response = await fetch(buildApiUrl(`/api/dishes/${encodeURIComponent(dishId)}?${queryString}`));
 
-	if (!response.ok) {
-		throw new Error(`Failed to fetch dish: ${response.status}`);
+		if (!response.ok) {
+			throw new Error(`Failed to fetch dish: ${response.status}`);
+		}
+
+		const data = (await response.json()) as Dish;
+		const dish = enrichDishWithMetadata(normalizeDish(data));
+		cacheDishes([dish], language);
+		return dish;
+	} catch (error) {
+		const cachedDish = readCachedDishes(language).find((dish) => dish.id === dishId);
+
+		if (cachedDish) {
+			emitDishLoadFallback(true);
+			return cachedDish;
+		}
+
+		emitDishLoadFallback(false);
+		throw error;
 	}
-
-	const data = (await response.json()) as Dish;
-	return enrichDishWithMetadata(normalizeDish(data));
 };

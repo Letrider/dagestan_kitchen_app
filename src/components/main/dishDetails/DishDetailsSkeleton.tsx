@@ -4,22 +4,16 @@ import { CloseIcon } from "../../icons/CloseIcon/CloseIcon";
 
 type DishDetailsSkeletonProps = {
 	onClose?: () => void;
-	isSheet?: boolean;
 };
 
-export const DishDetailsSkeleton = ({
-	onClose,
-	isSheet = false,
-}: DishDetailsSkeletonProps) => {
+export const DishDetailsSkeleton = ({ onClose }: DishDetailsSkeletonProps) => {
 	return (
 		<>
-			{!isSheet && (
-				<header className={s.dishHeader}>
-					<CircleButton size="sm" onClick={onClose}>
-						<CloseIcon width={16} height={16} />
-					</CircleButton>
-				</header>
-			)}
+			<header className={s.dishHeader}>
+				<CircleButton size="sm" onClick={onClose}>
+					<CloseIcon width={16} height={16} />
+				</CircleButton>
+			</header>
 			<div className={s.body}>
 				<div className={s.skeletonChips}>
 					<div className={`${s.skeletonBlock} ${s.skeletonChip}`} />

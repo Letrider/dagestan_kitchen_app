@@ -1,18 +1,28 @@
 import { useIonRouter } from "@ionic/react";
-import { useDishModal } from "../../../../shared/hooks/use-dish-modal";
+import { useLocation } from "react-router-dom";
 
 export const useDishRecipeNavigation = () => {
 	const router = useIonRouter();
-	const { closeDishModal } = useDishModal();
+	const location = useLocation();
 
 	const openAuthPage = (path: '/login' | '/register') => {
-		closeDishModal();
 		router.push(path, 'forward');
 	};
 
 	const openCookMode = (dishId: string) => {
-		closeDishModal();
-		router.push(`/dish/${encodeURIComponent(dishId)}/cook`, 'forward');
+		const isExternalEntry = new URLSearchParams(location.search).get("entry") === "deeplink";
+		const query = new URLSearchParams();
+
+		if (isExternalEntry) {
+			query.set("entry", "deeplink");
+		} else {
+			query.set("returnTo", `${location.pathname}${location.search}`);
+		}
+
+		router.push(
+			`/dish/${encodeURIComponent(dishId)}/cook?${query.toString()}`,
+			'forward',
+		);
 	};
 
 	return {

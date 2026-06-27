@@ -1,7 +1,9 @@
 .goBackButton {
+	appearance: none;
 	display: flex;
 	justify-content: center;
 	align-items: center;
+	padding: 0;
 
 	min-width: vw(60);
 	min-height: vw(60);
@@ -10,4 +12,6 @@
 
 	background-color: #FF734A;
   	border-radius: vw(100);
+	cursor: pointer;
+	pointer-events: auto;
 }

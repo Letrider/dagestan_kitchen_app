@@ -15,7 +15,7 @@ const bannerTestMode = import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_TEST_MODE ==
 const configuredBannerAdUnitId = String(
 	import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_AD_UNIT_ID ?? "",
 ).trim();
-const bannerAdUnitId = configuredBannerAdUnitId || (bannerTestMode ? "demo-banner-yandex" : "");
+const bannerAdUnitId = bannerTestMode ? "demo-banner-yandex" : configuredBannerAdUnitId;
 const configuredBannerMaxHeight = Number(
 	import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_MAX_HEIGHT ?? "180",
 );
@@ -35,6 +35,7 @@ export const YandexInlineBannerSlot = ({
 	const [isSupported, setIsSupported] = useState<boolean | null>(null);
 	const [hasFailed, setHasFailed] = useState(false);
 	const [hasLoaded, setHasLoaded] = useState(false);
+	const [failureReason, setFailureReason] = useState<string | null>(null);
 
 	const shouldUseNativeBanner = useMemo(
 		() => bannerEnabled && Boolean(bannerAdUnitId) && isSupported !== false && !hasFailed,
@@ -77,6 +78,7 @@ export const YandexInlineBannerSlot = ({
 				return;
 			}
 
+			setFailureReason(null);
 			setHasLoaded(true);
 		});
 
@@ -91,11 +93,13 @@ export const YandexInlineBannerSlot = ({
 
 		const failListenerPromise = YandexInlineBannerAds.addListener?.(
 			"inlineBannerDidFailLoading",
-			({ slotId: eventSlotId }) => {
+			({ slotId: eventSlotId, errorMessage }) => {
 				if (eventSlotId !== slotId || isCancelled) {
 					return;
 				}
 
+				const message = errorMessage?.trim() || "Unknown Yandex banner loading error";
+				setFailureReason(message);
 				setHasFailed(true);
 				void YandexInlineBannerAds.remove(slotId);
 			},
@@ -172,6 +176,14 @@ export const YandexInlineBannerSlot = ({
 				width: Math.max(1, rect.width),
 				maxHeight: Math.max(rect.height, bannerMaxHeight),
 				hidden: isOutsideViewport || rect.width < 10 || rect.height < 10,
+			}).then((mounted) => {
+				if (mounted) {
+					return;
+				}
+
+				setFailureReason("Inline banner could not be mounted on the native host view.");
+				setHasFailed(true);
+				void YandexInlineBannerAds.remove(slotId);
 			});
 		};
 
@@ -238,6 +250,7 @@ export const YandexInlineBannerSlot = ({
 							? "Нативный inline banner встроен между карточками и не перекрывает основной контент."
 							: "Блок зарезервирован под ненавязчивую рекламу между блюдами на главной."}
 					</p>
+					{failureReason ? <p>{failureReason}</p> : null}
 				</div>
 				<span className={s.slotHint}>{bannerAdUnitId}</span>
 			</div>

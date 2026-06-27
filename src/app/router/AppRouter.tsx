@@ -3,7 +3,7 @@ import { IonRouterOutlet, useIonRouter } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { useEffect } from "react";
 import { Route } from "react-router-dom";
-import { DishModalHost, SideMenu } from "../../components/main";
+import { SideMenu } from "../../components/main";
 import {
 	ChooseLanguage,
 	AuthorDraftEditor,
@@ -120,7 +120,6 @@ const AppRouter = () => {
 					<InitialRoute />
 				</Route>
 			</IonRouterOutlet>
-			<DishModalHost />
 		</IonReactRouter>
 	);
 };

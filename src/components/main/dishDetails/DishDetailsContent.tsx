@@ -1,7 +1,7 @@
 import s from "@/pages/Dish.module.scss";
 import { MonetizationCard, useMonetizationPlacement } from "@/features/monetization";
 import { i18n } from "@/shared/i18n/i18n";
-import { IonContent, IonModal } from "@ionic/react";
+import { IonContent } from "@ionic/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { CircleButton } from "../../UI/CircleButton/CircleButton";
@@ -13,33 +13,25 @@ import { DishTabs } from "../../sub/DishTabs/DishTabs";
 import { MapView } from "../map/Map";
 import { DishOrderGuide } from "./DishOrderGuide";
 import { DishDetailsSkeleton } from "./DishDetailsSkeleton";
-import { useDishDetailsLayout, useDishDetailsTab } from "./hooks";
+import { useDishDetailsTab } from "./hooks";
 
 type DishDetailsContentProps = {
 	dishId: string;
 	onClose: () => void;
-	isOpen?: boolean;
-	onDidDismiss?: () => void;
 	className?: string;
-	variant?: "page" | "sheet";
 };
 
 export const DishDetailsContent = ({
 	dishId,
 	onClose,
-	isOpen = true,
-	onDidDismiss,
 	className,
-	variant = "page",
 }: DishDetailsContentProps) => {
 	const { tab, setTab, dish, isLoading, nearDataState } = useDishDetailsTab(dishId);
-	const { contentClassName, isSheet } = useDishDetailsLayout(className, variant);
-	const pageContentRef = useRef<HTMLIonContentElement | null>(null);
-	const sheetContentRef = useRef<HTMLIonContentElement | null>(null);
+	const contentRef = useRef<HTMLIonContentElement | null>(null);
 	const nearPromoCard = useMonetizationPlacement("nearby_places", { dishName: dish?.name });
 
 	useEffect(() => {
-		const content = isSheet ? sheetContentRef.current : pageContentRef.current;
+		const content = contentRef.current;
 
 		if (!content) {
 			return;
@@ -52,29 +44,11 @@ export const DishDetailsContent = ({
 		return () => {
 			window.clearTimeout(timeoutId);
 		};
-	}, [dish?.id, dishId, isSheet]);
+	}, [dish?.id, dishId]);
 
 	if (isLoading) {
-		if (isSheet) {
-			return (
-				<IonModal
-					isOpen={isOpen}
-					onDidDismiss={onDidDismiss ?? onClose}
-					breakpoints={[0, 0.86, 1]}
-					initialBreakpoint={0.86}
-					handle={true}
-					backdropDismiss={true}
-					className={contentClassName}
-				>
-					<IonContent key={`${dishId}-loading`} ref={sheetContentRef} scrollY={true}>
-						<DishDetailsSkeleton isSheet />
-					</IonContent>
-				</IonModal>
-			);
-		}
-
 		return (
-			<IonContent key={`${dishId}-loading`} ref={pageContentRef} fullscreen={true} scrollY={true} className={contentClassName}>
+			<IonContent key={`${dishId}-loading`} ref={contentRef} fullscreen={true} scrollY={true} className={className}>
 				<DishDetailsSkeleton onClose={onClose} />
 			</IonContent>
 		);
@@ -86,41 +60,8 @@ export const DishDetailsContent = ({
 
 	const { nearData, restaurantCoords, userCoords, loading, nearbyPlaces } = nearDataState;
 
-	if (isSheet) {
-		return (
-			<IonModal
-				isOpen={isOpen}
-				onDidDismiss={onDidDismiss ?? onClose}
-				breakpoints={[0, 0.86, 1]}
-				initialBreakpoint={0.86}
-				handle={true}
-				backdropDismiss={true}
-				className={contentClassName}
-			>
-				<IonContent key={dishId} ref={sheetContentRef} scrollY={true}>
-					<div className={s.body}>
-						<CategoriesInfo categories={dish.categories} />
-						<DishImageWithArrows
-							media={dish.media}
-							imageSrc={dish.img}
-							nearData={loading ? [] : nearData}
-							tab={tab}
-						/>
-						<DishTabs tab={tab} setTab={setTab} nearDisabled />
-						{tab === "recipe" && (
-							<>
-								<DishOrderGuide dish={dish} />
-								<DishRecipe dish={dish} />
-							</>
-						)}
-					</div>
-				</IonContent>
-			</IonModal>
-		);
-	}
-
 	return (
-		<IonContent key={dishId} ref={pageContentRef} fullscreen={true} scrollY={true} className={contentClassName}>
+		<IonContent key={dishId} ref={contentRef} fullscreen={true} scrollY={true} className={className}>
 			<header className={s['dishHeader']}>
 				<CircleButton size="sm" onClick={onClose}>
 					<CloseIcon width={16} height={16} />

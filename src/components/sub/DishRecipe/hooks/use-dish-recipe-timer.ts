@@ -15,6 +15,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 	const secondsPerStep = getRecipeStepSeconds(dish.time, dish.steps.length, dish.stepSeconds, activeStepIndex);
 	const [timeLeft, setTimeLeft] = useState(secondsPerStep);
 	const [isTimerRunning, setIsTimerRunning] = useState(false);
+	const [hasTimerStarted, setHasTimerStarted] = useState(false);
 	const [timerEndAt, setTimerEndAt] = useState<number | null>(null);
 	const [isTimerHydrated, setIsTimerHydrated] = useState(false);
 
@@ -41,6 +42,10 @@ export const useDishRecipeTimer = (dish: DishType) => {
 		setActiveStepIndex(activeTimer.stepIndex);
 		setTimeLeft(activeTimer.timeLeft);
 		setIsTimerRunning(activeTimer.isRunning);
+		setHasTimerStarted(
+			activeTimer.isRunning ||
+			activeTimer.timeLeft < (activeTimer.stepDurationSeconds ?? secondsPerStep)
+		);
 		setTimerEndAt(activeTimer.endAt ?? null);
 		return true;
 	};
@@ -88,6 +93,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 			setActiveStepIndex(0);
 			setTimeLeft(getRecipeStepSeconds(dish.time, dish.steps.length, dish.stepSeconds, 0));
 			setIsTimerRunning(false);
+			setHasTimerStarted(false);
 			setTimerEndAt(null);
 		}
 
@@ -107,6 +113,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 
 		setTimeLeft(secondsPerStep);
 		setIsTimerRunning(false);
+		setHasTimerStarted(false);
 		setTimerEndAt(null);
 	}, [activeStepIndex, dish.id, hasRecipeSteps, isTimerHydrated, secondsPerStep]);
 
@@ -177,6 +184,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 			const nextIsRunning = !prev;
 
 			if (nextIsRunning) {
+				setHasTimerStarted(true);
 				setTimerEndAt(Date.now() + timeLeft * 1000);
 				return true;
 			}
@@ -188,6 +196,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 
 	const resetTimer = () => {
 		setIsTimerRunning(false);
+		setHasTimerStarted(false);
 		setTimeLeft(secondsPerStep);
 		setTimerEndAt(null);
 		setIsTimerHydrated(true);
@@ -201,6 +210,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 		setActiveStepIndex(nextStepIndex);
 		setTimeLeft(nextStepSeconds);
 		setIsTimerRunning(false);
+		setHasTimerStarted(false);
 		setTimerEndAt(null);
 		setIsTimerHydrated(true);
 	};
@@ -209,6 +219,7 @@ export const useDishRecipeTimer = (dish: DishType) => {
 		activeStepIndex,
 		timeLeft,
 		isTimerRunning,
+		hasTimerStarted,
 		setActiveStepIndex: changeActiveStepIndex,
 		toggleTimer,
 		resetTimer,

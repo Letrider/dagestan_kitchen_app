@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { static as expressStatic } from 'express';
@@ -69,6 +69,6 @@ async function bootstrap() {
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
-  console.log(`Backend started successfully on port ${port}`);
+  Logger.log(`Backend started successfully on port ${port}`, 'Bootstrap');
 }
 bootstrap();

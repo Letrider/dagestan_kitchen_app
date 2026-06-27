@@ -94,6 +94,11 @@ export const useAuthorStudioPage = () => {
 	}, [draftName, router, showError, success]);
 
 	const handleClose = useCallback(() => {
+		if (router.canGoBack()) {
+			router.goBack();
+			return;
+		}
+
 		router.push(APP_ROUTES.profile, "back", "replace");
 	}, [router]);
 

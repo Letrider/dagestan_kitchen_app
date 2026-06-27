@@ -1,2 +1,1 @@
-export { useDishDetailsLayout, useDishDetailsTab } from './useDishDetails';
-
+export { useDishDetailsTab } from './useDishDetails';

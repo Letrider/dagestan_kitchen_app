@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { ButtonHTMLAttributes, useState } from "react";
 import s from './CircleButton.module.scss';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-interface CircleButtonProps {
+interface CircleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
 	className?: string;
-	onClick?: () => void;
 	size?: ButtonSize;
 	children: React.ReactNode;
 }
@@ -15,7 +14,8 @@ export const CircleButton = ({ className, onClick, size = 'md', children, ...pro
 	const sizeClass = s[`size-${size}`];
 
 	return (
-		<div
+		<button
+			type="button"
 			onClick={onClick}
 			onMouseDown={() => setIsPressed(true)}
 			onMouseUp={() => setIsPressed(false)}
@@ -26,6 +26,6 @@ export const CircleButton = ({ className, onClick, size = 'md', children, ...pro
 			{...props}
 		>
 			{children}
-		</div>
+		</button>
 	);
 };

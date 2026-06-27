@@ -14,18 +14,14 @@ export const MapView = ({ userCoords, restaurantCoords, className, nearbyPlaces 
 	const map = useRef<any>(null);
 	const apiKey = import.meta.env.VITE_2GIS_API_KEY ?? '54bb34fc-04e0-4318-adb4-ffee97a78727';
 
-	console.log('MapView props:', { userCoords, restaurantCoords, nearbyPlaces });
-
 	useEffect(() => {
 		if (!mapContainer.current || !userCoords) {
-			console.log('Map not initialized:', { mapContainer: !!mapContainer.current, userCoords });
 			return;
 		}
 
 		const initializeMap = async () => {
 			try {
 				const mapgl = await load();
-				console.log('MapGL loaded:', mapgl);
 
 				map.current = new mapgl.Map(mapContainer.current!, {
 					key: apiKey,
@@ -33,13 +29,11 @@ export const MapView = ({ userCoords, restaurantCoords, className, nearbyPlaces 
 					zoom: 13,
 					lang: 'ru',
 				});
-				console.log('Map created at:', [userCoords.lon, userCoords.lat]);
 
 				// User location marker (blue)
-				const userMarker = new mapgl.Marker(map.current, {
+				new mapgl.Marker(map.current, {
 					coordinates: [userCoords.lon, userCoords.lat],
 				});
-				console.log('User marker created');
 
 				// User location popup
 				new mapgl.HtmlMarker(map.current, {
@@ -50,10 +44,9 @@ export const MapView = ({ userCoords, restaurantCoords, className, nearbyPlaces 
 
 				// Nearest restaurant marker (red)
 				if (restaurantCoords) {
-					const restaurantMarker = new mapgl.Marker(map.current, {
+					new mapgl.Marker(map.current, {
 						coordinates: [restaurantCoords.lon, restaurantCoords.lat],
 					});
-					console.log('Restaurant marker created');
 
 					new mapgl.HtmlMarker(map.current, {
 						coordinates: [restaurantCoords.lon, restaurantCoords.lat],
@@ -63,7 +56,7 @@ export const MapView = ({ userCoords, restaurantCoords, className, nearbyPlaces 
 				}
 
 				// Nearby places markers (green)
-				nearbyPlaces.forEach((place, index) => {
+				nearbyPlaces.forEach((place) => {
 					new mapgl.Marker(map.current!, {
 						coordinates: [place.lon, place.lat],
 					});
@@ -73,12 +66,9 @@ export const MapView = ({ userCoords, restaurantCoords, className, nearbyPlaces 
 						html: `<div style="background: #4AE24A; color: white; padding: 8px 12px; border-radius: 4px; font-size: 12px; white-space: nowrap; border: 2px solid #2E8A2E;">${place.name} • ${place.distanceKm.toFixed(1)} ${i18n.distanceKm}</div>`,
 						anchor: [0, 24],
 					});
-					console.log(`Place marker ${index} created:`, place.name);
 				});
-
-				console.log('All markers created successfully');
-			} catch (error) {
-				console.error('Map initialization error:', error);
+			} catch {
+				map.current = null;
 			}
 		};
 

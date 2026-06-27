@@ -29,8 +29,7 @@ export const YandexAppOpenAds = {
 		try {
 			const result = await NativeYandexAppOpenAds.isAvailable();
 			return result.available;
-		} catch (error) {
-			console.warn("[YandexAppOpenAds] Availability check failed", error);
+		} catch {
 			return false;
 		}
 	},
@@ -43,8 +42,7 @@ export const YandexAppOpenAds = {
 		try {
 			const result = await NativeYandexAppOpenAds.configure(options);
 			return result.configured;
-		} catch (error) {
-			console.warn("[YandexAppOpenAds] Configure failed", error);
+		} catch {
 			return false;
 		}
 	},
@@ -57,8 +55,7 @@ export const YandexAppOpenAds = {
 		try {
 			const result = await NativeYandexAppOpenAds.preloadAppOpenAd();
 			return result.loaded;
-		} catch (error) {
-			console.warn("[YandexAppOpenAds] Preload failed", error);
+		} catch {
 			return false;
 		}
 	},
@@ -71,8 +68,7 @@ export const YandexAppOpenAds = {
 		try {
 			const result = await NativeYandexAppOpenAds.showAppOpenAdIfAvailable();
 			return result.shown;
-		} catch (error) {
-			console.warn("[YandexAppOpenAds] Show failed", error);
+		} catch {
 			return false;
 		}
 	},

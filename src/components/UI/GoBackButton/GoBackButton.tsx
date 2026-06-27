@@ -1,15 +1,17 @@
+import { ButtonHTMLAttributes } from "react";
 import { GoBackIcon } from "../../icons/GoBack/GoBack";
 import s from './GoBackButton.module.scss';
 
-interface GoBackButtonProps {
-	className?: string;
-	onClick?: () => void;
-}
+interface GoBackButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {}
 
-export const GoBackButton = ({ className, onClick, ...props }: GoBackButtonProps) => {
+export const GoBackButton = ({ className, ...props }: GoBackButtonProps) => {
 	return (
-		<div onClick={onClick} className={`${s['goBackButton']} ${className}`} {...props}>
+		<button
+			type="button"
+			className={`${s['goBackButton']} ${className ?? ""}`}
+			{...props}
+		>
 			<GoBackIcon />
-		</div>
+		</button>
 	);
 };

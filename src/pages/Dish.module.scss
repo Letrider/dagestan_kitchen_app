@@ -62,6 +62,7 @@
 .dishHeader {
 	z-index: 1000;
 	position: sticky;
+	pointer-events: auto;
 	top: 0;
 	left: 0;
 	display: flex;

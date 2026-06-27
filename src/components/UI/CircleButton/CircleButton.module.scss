@@ -1,4 +1,8 @@
 .CircleButton {
+	appearance: none;
+	padding: 0;
+	cursor: pointer;
+	pointer-events: auto;
 	display: flex;
 	justify-content: center;
 	align-items: center;

@@ -1,5 +1,5 @@
 import { IonContent, IonPage, useIonRouter } from "@ionic/react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { useLocation } from "react-router-dom";
 import { useDishRecipeShoppingList } from "../components/sub/DishRecipe/hooks/use-dish-recipe-shopping-list";
@@ -10,6 +10,7 @@ import { AuthRequiredModal } from "../shared/ui/AuthRequiredModal";
 import {
 	CookModeCompletionOverlay,
 	CookModeContent,
+	CookModeExitDialog,
 	CookModeLoading,
 	useCookModeData,
 	useCookModeLiveActivity,
@@ -26,8 +27,16 @@ export const CookMode = () => {
 	const { dishId } = useParams<CookModeParams>();
 	const router = useIonRouter();
 	const location = useLocation();
-	const isExternalEntry = new URLSearchParams(location.search).get("entry") === "deeplink";
+	const routeQuery = new URLSearchParams(location.search);
+	const isExternalEntry = routeQuery.get("entry") === "deeplink";
+	const requestedReturnTo = routeQuery.get("returnTo");
+	const returnTo =
+		requestedReturnTo?.startsWith("/") && !requestedReturnTo.includes("/cook")
+			? requestedReturnTo
+			: `/dish/${encodeURIComponent(dishId)}`;
+	const isClosingRef = useRef(false);
 	const [isCompletionOpen, setIsCompletionOpen] = useState(false);
+	const [isExitConfirmationOpen, setIsExitConfirmationOpen] = useState(false);
 	const {
 		dish,
 		servingsState,
@@ -66,11 +75,16 @@ export const CookMode = () => {
 		isLastStep,
 	});
 
-	const goBack = useCallback(() => {
+	const performExit = useCallback(() => {
+		if (isClosingRef.current) {
+			return;
+		}
+
+		isClosingRef.current = true;
 		void CookingLiveActivity.end();
 
 		if (isExternalEntry) {
-			router.push("/home", "back", "replace");
+			router.push("/home", "root", "replace");
 			return;
 		}
 
@@ -79,8 +93,23 @@ export const CookMode = () => {
 			return;
 		}
 
-		router.push(`/dish/${encodeURIComponent(dishId)}`, "back", "replace");
-	}, [dishId, isExternalEntry, router]);
+		router.push(returnTo, "back", "replace");
+	}, [isExternalEntry, returnTo, router]);
+
+	const requestExit = useCallback(() => {
+		if (timerState.hasTimerStarted) {
+			setIsExitConfirmationOpen(true);
+			return;
+		}
+
+		performExit();
+	}, [performExit, timerState.hasTimerStarted]);
+
+	const confirmExit = useCallback(() => {
+		setIsExitConfirmationOpen(false);
+		timerState.resetTimer();
+		performExit();
+	}, [performExit, timerState]);
 
 	const goNext = useCallback(() => {
 		if (isLastStep) {
@@ -130,7 +159,7 @@ export const CookMode = () => {
 					isLastStep={isLastStep}
 					servings={servingsState.servings}
 					scaledIngredients={servingsState.scaledIngredients}
-					onClose={goBack}
+					onClose={requestExit}
 					onPrevious={goPrevious}
 					onNext={goNext}
 					onToggleTimer={timerState.toggleTimer}
@@ -145,9 +174,14 @@ export const CookMode = () => {
 					<CookModeCompletionOverlay
 						selectedRating={selectedRating}
 						onSelectRating={handleSelectRating}
-						onClose={goBack}
+						onClose={requestExit}
 					/>
 				)}
+				<CookModeExitDialog
+					isOpen={isExitConfirmationOpen}
+					onCancel={() => setIsExitConfirmationOpen(false)}
+					onConfirm={confirmExit}
+				/>
 				<AuthRequiredModal isOpen={isAuthRequiredOpen} onClose={closeAuthRequired} />
 			</IonContent>
 		</IonPage>
