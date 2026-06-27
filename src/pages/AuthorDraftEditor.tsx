@@ -426,9 +426,18 @@ export const AuthorDraftEditor = () => {
 		}
 	};
 
+	const handleClose = () => {
+		if (router.canGoBack()) {
+			router.goBack();
+			return;
+		}
+
+		router.push(APP_ROUTES.authorStudio, "back", "replace");
+	};
+
 	return (
-		<IonPage data-route="/author/drafts">
-			<Header currentState="dish" title={i18n.authorDraftEditorTitle} onExit={() => router.push(APP_ROUTES.authorStudio, "back", "replace")} />
+		<IonPage data-route={`/author/drafts/${draftId}`}>
+			<Header currentState="dish" title={i18n.authorDraftEditorTitle} onExit={handleClose} />
 			<IonContent fullscreen scrollY>
 				<div className={s.body}>
 					<section className={s.hero}>
@@ -750,7 +759,7 @@ export const AuthorDraftEditor = () => {
 							</section>
 
 							<div className={s.actions}>
-								<button type="button" className={s.secondaryBtn} onClick={() => router.push(APP_ROUTES.authorStudio, "back", "replace")}>
+								<button type="button" className={s.secondaryBtn} onClick={handleClose}>
 									{i18n.cookModePrevious}
 								</button>
 								<button type="button" className={s.primaryBtn} onClick={saveDraft} disabled={!canEdit || isSaving}>

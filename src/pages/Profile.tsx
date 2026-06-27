@@ -119,12 +119,12 @@ export const Profile = () => {
 								type="button"
 								className={s["primaryBtn"]}
 								onClick={handleSaveAuthorProfile}
-								disabled={isAuthorSaving || isAuthorLoading || !authorDisplayName.trim()}
+								disabled={isAuthorSaving || isAuthorLoading || !authorDisplayName.trim() }
 							>
 								{isAuthorSaving
 									? i18n.profileAuthorSaving
 									: authorProfile
-										? i18n.profileAuthorUpdate
+										? i18n.save
 										: i18n.profileAuthorCreate}
 							</button>
 							{authorProfile && (

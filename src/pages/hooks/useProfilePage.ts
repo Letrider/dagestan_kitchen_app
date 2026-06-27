@@ -230,6 +230,11 @@ export const useProfilePage = () => {
 	}, [authorBio, authorDisplayName, error, success]);
 
 	const handleClose = useCallback(() => {
+		if (router.canGoBack()) {
+			router.goBack();
+			return;
+		}
+
 		router.push(APP_ROUTES.home, "back", "replace");
 	}, [router]);
 

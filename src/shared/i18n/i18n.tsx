@@ -4,7 +4,7 @@ import { Languages } from "../types";
 export const I18N_LANGUAGE_CHANGED_EVENT = 'dagestan:i18n-language-changed';
 
 const LocalizedStrings =
-    (LocalizedStringsImport as unknown as { default?: typeof LocalizedStringsImport }).default ??
+    (LocalizedStringsImport as unknown as { default?: typeof LocalizedStringsImport; }).default ??
     LocalizedStringsImport;
 
 export const LanguageNameMap: Record<Languages, () => string> = {
@@ -145,7 +145,7 @@ export const i18n = new LocalizedStrings({
         profileAuthorDrafts: 'Черновиков',
         profileAuthorModerator: 'Модератор',
         profileAuthorCreate: 'Открыть авторство',
-        profileAuthorUpdate: 'Сохранить автора',
+        save: 'Сохранить',
         profileAuthorOpenCabinet: 'Перейти в кабинет',
         profileAuthorOpenModeration: 'Открыть модерацию',
         profileAuthorSaving: 'Сохраняем автора...',
@@ -520,7 +520,7 @@ export const i18n = new LocalizedStrings({
         profileAuthorDrafts: 'Drafts',
         profileAuthorModerator: 'Moderator',
         profileAuthorCreate: 'Enable author mode',
-        profileAuthorUpdate: 'Save author profile',
+        save: 'Save',
         profileAuthorOpenCabinet: 'Open studio',
         profileAuthorOpenModeration: 'Open moderation',
         profileAuthorSaving: 'Saving author...',
@@ -894,7 +894,7 @@ export const i18n = new LocalizedStrings({
         profileAuthorDrafts: 'Brouillons',
         profileAuthorModerator: 'Modérateur',
         profileAuthorCreate: 'Activer le mode auteur',
-        profileAuthorUpdate: 'Enregistrer l’auteur',
+        save: 'Préserver',
         profileAuthorOpenCabinet: 'Ouvrir l’espace',
         profileAuthorOpenModeration: 'Ouvrir la modération',
         profileAuthorSaving: 'Enregistrement de l’auteur...',
