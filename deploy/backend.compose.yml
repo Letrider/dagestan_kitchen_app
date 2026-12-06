@@ -4,6 +4,7 @@ services:
       context: ../backend
     restart: unless-stopped
     env_file:
+      - ${BACKEND_CONFIG_FILE:-./backend.env}
       - ${BACKEND_ENV_FILE:-./backend.env}
     ports:
       - '${API_PORT:-3000}:3000'
