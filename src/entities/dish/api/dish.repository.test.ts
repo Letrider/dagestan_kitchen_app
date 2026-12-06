@@ -50,7 +50,7 @@ describe('dish repository offline cache', () => {
     });
   });
 
-  it('returns cached dishes without waiting for the network', async () => {
+  it('returns cached dishes when the network is unavailable', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new TypeError('offline'));
     cacheDishes([dish()]);
     vi.stubGlobal('fetch', fetch);
@@ -58,10 +58,10 @@ describe('dish repository offline cache', () => {
     await expect(fetchDishes(undefined, 'ru')).resolves.toMatchObject([
       { id: 'avar_hinkal', name: 'Аварский хинкал' },
     ]);
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it('returns local dishes without waiting for the network when cache is empty', async () => {
+  it('returns local dishes when the network and cache are unavailable', async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError('offline'));
     vi.stubGlobal('fetch', fetch);
 
@@ -71,7 +71,7 @@ describe('dish repository offline cache', () => {
         expect.objectContaining({ id: 'chepalgash' }),
       ]),
     );
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('applies filters and categories to cached dishes', async () => {
@@ -109,7 +109,7 @@ describe('dish repository offline cache', () => {
     );
   });
 
-  it('returns a cached dish by id without waiting for the network', async () => {
+  it('returns a cached dish by id when the network is unavailable', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new TypeError('offline'));
     cacheDishes([dish()]);
     vi.stubGlobal('fetch', fetch);
@@ -118,10 +118,10 @@ describe('dish repository offline cache', () => {
       id: 'avar_hinkal',
       persons: 4,
     });
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it('returns a local dish by id without waiting for the network when cache is empty', async () => {
+  it('returns a local dish by id when the network and cache are unavailable', async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError('offline'));
     vi.stubGlobal('fetch', fetch);
 
@@ -129,7 +129,19 @@ describe('dish repository offline cache', () => {
       id: 'kurze',
       name: 'Курзе (дагестанские пельмени)',
     });
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('prefers fresh server data over cached dishes', async () => {
+    cacheDishes([dish({ name: 'Cached' })]);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(jsonResponse([dish({ name: 'Fresh' })])),
+    );
+
+    await expect(fetchDishes(undefined, 'ru')).resolves.toMatchObject([
+      { id: 'avar_hinkal', name: 'Fresh' },
+    ]);
   });
 
   it('requests the API with a timeout for dishes missing locally', async () => {
