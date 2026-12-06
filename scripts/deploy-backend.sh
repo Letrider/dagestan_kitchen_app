@@ -1,73 +1,65 @@
 #!/usr/bin/env bash
-# Usage: DEPLOY_ENV=stage|prod DEPLOY_HOST=... scripts/deploy-backend.sh
 set -euo pipefail
 
-: "${DEPLOY_ENV:=prod}"
+: "${DEPLOY_ENV:?Set DEPLOY_ENV to develop, stage or prod}"
+: "${DEPLOY_HOST:?Set DEPLOY_HOST}"
+: "${DEPLOY_USER:?Set DEPLOY_USER}"
+: "${DEPLOY_PATH:?Set DEPLOY_PATH}"
 
-# Stage and prod can share one VM: they use separate checkouts, docker compose
-# projects (=> separate volumes) and API ports (API_PORT in deploy/backend.env).
-# The prod project name stays "deploy" (the old default, derived from the
-# deploy/ directory) so existing prod volumes keep being used.
 case "${DEPLOY_ENV}" in
-  prod)
-    DEFAULT_BRANCH=main
-    DEFAULT_SUFFIX=
-    DEFAULT_PROJECT=deploy
-    ;;
-  stage)
-    DEFAULT_BRANCH=develop
-    DEFAULT_SUFFIX=_stage
-    DEFAULT_PROJECT=dagestan-stage
-    ;;
-  *)
-    echo "DEPLOY_ENV must be 'stage' or 'prod', got '${DEPLOY_ENV}'" >&2
-    exit 1
-    ;;
+  develop|stage|prod) ;;
+  *) echo "Invalid DEPLOY_ENV: ${DEPLOY_ENV}" >&2; exit 1 ;;
 esac
 
-: "${DEPLOY_HOST:?Set DEPLOY_HOST, for example 111.88.241.141}"
-: "${DEPLOY_USER:=letrider}"
-: "${DEPLOY_PATH:=/home/${DEPLOY_USER}/dagestan_kitchen_app${DEFAULT_SUFFIX}}"
-: "${DEPLOY_BRANCH:=${DEFAULT_BRANCH}}"
-: "${COMPOSE_PROJECT:=${DEFAULT_PROJECT}}"
-: "${COMPOSE_FILE:=deploy/backend.compose.yml}"
-
-SSH_TARGET="${DEPLOY_USER}@${DEPLOY_HOST}"
-SSH_OPTS=(-o StrictHostKeyChecking=accept-new)
-
+DEPLOY_BRANCH="${DEPLOY_ENV}"
+DEPLOY_SHA="${DEPLOY_SHA:-}"
+SSH_OPTS=(-o StrictHostKeyChecking=yes)
 if [[ -n "${DEPLOY_KEY:-}" ]]; then
-  SSH_OPTS+=(-i "${DEPLOY_KEY}")
+  SSH_OPTS+=(-i "${DEPLOY_KEY}" -o IdentitiesOnly=yes)
 fi
 
-echo "Deploying ${DEPLOY_BRANCH} to ${DEPLOY_ENV} (${SSH_TARGET}:${DEPLOY_PATH}, project ${COMPOSE_PROJECT})"
-
-ssh "${SSH_OPTS[@]}" "${SSH_TARGET}" \
-  "DEPLOY_ENV='${DEPLOY_ENV}' DEPLOY_PATH='${DEPLOY_PATH}' DEPLOY_BRANCH='${DEPLOY_BRANCH}' COMPOSE_PROJECT='${COMPOSE_PROJECT}' COMPOSE_FILE='${COMPOSE_FILE}' bash -s" <<'REMOTE'
+printf -v REMOTE_ARGS '%q ' "${DEPLOY_ENV}" "${DEPLOY_PATH}" "${DEPLOY_BRANCH}" "${DEPLOY_SHA}"
+ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "bash -s -- ${REMOTE_ARGS}" <<'REMOTE'
 set -euo pipefail
+DEPLOY_ENV="$1"
+DEPLOY_PATH="$2"
+DEPLOY_BRANCH="$3"
+DEPLOY_SHA="$4"
 
 cd "${DEPLOY_PATH}"
-
 git fetch origin "${DEPLOY_BRANCH}"
-git checkout "${DEPLOY_BRANCH}"
-git pull --ff-only origin "${DEPLOY_BRANCH}"
+if [[ -n "${DEPLOY_SHA}" ]]; then
+  [[ "${DEPLOY_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid deploy SHA" >&2; exit 1; }
+  git merge-base --is-ancestor "${DEPLOY_SHA}" FETCH_HEAD
+  git checkout --detach "${DEPLOY_SHA}"
+else
+  git checkout --detach FETCH_HEAD
+fi
 
-test -f deploy/backend.env
+export BACKEND_CONFIG_FILE="${DEPLOY_PATH}/deploy/${DEPLOY_ENV}.env"
+export BACKEND_ENV_FILE="${HOME}/.config/dagestan-kitchen/${DEPLOY_ENV}.env"
+test -f "${BACKEND_CONFIG_FILE}"
+test -f "${BACKEND_ENV_FILE}"
 set -a
-. deploy/backend.env
+. "${BACKEND_CONFIG_FILE}"
+. "${BACKEND_ENV_FILE}"
 set +a
+: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the secret env file}"
+: "${DATABASE_URL:?Set DATABASE_URL in the secret env file}"
+: "${JWT_SECRET:?Set JWT_SECRET in the secret env file}"
 
 compose() {
-  docker compose -p "${COMPOSE_PROJECT}" --env-file deploy/backend.env -f "${COMPOSE_FILE}" "$@"
+  docker compose -p "dagestan-${DEPLOY_ENV}" \
+    --env-file "${BACKEND_CONFIG_FILE}" --env-file "${BACKEND_ENV_FILE}" \
+    -f deploy/backend.compose.yml "$@"
 }
 
 compose up -d --build
-compose exec -T api npx prisma migrate deploy
-compose exec -T api npm run seed:dishes
-compose ps
-
-for attempt in $(seq 1 15); do
-  if curl --fail --silent --show-error "http://localhost:${API_PORT:-3000}/api/health"; then
+for attempt in $(seq 1 60); do
+  if curl --fail --silent "http://localhost:${API_PORT}/api/health"; then
     echo
+    compose exec -T api npm run seed:dishes
+    compose ps
     echo "[${DEPLOY_ENV}] deployed $(git rev-parse --short HEAD)"
     exit 0
   fi

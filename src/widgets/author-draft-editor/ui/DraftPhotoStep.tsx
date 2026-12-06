@@ -12,6 +12,7 @@ export const DraftPhotoStep = ({ editor }: Props) => {
     editorStep,
     canEdit,
     imagePreviewUrl,
+    imagePreviewFailed,
     fileInputRef,
     handleImageChange,
   } = editor;
@@ -32,11 +33,14 @@ export const DraftPhotoStep = ({ editor }: Props) => {
             ref={fileInputRef}
             className={s.fileInput}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={handleImageChange}
             disabled={!canEdit || isUploading}
           />
         </div>
+        {imagePreviewFailed && (
+          <p role="alert">{i18n.authorDraftImagePreviewError}</p>
+        )}
         <button
           type="button"
           className={s.uploadBtn}

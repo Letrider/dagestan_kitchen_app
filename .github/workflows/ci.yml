@@ -1,10 +1,10 @@
 name: CI
 
-# Runs on PRs (feature -> develop, develop -> main) and is reused by
+# Runs on PRs and is reused by
 # deploy-backend.yml before every stage/prod deploy.
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop, stage, prod]
   workflow_call:
 
 concurrency:
@@ -61,6 +61,9 @@ jobs:
           test -d backend
       - name: Install backend deps
         run: npm install
+        working-directory: backend
+      - name: Generate Prisma client
+        run: npx prisma generate
         working-directory: backend
       - name: Run prisma migrations
         run: npx prisma migrate deploy

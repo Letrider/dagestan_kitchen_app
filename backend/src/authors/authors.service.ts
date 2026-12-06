@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -19,6 +20,9 @@ import {
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
 import { RegisterAuthorDto } from './dto/register-author.dto';
 import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
+import { RecipeImageStorage } from './recipe-image-storage';
+import { RecipeImagesService } from './recipe-images.service';
+import { moderationSearchConditions } from './moderation-search';
 
 const EDITABLE_STATUSES = new Set(['draft', 'needs_changes']);
 const REVIEWABLE_STATUSES = new Set(['pending_review']);
@@ -33,9 +37,12 @@ type DraftTranslationContent = {
 
 @Injectable()
 export class AuthorsService {
+  private readonly logger = new Logger(AuthorsService.name);
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    private readonly imageStorage: RecipeImageStorage,
+    private readonly images: RecipeImagesService,
   ) {}
 
   async getMe(user: AuthUser) {
@@ -142,6 +149,7 @@ export class AuthorsService {
   async createDraft(user: AuthUser, dto: CreateRecipeDraftDto) {
     this.assertRegisteredUser(user);
     const author = await this.requireAuthorProfile(user.sub);
+    await this.images.assertCanUse(user, dto.imageUrl);
 
     return this.prisma.recipeDraft.create({
       data: {
@@ -154,7 +162,7 @@ export class AuthorsService {
 
   async uploadImage(
     user: AuthUser,
-    file?: { filename: string; mimetype: string; size: number },
+    file?: { buffer: Buffer; mimetype: string; size: number },
   ) {
     this.assertRegisteredUser(user);
     await this.requireAuthorProfile(user.sub);
@@ -163,11 +171,23 @@ export class AuthorsService {
       throw new BadRequestException('Image file is required');
     }
 
-    return {
-      url: `/uploads/authors/${file.filename}`,
-      mimeType: file.mimetype,
-      size: file.size,
-    };
+    const image = await this.imageStorage.save(file.buffer);
+    try {
+      await this.prisma.recipeImage.create({
+        data: { id: image.id, userId: user.sub, storage: image.storage },
+      });
+    } catch (error) {
+      try {
+        await this.imageStorage.remove(image);
+      } catch (cleanupError) {
+        this.logger.error(
+          'Failed to clean up image after database error',
+          cleanupError,
+        );
+      }
+      throw error;
+    }
+    return { url: image.url, mimeType: image.mimeType, size: image.size };
   }
 
   async updateDraft(
@@ -183,6 +203,7 @@ export class AuthorsService {
         'Only draft or needs_changes recipes can be edited',
       );
     }
+    await this.images.assertCanUse(user, dto.imageUrl, draft.imageUrl);
 
     return this.prisma.recipeDraft.update({
       where: { id: draftId },
@@ -235,35 +256,14 @@ export class AuthorsService {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
     const searchQuery = query.query?.trim();
-    const where = {
-      status,
-      ...(searchQuery
-        ? {
-            OR: [
-              {
-                name: {
-                  contains: searchQuery,
-                  mode: 'insensitive' as const,
-                },
-              },
-              {
-                author: {
-                  displayName: {
-                    contains: searchQuery,
-                    mode: 'insensitive' as const,
-                  },
-                },
-              },
-            ],
-          }
-        : {}),
-    };
+    const where = { status, AND: moderationSearchConditions(searchQuery) };
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.recipeDraft.findMany({
         where,
         include: {
           author: true,
+          user: { select: { name: true } },
           moderationEvents: { orderBy: { createdAt: 'desc' }, take: 5 },
         },
         orderBy: [{ submittedAt: 'asc' }, { updatedAt: 'desc' }],
@@ -284,6 +284,25 @@ export class AuthorsService {
       query: searchQuery ?? '',
       status,
     };
+  }
+
+  async getModerationDraft(user: AuthUser, draftId: string) {
+    await this.assertModerator(user);
+    const draft = await this.prisma.recipeDraft.findFirst({
+      where: {
+        id: draftId,
+        status: {
+          in: ['pending_review', 'needs_changes', 'approved', 'rejected'],
+        },
+      },
+      include: {
+        author: true,
+        user: { select: { name: true } },
+        moderationEvents: { orderBy: { createdAt: 'desc' }, take: 5 },
+      },
+    });
+    if (!draft) throw new NotFoundException('Recipe draft not found');
+    return draft;
   }
 
   async reviewDraft(
@@ -485,6 +504,7 @@ export class AuthorsService {
       categories: string[];
       time: number | null;
       imgClass: string;
+      imageUrl: string | null;
       info: string | null;
       steps: string[];
       stepSeconds: number[];
@@ -499,6 +519,7 @@ export class AuthorsService {
       categories: draft.categories,
       time: draft.time,
       imgClass: draft.imgClass || 'Traditional_FULL',
+      imageUrl: draft.imageUrl,
       info: draft.info,
       steps: draft.steps,
       stepSeconds: draft.stepSeconds,

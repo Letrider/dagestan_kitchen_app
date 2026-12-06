@@ -4,9 +4,10 @@ services:
       context: ../backend
     restart: unless-stopped
     env_file:
+      - ${BACKEND_CONFIG_FILE:-./backend.env}
       - ${BACKEND_ENV_FILE:-./backend.env}
     ports:
-      - '${API_PORT:-3000}:3000'
+      - '127.0.0.1:${API_PORT:-3000}:3000'
     command: ['sh', '-c', 'npx prisma migrate deploy && node dist/src/main.js']
     volumes:
       - backend_uploads:/app/uploads

@@ -12,13 +12,13 @@ import {
 import { getAuthoringErrorMessage } from '../../../shared/hooks/api/api-error-message';
 import { useAuth } from '../../../shared/hooks/use-auth';
 import { useI18nLanguage } from '../../../shared/hooks/use-i18n-language';
+import { useRecipeImagePreview } from '../../../shared/hooks/use-recipe-image-preview';
 import { i18n, LanguageNameMap } from '../../../shared/i18n/i18n';
 import { Languages } from '../../../shared/types';
 import { useNotifications } from '../../../shared/ui/notifications';
 import {
   editableStatuses,
   emptyFormState,
-  toAbsoluteImageUrl,
   toFormState,
   toPayload,
   translationLanguages,
@@ -91,10 +91,8 @@ export const useAuthorDraftEditor = () => {
     () => Boolean(draft?.status && editableStatuses.has(draft.status)),
     [draft?.status],
   );
-  const imagePreviewUrl = useMemo(
-    () => toAbsoluteImageUrl(form.imageUrl),
-    [form.imageUrl],
-  );
+  const { preview: imagePreviewUrl, failed: imagePreviewFailed } =
+    useRecipeImagePreview(form.imageUrl);
 
   const updateField = (
     field: keyof Omit<DraftFormState, 'translations'>,
@@ -291,6 +289,7 @@ export const useAuthorDraftEditor = () => {
     translationSections,
     canEdit,
     imagePreviewUrl,
+    imagePreviewFailed,
     fileInputRef,
     updateField,
     updateTranslationField,

@@ -1,4 +1,3 @@
-import { buildApiUrl } from '../../../shared/hooks/api/api-url';
 import type {
   AuthorDraft,
   DraftTranslations,
@@ -109,18 +108,6 @@ export const formatIngredient = (item: IngredientItem) => {
 
   const quantity = [amount, unit].filter(Boolean).join(' ');
   return quantity ? `${name} - ${quantity}` : name;
-};
-
-export const toAbsoluteImageUrl = (value: string) => {
-  if (!value) {
-    return '';
-  }
-
-  if (/^https?:\/\//.test(value) || value.startsWith('data:')) {
-    return value;
-  }
-
-  return buildApiUrl(value);
 };
 
 export const emptyTranslationFields = (): TranslationFields => ({

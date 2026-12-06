@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dish } from '../model/dish';
+import { buildApiUrl } from '../../../shared/hooks/api/api-url';
 import {
   fetchDishById,
   fetchDishes,
   fetchDishesByCategory,
 } from './dish.repository';
+
+vi.mock('../../../shared/hooks/api/api-url', () => ({
+  buildApiUrl: (path: string) => `https://api.example.test${path}`,
+}));
 
 const dish = (overrides: Partial<Dish> = {}): Dish => ({
   id: 'avar_hinkal',
@@ -50,7 +55,7 @@ describe('dish repository offline cache', () => {
     });
   });
 
-  it('returns cached dishes without waiting for the network', async () => {
+  it('returns cached dishes when the network is unavailable', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new TypeError('offline'));
     cacheDishes([dish()]);
     vi.stubGlobal('fetch', fetch);
@@ -58,10 +63,10 @@ describe('dish repository offline cache', () => {
     await expect(fetchDishes(undefined, 'ru')).resolves.toMatchObject([
       { id: 'avar_hinkal', name: 'Аварский хинкал' },
     ]);
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it('returns local dishes without waiting for the network when cache is empty', async () => {
+  it('returns local dishes when the network and cache are unavailable', async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError('offline'));
     vi.stubGlobal('fetch', fetch);
 
@@ -71,7 +76,7 @@ describe('dish repository offline cache', () => {
         expect.objectContaining({ id: 'chepalgash' }),
       ]),
     );
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('applies filters and categories to cached dishes', async () => {
@@ -109,7 +114,7 @@ describe('dish repository offline cache', () => {
     );
   });
 
-  it('returns a cached dish by id without waiting for the network', async () => {
+  it('returns a cached dish by id when the network is unavailable', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new TypeError('offline'));
     cacheDishes([dish()]);
     vi.stubGlobal('fetch', fetch);
@@ -118,10 +123,10 @@ describe('dish repository offline cache', () => {
       id: 'avar_hinkal',
       persons: 4,
     });
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it('returns a local dish by id without waiting for the network when cache is empty', async () => {
+  it('returns a local dish by id when the network and cache are unavailable', async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError('offline'));
     vi.stubGlobal('fetch', fetch);
 
@@ -129,7 +134,19 @@ describe('dish repository offline cache', () => {
       id: 'kurze',
       name: 'Курзе (дагестанские пельмени)',
     });
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('prefers fresh server data over cached dishes', async () => {
+    cacheDishes([dish({ name: 'Cached' })]);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(jsonResponse([dish({ name: 'Fresh' })])),
+    );
+
+    await expect(fetchDishes(undefined, 'ru')).resolves.toMatchObject([
+      { id: 'avar_hinkal', name: 'Fresh' },
+    ]);
   });
 
   it('requests the API with a timeout for dishes missing locally', async () => {
@@ -143,6 +160,37 @@ describe('dish repository offline cache', () => {
     });
     expect(fetch).toHaveBeenCalledWith(expect.any(String), {
       signal: expect.any(AbortSignal),
+    });
+  });
+
+  it('resolves uploaded image variants against the API without changing bundled images', async () => {
+    const base = '/uploads/authors/test';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse(
+          dish({
+            id: 'author_test',
+            img: `${base}/768.webp`,
+            media: { image: `${base}/768.webp`, arrows: [] },
+            imageVariants: {
+              small: `${base}/320.webp`,
+              medium: `${base}/768.webp`,
+              large: `${base}/1600.webp`,
+            },
+          }),
+        ),
+      ),
+    );
+
+    await expect(fetchDishById('author_test')).resolves.toMatchObject({
+      img: buildApiUrl(`${base}/768.webp`),
+      media: { image: buildApiUrl(`${base}/768.webp`) },
+      imageVariants: {
+        small: buildApiUrl(`${base}/320.webp`),
+        medium: buildApiUrl(`${base}/768.webp`),
+        large: buildApiUrl(`${base}/1600.webp`),
+      },
     });
   });
 });

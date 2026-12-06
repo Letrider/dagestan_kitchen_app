@@ -278,10 +278,11 @@ export const fr = {
   authorDraftImgClass: 'Classe d’image',
   authorDraftPhoto: 'Photo du plat',
   authorDraftPhotoHint:
-    'Téléchargez une photo depuis le téléphone : appareil photo, galerie ou fichiers.',
+    'Photo JPEG, PNG ou WebP, jusqu’à 5 Mo et 24 mégapixels.',
   authorDraftChoosePhoto: 'Choisir une photo',
   authorDraftImageUploaded: 'Photo téléchargée',
   authorDraftImageUploadError: 'Impossible de télécharger la photo',
+  authorDraftImagePreviewError: "Impossible d'ouvrir la photo",
   authorDraftSubmit: 'Envoyer à la modération',
   authorDraftSaved: 'Brouillon enregistré',
   authorDraftSubmitted: 'Recette envoyée à la modération',
@@ -292,7 +293,8 @@ export const fr = {
   authorDraftModeratorComment: 'Commentaire du modérateur',
   authorProfileCreateFirst: 'Créez d’abord un profil auteur.',
   authorDraftNotFound: 'Brouillon introuvable ou plus accessible.',
-  authorDraftInvalidImage: 'Téléchargez une image de 5 Mo maximum.',
+  authorDraftInvalidImage:
+    'Téléchargez une photo JPEG, PNG ou WebP de 5 Mo et 24 mégapixels maximum.',
   authorDraftLocked:
     'Cette recette est déjà en modération et ne peut pas être modifiée pour le moment.',
   authorDraftNameRequired: 'Indiquez le nom du plat.',

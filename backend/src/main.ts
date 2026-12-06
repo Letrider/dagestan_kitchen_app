@@ -1,10 +1,10 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { static as expressStatic } from 'express';
 import helmet from 'helmet';
-import { join } from 'path';
 import { AppModule } from './app.module';
+import { RecipeImagesService } from './authors/recipe-images.service';
+import { recipeImagesMiddleware } from './authors/recipe-images.middleware';
 
 const getAllowedOrigins = () => {
   const configuredOrigins =
@@ -32,7 +32,8 @@ async function bootstrap() {
 
   app.enableShutdownHooks();
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
-  app.use('/uploads', expressStatic(join(process.cwd(), 'uploads')));
+  const images = app.get(RecipeImagesService);
+  app.use('/uploads', recipeImagesMiddleware(images));
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.useGlobalPipes(

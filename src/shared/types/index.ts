@@ -21,6 +21,12 @@ export type DishMedia = {
   arrows: DishArrowConfig[];
 };
 
+export type DishImageVariants = {
+  small: string;
+  medium: string;
+  large: string;
+};
+
 export type DishType = {
   readonly id: string;
   readonly name: string;
@@ -32,6 +38,7 @@ export type DishType = {
   readonly isVegetarian?: boolean;
   readonly time: number | null;
   readonly img: string;
+  readonly imageVariants?: DishImageVariants;
   readonly media?: DishMedia;
   readonly imgClass: string;
   readonly info?: string;
@@ -107,6 +114,7 @@ export type SearchDish = {
   name: string;
   categories: string[];
   img: string;
+  imageVariants?: DishImageVariants;
   ingredients: string[];
   rate?: number;
   time?: number | null;
