@@ -169,6 +169,17 @@ export class AuthorsController {
     return this.authorsService.listModerationQueue(req.user, query);
   }
 
+  @Get('moderation/:draftId')
+  @Roles('moderator', 'admin')
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Get a submitted recipe for moderation' })
+  getModerationDraft(
+    @Req() req: AuthenticatedRequest,
+    @Param('draftId') draftId: string,
+  ) {
+    return this.authorsService.getModerationDraft(req.user, draftId);
+  }
+
   @Post('moderation/:draftId/review')
   @Roles('moderator', 'admin')
   @UseGuards(RolesGuard)

@@ -38,7 +38,11 @@ export class ListModerationQueueDto {
   @Max(100)
   pageSize?: number;
 
-  @ApiPropertyOptional({ example: 'чуду' })
+  @ApiPropertyOptional({
+    example: 'чуду Амина 06.12.2026',
+    description:
+      'Space-separated name or author terms and optional UTC date (DD.MM.YYYY or YYYY-MM-DD).',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(120)
