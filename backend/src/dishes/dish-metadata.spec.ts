@@ -16,6 +16,6 @@ describe('dish metadata helpers', () => {
   it('filters by tags with all-tags strategy', () => {
     const ids = getMetadataDishIds({ tags: ['traditional', 'broth'] });
 
-    expect(ids).toEqual(['hinkal']);
+    expect(ids).toEqual(['avar_hinkal', 'hinkal']);
   });
 });
