@@ -22,6 +22,7 @@ import { RegisterAuthorDto } from './dto/register-author.dto';
 import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
 import { RecipeImageStorage } from './recipe-image-storage';
 import { RecipeImagesService } from './recipe-images.service';
+import { moderationSearchConditions } from './moderation-search';
 
 const EDITABLE_STATUSES = new Set(['draft', 'needs_changes']);
 const REVIEWABLE_STATUSES = new Set(['pending_review']);
@@ -255,35 +256,14 @@ export class AuthorsService {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
     const searchQuery = query.query?.trim();
-    const where = {
-      status,
-      ...(searchQuery
-        ? {
-            OR: [
-              {
-                name: {
-                  contains: searchQuery,
-                  mode: 'insensitive' as const,
-                },
-              },
-              {
-                author: {
-                  displayName: {
-                    contains: searchQuery,
-                    mode: 'insensitive' as const,
-                  },
-                },
-              },
-            ],
-          }
-        : {}),
-    };
+    const where = { status, AND: moderationSearchConditions(searchQuery) };
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.recipeDraft.findMany({
         where,
         include: {
           author: true,
+          user: { select: { name: true } },
           moderationEvents: { orderBy: { createdAt: 'desc' }, take: 5 },
         },
         orderBy: [{ submittedAt: 'asc' }, { updatedAt: 'desc' }],
@@ -304,6 +284,25 @@ export class AuthorsService {
       query: searchQuery ?? '',
       status,
     };
+  }
+
+  async getModerationDraft(user: AuthUser, draftId: string) {
+    await this.assertModerator(user);
+    const draft = await this.prisma.recipeDraft.findFirst({
+      where: {
+        id: draftId,
+        status: {
+          in: ['pending_review', 'needs_changes', 'approved', 'rejected'],
+        },
+      },
+      include: {
+        author: true,
+        user: { select: { name: true } },
+        moderationEvents: { orderBy: { createdAt: 'desc' }, take: 5 },
+      },
+    });
+    if (!draft) throw new NotFoundException('Recipe draft not found');
+    return draft;
   }
 
   async reviewDraft(

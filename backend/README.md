@@ -36,6 +36,15 @@ If `DGIS_API_KEY` is not provided, backend falls back to local nearby places and
 
 ## Project setup
 
+### Moderation search
+
+The moderation queue accepts space-separated search terms across recipe name,
+author display name and account name. All terms must match. A date in
+`DD.MM.YYYY` or `YYYY-MM-DD` matches the displayed submission date in UTC (or
+the update date when no submission date is available). Search runs before
+pagination. The moderation detail endpoint is restricted to moderators and
+only returns submitted recipes.
+
 ### Recipe images
 
 Author uploads accept JPEG, PNG and non-animated WebP images up to 5 MiB and
