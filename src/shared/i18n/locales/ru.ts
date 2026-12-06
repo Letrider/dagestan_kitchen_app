@@ -272,10 +272,11 @@ export const ru = {
   authorDraftImageUrl: 'Ссылка на фото',
   authorDraftImgClass: 'Класс изображения',
   authorDraftPhoto: 'Фото блюда',
-  authorDraftPhotoHint: 'Загрузите фото с телефона: камера, галерея или файлы.',
+  authorDraftPhotoHint: 'Фото JPEG, PNG или WebP до 5 МБ и 24 мегапикселей.',
   authorDraftChoosePhoto: 'Выбрать фото',
   authorDraftImageUploaded: 'Фото загружено',
   authorDraftImageUploadError: 'Не удалось загрузить фото',
+  authorDraftImagePreviewError: 'Не удалось открыть фото',
   authorDraftSubmit: 'Отправить на модерацию',
   authorDraftSaved: 'Черновик сохранён',
   authorDraftSubmitted: 'Рецепт отправлен на модерацию',
@@ -287,7 +288,7 @@ export const ru = {
   authorProfileCreateFirst: 'Сначала создайте профиль автора.',
   authorDraftNotFound: 'Черновик не найден или больше вам недоступен.',
   authorDraftInvalidImage:
-    'Загрузите изображение формата image/* размером до 5 МБ.',
+    'Загрузите фото JPEG, PNG или WebP до 5 МБ и 24 мегапикселей.',
   authorDraftLocked:
     'Этот рецепт уже отправлен на модерацию и сейчас недоступен для правки.',
   authorDraftNameRequired: 'Укажите название блюда.',

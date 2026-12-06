@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { DishMedia } from '../../../shared/types';
+import { DishImageVariants, DishMedia } from '../../../shared/types';
 import { Arrows } from '../arrows';
 import s from './DishImageWithArrows.module.scss';
 
@@ -13,6 +13,7 @@ interface Props {
   tab: 'recipe' | 'near';
   media?: DishMedia;
   imageSrc?: string;
+  imageVariants?: DishImageVariants;
   nearData?: NearDataItem[];
 }
 
@@ -20,6 +21,7 @@ export const DishImageWithArrows = ({
   tab,
   media,
   imageSrc,
+  imageVariants,
   nearData = [],
 }: Props) => {
   const arrows = media?.arrows ?? [];
@@ -30,6 +32,11 @@ export const DishImageWithArrows = ({
       <img
         className={`${s.dishImage} ${tab === 'near' ? s.near : ''}`}
         src={image}
+        srcSet={
+          imageVariants
+            ? `${imageVariants.medium} 1x, ${imageVariants.large} 2x`
+            : undefined
+        }
         alt="Dish"
       />
 

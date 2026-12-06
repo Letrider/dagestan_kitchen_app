@@ -1,6 +1,7 @@
 import { IonContent, IonPage } from '@ionic/react';
 import { Header } from '../components/main';
 import { i18n } from '../shared/i18n/i18n';
+import { useRecipeImagePreview } from '../shared/hooks/use-recipe-image-preview';
 import {
   localizeCategoryLabel,
   localizeRecipeSize,
@@ -63,6 +64,8 @@ export const Moderation = () => {
     handleFilterSelect,
     handleReview,
   } = useModerationPage(reviewActions);
+  const { preview: imagePreview, failed: imagePreviewFailed } =
+    useRecipeImagePreview(selectedDraft?.imageUrl);
 
   return (
     <IonPage data-route="/moderation">
@@ -194,6 +197,17 @@ export const Moderation = () => {
                       {getModerationStatusLabel(selectedDraft.status)}
                     </span>
                   </div>
+
+                  {imagePreview && (
+                    <img
+                      className={s.recipeImage}
+                      src={imagePreview}
+                      alt={i18n.authorDraftPhoto}
+                    />
+                  )}
+                  {imagePreviewFailed && (
+                    <p role="alert">{i18n.authorDraftImagePreviewError}</p>
+                  )}
 
                   <div className={s.metaGrid}>
                     <div className={s.metaItem}>

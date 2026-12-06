@@ -7,6 +7,14 @@
   background: #f7f7f5;
 }
 
+.recipeImage {
+  display: block;
+  width: 100%;
+  max-height: vh(300);
+  object-fit: cover;
+  border-radius: vh(12);
+}
+
 .hero,
 .queueCard,
 .queueCardActive,

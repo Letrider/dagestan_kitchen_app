@@ -73,7 +73,7 @@ export const Search: React.FC = () => {
                     type="button"
                   >
                     <img
-                      src={dish.img}
+                      src={dish.imageVariants?.small ?? dish.img}
                       alt={dish.name}
                       className={s['result-image']}
                     />
@@ -123,7 +123,7 @@ export const Search: React.FC = () => {
                     type="button"
                   >
                     <img
-                      src={dish.img}
+                      src={dish.imageVariants?.small ?? dish.img}
                       alt=""
                       className={s['suggestion-image']}
                     />

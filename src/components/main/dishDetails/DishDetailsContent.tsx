@@ -94,6 +94,7 @@ export const DishDetailsContent = ({
         <DishImageWithArrows
           media={dish.media}
           imageSrc={dish.img}
+          imageVariants={dish.imageVariants}
           nearData={loading ? [] : nearData}
           tab={tab}
         />

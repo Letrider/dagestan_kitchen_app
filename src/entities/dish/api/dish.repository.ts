@@ -37,8 +37,22 @@ const fetchWithTimeout = async (url: string): Promise<Response> => {
 };
 
 const normalizeDish = (dish: Dish): Dish => {
+  const imageUrl = (value: string) =>
+    value.startsWith('/uploads/') ? buildApiUrl(value) : value;
+
   return {
     ...dish,
+    img: imageUrl(dish.img ?? ''),
+    media: dish.media
+      ? { ...dish.media, image: imageUrl(dish.media.image) }
+      : undefined,
+    imageVariants: dish.imageVariants
+      ? {
+          small: imageUrl(dish.imageVariants.small),
+          medium: imageUrl(dish.imageVariants.medium),
+          large: imageUrl(dish.imageVariants.large),
+        }
+      : undefined,
     time: dish.time ?? 0,
     rate: dish.rate ?? 0,
     persons: dish.persons ?? 1,

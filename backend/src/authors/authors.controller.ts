@@ -2,21 +2,21 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Patch,
   Post,
   Query,
   Req,
   UploadedFile,
+  StreamableFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Request } from 'express';
-import { mkdirSync } from 'fs';
-import { diskStorage } from 'multer';
-import { extname, join } from 'path';
+import { memoryStorage } from 'multer';
 import { AuthUser } from '../auth/auth-user.type';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -30,32 +30,35 @@ import { ReviewRecipeDraftDto } from './dto/review-recipe-draft.dto';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
 import { RegisterAuthorDto } from './dto/register-author.dto';
 import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
+import { RecipeImagesService } from './recipe-images.service';
 
 type AuthenticatedRequest = Request & { user: AuthUser };
 type UploadedRecipeImage = {
-  filename: string;
+  buffer: Buffer;
   mimetype: string;
   size: number;
 };
-
-const uploadDestination = join(process.cwd(), 'uploads', 'authors');
-mkdirSync(uploadDestination, { recursive: true });
-
-const imageStorage = diskStorage({
-  destination: uploadDestination,
-  filename: (_req, file, callback) => {
-    const extension = extname(file.originalname || '').toLowerCase() || '.jpg';
-    const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
-    callback(null, safeName);
-  },
-});
 
 @Controller('authors')
 @ApiTags('authors')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 export class AuthorsController {
-  constructor(private readonly authorsService: AuthorsService) {}
+  constructor(
+    private readonly authorsService: AuthorsService,
+    private readonly images: RecipeImagesService,
+  ) {}
+
+  @Get('uploads/preview')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async previewImage(
+    @Req() req: AuthenticatedRequest,
+    @Query('url') url: string,
+  ) {
+    const image = await this.images.privateImage(req.user, url ?? '');
+    return new StreamableFile(image.body, { type: image.type });
+  }
 
   @Get('me')
   @ApiOperation({ summary: 'Get current author profile with drafts' })
@@ -108,7 +111,7 @@ export class AuthorsController {
   @ApiOperation({ summary: 'Upload recipe image' })
   @UseInterceptors(
     FileInterceptor('image', {
-      storage: imageStorage,
+      storage: memoryStorage(),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {

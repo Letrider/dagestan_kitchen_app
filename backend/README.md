@@ -36,6 +36,36 @@ If `DGIS_API_KEY` is not provided, backend falls back to local nearby places and
 
 ## Project setup
 
+### Recipe images
+
+Author uploads accept JPEG, PNG and non-animated WebP images up to 5 MiB and
+24 megapixels. The API keeps the original and generates WebP variants up to
+320, 768 and 1600 pixels on the longest side without enlarging smaller images.
+Variants are rotated according to EXIF orientation and do not retain EXIF
+metadata. The 768 pixel version is the canonical URL.
+
+Uploads default to the persistent local `uploads` directory. To use a **private**
+S3-compatible bucket for new uploads, set `RECIPE_IMAGE_STORAGE=s3`,
+`S3_ENDPOINT` (HTTPS), `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID` and
+`S3_SECRET_ACCESS_KEY` in the server's secret environment file. Do not commit
+the keys. The application requires permission to put, get and delete objects;
+the bucket itself must not permit anonymous reads. Incomplete S3 settings
+cause an error rather than falling back to local storage.
+
+The API serves variants publicly only when referenced by a published dish.
+An authenticated author can view their uploaded images and draft images;
+moderators can view images attached to drafts. Originals are never served.
+Existing local uploads remain local and are not automatically copied to S3.
+Existing externally hosted image URLs cannot be made private by this API.
+Do not configure a reverse proxy or other server to serve `uploads` directly:
+that bypasses authorization. Already cached or previously shared photos cannot
+be made private retroactively.
+
+Back up the database, local uploads volume and S3 bucket together. The database
+tracks ownership and which storage contains each new image. Keep the same bucket
+configuration for an environment while it contains referenced images; switching
+buckets requires a migration. Apply database migrations before using this code.
+
 ```bash
 $ npm install
 ```

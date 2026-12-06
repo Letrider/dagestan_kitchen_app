@@ -1,3 +1,5 @@
+import { getRecipeImageVariants } from '../authors/recipe-image';
+
 type DishArrowAnimation = {
   initial: Record<string, number>;
   animate: Record<string, number>;
@@ -157,12 +159,20 @@ export const resolveDishMedia = (dishId: string): DishMedia => {
   return dishMediaMap[dishId] ?? defaultDishMedia;
 };
 
-export const enrichDishWithMedia = <T extends { id: string }>(dish: T) => {
-  const media = resolveDishMedia(dish.id);
+export const enrichDishWithMedia = <
+  T extends { id: string; imageUrl?: string | null },
+>(
+  dish: T,
+) => {
+  const defaultMedia = resolveDishMedia(dish.id);
+  const media = dish.imageUrl
+    ? { ...defaultMedia, image: dish.imageUrl }
+    : defaultMedia;
 
   return {
     ...dish,
     img: media.image,
     media,
+    imageVariants: getRecipeImageVariants(dish.imageUrl),
   };
 };
