@@ -21,12 +21,22 @@ model User {
   ratings          DishRating[]
 }
 
+model RecipeImage {
+  id        String   @id
+  userId    String
+  storage   String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
 model Dish {
   id            String            @id
   name          String
   categories    String[]
   time          Int?
   imgClass      String
+  imageUrl      String?
   info          String?
   steps         String[]
   stepSeconds   Int[]             @default([])
@@ -43,6 +53,7 @@ model Dish {
 
   @@index([authorId])
   @@index([sourceType])
+  @@index([imageUrl])
 }
 
 model AuthorProfile {
@@ -90,6 +101,7 @@ model RecipeDraft {
   @@index([authorId])
   @@index([userId])
   @@index([status])
+  @@index([imageUrl])
 }
 
 model RecipeModerationEvent {

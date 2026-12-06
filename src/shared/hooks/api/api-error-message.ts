@@ -89,6 +89,8 @@ export const getAuthoringErrorMessage = (error: unknown, fallback: string) => {
     includesOneOf(serverMessage, [
       'image file is required',
       'only image uploads are allowed',
+      'only jpeg, png and webp images are allowed',
+      'invalid or unsupported image',
       'file too large',
     ])
   ) {

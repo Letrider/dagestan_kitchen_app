@@ -271,10 +271,11 @@ export const en = {
   authorDraftImgClass: 'Image class',
   authorDraftPhoto: 'Dish photo',
   authorDraftPhotoHint:
-    'Upload a photo from your phone: camera, gallery, or files.',
+    'JPEG, PNG or WebP photo, up to 5 MB and 24 megapixels.',
   authorDraftChoosePhoto: 'Choose photo',
   authorDraftImageUploaded: 'Photo uploaded',
   authorDraftImageUploadError: 'Failed to upload photo',
+  authorDraftImagePreviewError: 'Failed to open photo',
   authorDraftSubmit: 'Submit for review',
   authorDraftSaved: 'Draft saved',
   authorDraftSubmitted: 'Recipe submitted for review',
@@ -285,7 +286,7 @@ export const en = {
   authorDraftModeratorComment: 'Moderator comment',
   authorProfileCreateFirst: 'Create an author profile first.',
   authorDraftNotFound: 'Draft not found or no longer available.',
-  authorDraftInvalidImage: 'Upload an image file up to 5 MB.',
+  authorDraftInvalidImage: 'Upload a JPEG, PNG or WebP photo up to 5 MB and 24 megapixels.',
   authorDraftLocked:
     'This recipe is already in moderation and cannot be edited right now.',
   authorDraftNameRequired: 'Enter the dish name.',

@@ -15,6 +15,7 @@ export const DishItem = ({
   id,
   name,
   img,
+  imageVariants,
   imgClass,
   time,
   rate,
@@ -87,7 +88,7 @@ export const DishItem = ({
           <div className={`${s['list__img']}`}>
             <IonImageWithFallback
               className={s['list__image']}
-              src={img}
+              src={imageVariants?.small ?? img}
               alt={name}
               fallbackText="No photo"
             />
