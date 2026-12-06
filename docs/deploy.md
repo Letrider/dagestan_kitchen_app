@@ -1,8 +1,79 @@
 # Backend Deploy
 
-Лаконичная схема для одной VM: приватный репозиторий клонируется на сервер, backend запускается через Docker Compose, данные живут в Docker volumes.
+## Flow: feature → stage → prod
 
-## Quick Deploy Checklist
+```
+feature/* ──PR──▶ develop ──auto──▶ STAGE ──PR──▶ main ──approve──▶ PROD
+          (CI)            (CI+deploy)        (CI)        (CI+deploy)
+```
+
+1. `git switch develop && git pull && git switch -c feature/my-change`
+2. Работаешь, пушишь, открываешь PR **в `develop`** → запускается CI (lint, тесты, build).
+3. Merge в `develop` → workflow `Deploy Backend` снова гоняет CI и деплоит на **stage** (env `stage`).
+4. Проверяешь на stage (`dev:stage` / `cap:ios:stage` собирают фронт против stage API).
+5. Открываешь PR `develop` → `main`, merge → CI, затем деплой на **prod** (env `production`). Merge этого PR и есть «approve». Если подключишь GitHub Pro — включи Required reviewers на `production`, и job будет ждать подтверждения.
+6. Hotfix: ветка от `main`, PR в `main`, затем обратно смержить `main` в `develop`.
+
+Прямые пуши в `develop`/`main` не делаем — только через PR с зелёным CI (на текущем тарифе GitHub для приватного репо branch protection недоступна, поэтому это договорённость). Деплой разрешён только из этих двух веток.
+
+### Stage и prod на одной VM
+
+| | stage | prod |
+|---|---|---|
+| ветка | `develop` | `main` |
+| каталог на VM | `~/dagestan_kitchen_app_stage` | `~/dagestan_kitchen_app` |
+| compose project | `dagestan-stage` | `deploy` (не менять — иначе потеряются volumes прода) |
+| `API_PORT` | `3001` | `3000` |
+| env-файл | `deploy/backend.env` в своём каталоге (шаблон `backend.stage.env.example`) | `deploy/backend.env` |
+| GitHub Environment | `stage` | `production` |
+
+У stage своя база, Redis, uploads и свой `JWT_SECRET`.
+
+### Настройка stage на VM (один раз)
+
+```bash
+ssh letrider@VM
+git clone git@github.com:Letrider/dagestan_kitchen_app.git ~/dagestan_kitchen_app_stage
+cd ~/dagestan_kitchen_app_stage
+git checkout develop
+cp deploy/backend.stage.env.example deploy/backend.env
+nano deploy/backend.env   # пароли и JWT_SECRET: openssl rand -hex 32
+```
+
+Если используешь firewall/Security Group в облаке — открой порт `3001`.
+
+### Настройка GitHub (один раз)
+
+Secrets задаются **на уровне Environment** (Settings → Environments), у каждого окружения свои значения:
+
+| Secret | stage | production |
+|---|---|---|
+| `DEPLOY_HOST` | IP VM | IP VM |
+| `DEPLOY_USER` | `letrider` | `letrider` |
+| `DEPLOY_PATH` | `/home/letrider/dagestan_kitchen_app_stage` | `/home/letrider/dagestan_kitchen_app` |
+| `DEPLOY_SSH_KEY` | приватный ключ | приватный ключ |
+
+Environments `stage` и `production` уже созданы; deployment branches ограничены (`develop` / `main`).
+С GitHub Pro (или публичным репо) дополнительно включи: Required reviewers на `production` и branch protection для `develop`/`main` (require PR + status checks `frontend`, `backend`).
+
+### Ручной деплой
+
+```bash
+DEPLOY_HOST=111.88.241.141 DEPLOY_KEY=~/.ssh/yandex_vm npm run deploy:backend:stage
+DEPLOY_HOST=111.88.241.141 DEPLOY_KEY=~/.ssh/yandex_vm npm run deploy:backend:prod
+```
+
+Или GitHub → Actions → Deploy Backend → Run workflow (выбери ветку `develop` или `main`).
+
+### Фронтенд / iOS
+
+`npm run cap:ios:stage` собирает приложение в режиме `stage` и читает `.env.stage`
+(`VITE_API_URL=http://<VM>:3001`). `npm run cap:ios:cloud` — прод (`.env.cloud`).
+Фронт публикуется вручную через Xcode; stage-сборку можно ставить через TestFlight/на устройство отдельно от прод-сборки.
+
+---
+
+## Quick Deploy Checklist (ручной, на prod)
 
 Обычный деплой с Mac из корня проекта:
 
@@ -10,7 +81,7 @@
 git add .
 git commit -m "Describe changes"
 git push
-DEPLOY_HOST=111.88.241.141 DEPLOY_KEY=~/.ssh/yandex_vm npm run deploy:backend
+DEPLOY_HOST=111.88.241.141 DEPLOY_KEY=~/.ssh/yandex_vm npm run deploy:backend:prod
 ```
 
 Скрипт сам зайдет на сервер, сделает `git pull`, пересоберет backend, применит Prisma migrations, запустит seed блюд и проверит `/api/health`.
@@ -24,7 +95,7 @@ curl http://111.88.241.141:3000/api/health
 Ожидаемый ответ:
 
 ```json
-{"status":"ok","timestamp":"..."}
+{ "status": "ok", "timestamp": "..." }
 ```
 
 Ручной деплой на сервере:

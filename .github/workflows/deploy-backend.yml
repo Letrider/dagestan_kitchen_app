@@ -1,11 +1,28 @@
 name: Deploy Backend
 
+# develop -> stage (automatic), main -> production (approval is configured on
+# the `production` GitHub Environment). Manual runs deploy the selected branch
+# ("Use workflow from"); only develop and main are allowed.
 on:
+  push:
+    branches: [develop, main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
+  ci:
+    if: github.ref_name == 'main' || github.ref_name == 'develop'
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'stage' }}
+    env:
+      DEPLOY_ENV: ${{ github.ref_name == 'main' && 'prod' || 'stage' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -18,8 +35,8 @@ jobs:
       - name: Deploy
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'letrider' }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/home/letrider/dagestan_kitchen_app' }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           DEPLOY_BRANCH: ${{ github.ref_name }}
           DEPLOY_KEY: ~/.ssh/deploy_key
-        run: npm run deploy:backend
+        run: scripts/deploy-backend.sh
