@@ -1,25 +1,20 @@
-import { useIonRouter } from '@ionic/react';
+import { useAppNavigation } from './use-app-navigation';
 
 export const useNavigateDish = () => {
-	const router = useIonRouter();
+  const { open, back, reset } = useAppNavigation();
 
-	const openDish = (dishId: string) => {
-		router.push(`/dish/${encodeURIComponent(dishId)}`, 'forward');
-	};
+  const openDish = (dishId: string) => {
+    open(`/dish/${encodeURIComponent(dishId)}`);
+  };
 
-	const goBack = (fallbackRoute = '/home', forceFallback = false) => {
-		if (forceFallback) {
-			router.push(fallbackRoute, 'root', 'replace');
-			return;
-		}
+  const goBack = (fallbackRoute = '/home', forceFallback = false) => {
+    if (forceFallback) {
+      reset(fallbackRoute);
+      return;
+    }
 
-		if (router.canGoBack()) {
-			router.goBack();
-			return;
-		}
+    back(fallbackRoute);
+  };
 
-		router.push(fallbackRoute, 'back', 'replace');
-	};
-
-	return { openDish, goBack };
+  return { openDish, goBack };
 };

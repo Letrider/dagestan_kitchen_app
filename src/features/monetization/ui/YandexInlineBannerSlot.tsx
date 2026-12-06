@@ -1,259 +1,302 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { MonetizationPlacementCard, trackMonetizationEvent } from "../model";
-import { YandexInlineBannerAds } from "../../../shared/native/yandex-inline-banner-ads";
-import { MonetizationCard } from "./MonetizationCard";
-import s from "./YandexInlineBannerSlot.module.scss";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MonetizationPlacementCard, trackMonetizationEvent } from '../model';
+import { YandexInlineBannerAds } from '../../../shared/native/yandex-inline-banner-ads';
+import { MonetizationCard } from './MonetizationCard';
+import s from './YandexInlineBannerSlot.module.scss';
 
 type YandexInlineBannerSlotProps = {
-	slotId: string;
-	placementId: "home_feed";
-	fallbackCard?: MonetizationPlacementCard | null;
+  slotId: string;
+  placementId: 'home_feed';
+  fallbackCard?: MonetizationPlacementCard | null;
 };
 
-const bannerEnabled = import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_ENABLED !== "false";
-const bannerTestMode = import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_TEST_MODE === "true";
+const bannerEnabled =
+  import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_ENABLED !== 'false';
+const bannerTestMode =
+  import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_TEST_MODE === 'true';
 const configuredBannerAdUnitId = String(
-	import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_AD_UNIT_ID ?? "",
+  import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_AD_UNIT_ID ?? '',
 ).trim();
-const bannerAdUnitId = bannerTestMode ? "demo-banner-yandex" : configuredBannerAdUnitId;
+const bannerAdUnitId = bannerTestMode
+  ? 'demo-banner-yandex'
+  : configuredBannerAdUnitId;
 const configuredBannerMaxHeight = Number(
-	import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_MAX_HEIGHT ?? "180",
+  import.meta.env.VITE_YANDEX_HOME_FEED_BANNER_MAX_HEIGHT ?? '180',
 );
 const bannerMaxHeight = Number.isFinite(configuredBannerMaxHeight)
-	? Math.max(120, configuredBannerMaxHeight)
-	: 180;
-const bannerSponsorName = "Yandex Advertising Network";
+  ? Math.max(120, configuredBannerMaxHeight)
+  : 180;
+const bannerSponsorName = 'Yandex Advertising Network';
 
 export const YandexInlineBannerSlot = ({
-	slotId,
-	placementId,
-	fallbackCard,
+  slotId,
+  placementId,
+  fallbackCard,
 }: YandexInlineBannerSlotProps) => {
-	const slotRef = useRef<HTMLDivElement | null>(null);
-	const rafIdRef = useRef<number | null>(null);
-	const hasTrackedImpressionRef = useRef(false);
-	const [isSupported, setIsSupported] = useState<boolean | null>(null);
-	const [hasFailed, setHasFailed] = useState(false);
-	const [hasLoaded, setHasLoaded] = useState(false);
-	const [failureReason, setFailureReason] = useState<string | null>(null);
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const hasTrackedImpressionRef = useRef(false);
+  const [isSupported, setIsSupported] = useState<boolean | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [failureReason, setFailureReason] = useState<string | null>(null);
 
-	const shouldUseNativeBanner = useMemo(
-		() => bannerEnabled && Boolean(bannerAdUnitId) && isSupported !== false && !hasFailed,
-		[hasFailed, isSupported],
-	);
+  const shouldUseNativeBanner = useMemo(
+    () =>
+      bannerEnabled &&
+      Boolean(bannerAdUnitId) &&
+      isSupported !== false &&
+      !hasFailed,
+    [hasFailed, isSupported],
+  );
 
-	useEffect(() => {
-		let isCancelled = false;
+  useEffect(() => {
+    let isCancelled = false;
 
-		const detectSupport = async () => {
-			if (!bannerEnabled || !bannerAdUnitId) {
-				setIsSupported(false);
-				return;
-			}
+    const detectSupport = async () => {
+      if (!bannerEnabled || !bannerAdUnitId) {
+        setIsSupported(false);
+        return;
+      }
 
-			const supported = await YandexInlineBannerAds.isSupported();
+      const supported = await YandexInlineBannerAds.isSupported();
 
-			if (!isCancelled) {
-				setIsSupported(supported);
-			}
-		};
+      if (!isCancelled) {
+        setIsSupported(supported);
+      }
+    };
 
-		void detectSupport();
+    void detectSupport();
 
-		return () => {
-			isCancelled = true;
-		};
-	}, []);
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
-	useEffect(() => {
-		if (!shouldUseNativeBanner) {
-			return;
-		}
+  useEffect(() => {
+    if (!shouldUseNativeBanner) {
+      return;
+    }
 
-		let isCancelled = false;
-		const removeHandlers: Array<() => Promise<void>> = [];
+    let isCancelled = false;
+    const removeHandlers: Array<() => Promise<void>> = [];
 
-		const loadListenerPromise = YandexInlineBannerAds.addListener?.("inlineBannerDidLoad", ({ slotId: eventSlotId }) => {
-			if (eventSlotId !== slotId || isCancelled) {
-				return;
-			}
+    const loadListenerPromise = YandexInlineBannerAds.addListener?.(
+      'inlineBannerDidLoad',
+      ({ slotId: eventSlotId }) => {
+        if (eventSlotId !== slotId || isCancelled) {
+          return;
+        }
 
-			setFailureReason(null);
-			setHasLoaded(true);
-		});
+        setFailureReason(null);
+        setHasLoaded(true);
+      },
+    );
 
-		void loadListenerPromise?.then((listener) => {
-			if (isCancelled) {
-				void listener.remove();
-				return;
-			}
+    void loadListenerPromise?.then((listener) => {
+      if (isCancelled) {
+        void listener.remove();
+        return;
+      }
 
-			removeHandlers.push(() => listener.remove());
-		});
+      removeHandlers.push(() => listener.remove());
+    });
 
-		const failListenerPromise = YandexInlineBannerAds.addListener?.(
-			"inlineBannerDidFailLoading",
-			({ slotId: eventSlotId, errorMessage }) => {
-				if (eventSlotId !== slotId || isCancelled) {
-					return;
-				}
+    const failListenerPromise = YandexInlineBannerAds.addListener?.(
+      'inlineBannerDidFailLoading',
+      ({ slotId: eventSlotId, errorMessage }) => {
+        if (eventSlotId !== slotId || isCancelled) {
+          return;
+        }
 
-				const message = errorMessage?.trim() || "Unknown Yandex banner loading error";
-				setFailureReason(message);
-				setHasFailed(true);
-				void YandexInlineBannerAds.remove(slotId);
-			},
-		);
+        const message =
+          errorMessage?.trim() || 'Unknown Yandex banner loading error';
+        setFailureReason(message);
+        setHasFailed(true);
+        void YandexInlineBannerAds.remove(slotId);
+      },
+    );
 
-		void failListenerPromise?.then((listener) => {
-			if (isCancelled) {
-				void listener.remove();
-				return;
-			}
+    void failListenerPromise?.then((listener) => {
+      if (isCancelled) {
+        void listener.remove();
+        return;
+      }
 
-			removeHandlers.push(() => listener.remove());
-		});
+      removeHandlers.push(() => listener.remove());
+    });
 
-		const impressionListenerPromise = YandexInlineBannerAds.addListener?.(
-			"inlineBannerDidTrackImpression",
-			({ slotId: eventSlotId }) => {
-				if (eventSlotId !== slotId || isCancelled || hasTrackedImpressionRef.current) {
-					return;
-				}
+    const impressionListenerPromise = YandexInlineBannerAds.addListener?.(
+      'inlineBannerDidTrackImpression',
+      ({ slotId: eventSlotId }) => {
+        if (
+          eventSlotId !== slotId ||
+          isCancelled ||
+          hasTrackedImpressionRef.current
+        ) {
+          return;
+        }
 
-				hasTrackedImpressionRef.current = true;
-				void trackMonetizationEvent({
-					placementId,
-					campaignId: bannerAdUnitId,
-					campaignType: "yandex-banner",
-					eventType: "impression",
-					sponsorName: bannerSponsorName,
-				});
-			},
-		);
+        hasTrackedImpressionRef.current = true;
+        void trackMonetizationEvent({
+          placementId,
+          campaignId: bannerAdUnitId,
+          campaignType: 'yandex-banner',
+          eventType: 'impression',
+          sponsorName: bannerSponsorName,
+        });
+      },
+    );
 
-		void impressionListenerPromise?.then((listener) => {
-			if (isCancelled) {
-				void listener.remove();
-				return;
-			}
+    void impressionListenerPromise?.then((listener) => {
+      if (isCancelled) {
+        void listener.remove();
+        return;
+      }
 
-			removeHandlers.push(() => listener.remove());
-		});
+      removeHandlers.push(() => listener.remove());
+    });
 
-		return () => {
-			isCancelled = true;
-			for (const removeHandler of removeHandlers) {
-				void removeHandler();
-			}
-		};
-	}, [placementId, shouldUseNativeBanner, slotId]);
+    return () => {
+      isCancelled = true;
+      for (const removeHandler of removeHandlers) {
+        void removeHandler();
+      }
+    };
+  }, [placementId, shouldUseNativeBanner, slotId]);
 
-	useEffect(() => {
-		if (!shouldUseNativeBanner) {
-			return;
-		}
+  useEffect(() => {
+    if (!shouldUseNativeBanner) {
+      return;
+    }
 
-		const syncBanner = () => {
-			const element = slotRef.current;
+    let isMounted = true;
+    let ionContentElement: HTMLIonContentElement | null = null;
+    let scrollElement: HTMLElement | null = null;
 
-			if (!element) {
-				return;
-			}
+    const syncBanner = () => {
+      const element = slotRef.current;
 
-			const rect = element.getBoundingClientRect();
-			const isOutsideViewport =
-				rect.bottom <= 0 ||
-				rect.top >= window.innerHeight ||
-				rect.right <= 0 ||
-				rect.left >= window.innerWidth;
+      if (!element) {
+        return;
+      }
 
-			void YandexInlineBannerAds.upsert({
-				slotId,
-				adUnitId: bannerAdUnitId,
-				x: Math.max(0, rect.left),
-				y: Math.max(0, rect.top),
-				width: Math.max(1, rect.width),
-				maxHeight: Math.max(rect.height, bannerMaxHeight),
-				hidden: isOutsideViewport || rect.width < 10 || rect.height < 10,
-			}).then((mounted) => {
-				if (mounted) {
-					return;
-				}
+      const rect = element.getBoundingClientRect();
+      const contentRect = ionContentElement?.getBoundingClientRect();
+      const visibleTop = contentRect ? Math.max(0, contentRect.top) : 0;
+      const visibleBottom = contentRect
+        ? Math.min(window.innerHeight, contentRect.bottom)
+        : window.innerHeight;
+      const isOutsideViewport =
+        rect.top < visibleTop ||
+        rect.bottom > visibleBottom ||
+        rect.right <= 0 ||
+        rect.left >= window.innerWidth;
 
-				setFailureReason("Inline banner could not be mounted on the native host view.");
-				setHasFailed(true);
-				void YandexInlineBannerAds.remove(slotId);
-			});
-		};
+      void YandexInlineBannerAds.upsert({
+        slotId,
+        adUnitId: bannerAdUnitId,
+        x: Math.max(0, rect.left),
+        y: Math.max(0, rect.top),
+        width: Math.max(1, rect.width),
+        maxHeight: Math.max(rect.height, bannerMaxHeight),
+        hidden: isOutsideViewport || rect.width < 10 || rect.height < 10,
+      }).then((mounted) => {
+        if (mounted) {
+          return;
+        }
 
-		const queueSync = () => {
-			if (rafIdRef.current !== null) {
-				cancelAnimationFrame(rafIdRef.current);
-			}
+        setFailureReason(
+          'Inline banner could not be mounted on the native host view.',
+        );
+        setHasFailed(true);
+        void YandexInlineBannerAds.remove(slotId);
+      });
+    };
 
-			rafIdRef.current = window.requestAnimationFrame(() => {
-				rafIdRef.current = null;
-				syncBanner();
-			});
-		};
+    const queueSync = () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
 
-		queueSync();
+      rafIdRef.current = window.requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        syncBanner();
+      });
+    };
 
-		const resizeObserver =
-			typeof ResizeObserver !== "undefined" && slotRef.current
-				? new ResizeObserver(() => {
-						queueSync();
-					})
-				: null;
+    queueSync();
 
-		if (resizeObserver && slotRef.current) {
-			resizeObserver.observe(slotRef.current);
-		}
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && slotRef.current
+        ? new ResizeObserver(() => {
+            queueSync();
+          })
+        : null;
 
-		window.addEventListener("resize", queueSync);
-		window.addEventListener("scroll", queueSync, true);
+    if (resizeObserver && slotRef.current) {
+      resizeObserver.observe(slotRef.current);
+    }
 
-		return () => {
-			if (rafIdRef.current !== null) {
-				cancelAnimationFrame(rafIdRef.current);
-				rafIdRef.current = null;
-			}
+    window.addEventListener('resize', queueSync);
+    window.addEventListener('scroll', queueSync, true);
 
-			resizeObserver?.disconnect();
-			window.removeEventListener("resize", queueSync);
-			window.removeEventListener("scroll", queueSync, true);
-			void YandexInlineBannerAds.remove(slotId);
-		};
-	}, [hasLoaded, shouldUseNativeBanner, slotId]);
+    ionContentElement = slotRef.current?.closest(
+      'ion-content',
+    ) as HTMLIonContentElement | null;
+    void ionContentElement?.getScrollElement?.().then((element) => {
+      if (!isMounted) {
+        return;
+      }
 
-	if (!shouldUseNativeBanner) {
-		return fallbackCard ? <MonetizationCard card={fallbackCard} /> : null;
-	}
+      scrollElement = element;
+      scrollElement.addEventListener('scroll', queueSync, { passive: true });
+      queueSync();
+    });
 
-	return (
-		<div
-			ref={slotRef}
-			className={s.slot}
-			style={{ minHeight: `${bannerMaxHeight}px` }}
-			aria-label="Yandex inline banner"
-		>
-			<div className={s.slotPlaceholder}>
-				<div className={s.slotBadges}>
-					<span className={s.slotBadge}>Ad</span>
-					<span className={s.slotSponsor}>Yandex</span>
-				</div>
-				<div className={s.slotCopy}>
-					<h3>{hasLoaded ? "Реклама загружена" : "Подгружаем баннер в ленту"}</h3>
-					<p>
-						{hasLoaded
-							? "Нативный inline banner встроен между карточками и не перекрывает основной контент."
-							: "Блок зарезервирован под ненавязчивую рекламу между блюдами на главной."}
-					</p>
-					{failureReason ? <p>{failureReason}</p> : null}
-				</div>
-				<span className={s.slotHint}>{bannerAdUnitId}</span>
-			</div>
-		</div>
-	);
+    return () => {
+      isMounted = false;
+
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', queueSync);
+      window.removeEventListener('scroll', queueSync, true);
+      scrollElement?.removeEventListener('scroll', queueSync);
+      void YandexInlineBannerAds.remove(slotId);
+    };
+  }, [shouldUseNativeBanner, slotId]);
+
+  if (!shouldUseNativeBanner) {
+    return fallbackCard ? <MonetizationCard card={fallbackCard} /> : null;
+  }
+
+  return (
+    <div
+      ref={slotRef}
+      className={`${s.slot} ${hasLoaded ? s.slotLoaded : ''}`}
+      style={{ minHeight: `${bannerMaxHeight}px` }}
+      aria-label="Yandex inline banner"
+    >
+      <div className={s.slotPlaceholder}>
+        {!hasLoaded ? (
+          <>
+            <div className={s.slotBadges}>
+              <span className={s.slotBadge}>Ad</span>
+              <span className={s.slotSponsor}>Yandex</span>
+            </div>
+            <div className={s.slotCopy}>
+              <h3>Подгружаем баннер в ленту</h3>
+              <p>Блок зарезервирован под рекламу между блюдами на главной.</p>
+              {failureReason ? <p>{failureReason}</p> : null}
+            </div>
+            <span className={s.slotHint}>{bannerAdUnitId}</span>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
 };

@@ -1,5 +1,6 @@
 export * from './AuthorDraftEditor';
 export * from './AuthorStudio';
+export * from './AuthorRegistration';
 export * from './ChooseLanguage';
 export * from './CookMode';
 export * from './Dish';
@@ -12,4 +13,5 @@ export * from './Home';
 export * from './Login';
 export * from './Moderation';
 export * from './Profile';
+export * from './PersonalDetails';
 export * from './Register';

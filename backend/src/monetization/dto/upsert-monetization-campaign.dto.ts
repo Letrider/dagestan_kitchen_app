@@ -41,7 +41,9 @@ export class UpsertMonetizationCampaignDto {
   @MaxLength(800)
   description!: string;
 
-  @ApiPropertyOptional({ example: 'Партнерская интеграция для туристов и локальных гидов.' })
+  @ApiPropertyOptional({
+    example: 'Партнерская интеграция для туристов и локальных гидов.',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(240)

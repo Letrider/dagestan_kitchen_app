@@ -1,0 +1,66 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: vh(8);
+  border: vh(1) solid transparent;
+  border-radius: vh(12);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.button:disabled {
+  cursor: default;
+  border-color: #e2e2e2;
+  background: #e2e2e2;
+  color: #969696;
+  opacity: 1;
+}
+.sizeSm {
+  min-height: vh(36);
+  padding: 0 vh(12);
+  font-size: vh(13);
+}
+.sizeMd {
+  min-height: vh(44);
+  padding: 0 vh(15);
+  font-size: vh(14);
+}
+.sizeLg {
+  min-height: vh(48);
+  padding: 0 vh(18);
+  font-size: vh(16);
+}
+.fullWidth {
+  width: 100%;
+}
+.variantPrimary {
+  background: #ff734a;
+  border-color: #ff734a;
+  color: #fff;
+}
+.variantSecondary {
+  background: #fff;
+  border-color: rgba(0, 0, 0, 0.16);
+  color: rgba(0, 0, 0, 0.72);
+}
+.variantGhost {
+  background: transparent;
+  border-color: transparent;
+  color: #ff734a;
+}
+.variantDanger {
+  background: #fff;
+  border-color: rgba(214, 68, 51, 0.36);
+  color: #c74736;
+}

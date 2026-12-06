@@ -1,25 +1,43 @@
 name: Deploy Backend
 
 on:
+  push:
+    branches: [develop, stage]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
+  ci:
+    if: github.ref_name == 'develop' || github.ref_name == 'stage' || (github.ref_name == 'prod' && github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Write SSH key
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-
-      - name: Deploy
+      - name: Configure SSH
         env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
+          chmod 600 "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Deploy tested commit
+        env:
+          DEPLOY_ENV: ${{ github.ref_name }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'letrider' }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/home/letrider/dagestan_kitchen_app' }}
-          DEPLOY_BRANCH: ${{ github.ref_name }}
-          DEPLOY_KEY: ~/.ssh/deploy_key
-        run: npm run deploy:backend
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_SHA: ${{ github.sha }}
+          DEPLOY_KEY: ${{ runner.temp }}/deploy_key
+        run: scripts/deploy-backend.sh

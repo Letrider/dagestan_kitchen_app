@@ -22,8 +22,7 @@ export const MONETIZATION_TONES = ['sunset', 'forest', 'sky'] as const;
 
 export const MONETIZATION_VARIANTS = ['feed', 'near'] as const;
 
-export type MonetizationPlacementId =
-  (typeof MONETIZATION_PLACEMENTS)[number];
+export type MonetizationPlacementId = (typeof MONETIZATION_PLACEMENTS)[number];
 
 export type MonetizationEventType = (typeof MONETIZATION_EVENT_TYPES)[number];
 

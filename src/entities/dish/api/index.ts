@@ -1,1 +1,1 @@
-export * from "./dish.repository";
+export * from './dish.repository';

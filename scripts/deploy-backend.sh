@@ -1,36 +1,72 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${DEPLOY_HOST:?Set DEPLOY_HOST, for example 111.88.241.141}"
-: "${DEPLOY_USER:=letrider}"
-: "${DEPLOY_PATH:=/home/${DEPLOY_USER}/dagestan_kitchen_app}"
-: "${DEPLOY_BRANCH:=main}"
-: "${COMPOSE_FILE:=deploy/backend.compose.yml}"
+: "${DEPLOY_ENV:?Set DEPLOY_ENV to develop, stage or prod}"
+: "${DEPLOY_HOST:?Set DEPLOY_HOST}"
+: "${DEPLOY_USER:?Set DEPLOY_USER}"
+: "${DEPLOY_PATH:?Set DEPLOY_PATH}"
 
-SSH_TARGET="${DEPLOY_USER}@${DEPLOY_HOST}"
-SSH_OPTS=()
+case "${DEPLOY_ENV}" in
+  develop|stage|prod) ;;
+  *) echo "Invalid DEPLOY_ENV: ${DEPLOY_ENV}" >&2; exit 1 ;;
+esac
 
+DEPLOY_BRANCH="${DEPLOY_ENV}"
+DEPLOY_SHA="${DEPLOY_SHA:-}"
+SSH_OPTS=(-o StrictHostKeyChecking=yes)
 if [[ -n "${DEPLOY_KEY:-}" ]]; then
-  SSH_OPTS=(-i "${DEPLOY_KEY}")
+  SSH_OPTS+=(-i "${DEPLOY_KEY}" -o IdentitiesOnly=yes)
 fi
 
-ssh "${SSH_OPTS[@]}" "${SSH_TARGET}" "DEPLOY_PATH='${DEPLOY_PATH}' DEPLOY_BRANCH='${DEPLOY_BRANCH}' COMPOSE_FILE='${COMPOSE_FILE}' bash -s" <<'REMOTE'
+printf -v REMOTE_ARGS '%q ' "${DEPLOY_ENV}" "${DEPLOY_PATH}" "${DEPLOY_BRANCH}" "${DEPLOY_SHA}"
+ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "bash -s -- ${REMOTE_ARGS}" <<'REMOTE'
 set -euo pipefail
+DEPLOY_ENV="$1"
+DEPLOY_PATH="$2"
+DEPLOY_BRANCH="$3"
+DEPLOY_SHA="$4"
 
 cd "${DEPLOY_PATH}"
-
 git fetch origin "${DEPLOY_BRANCH}"
-git checkout "${DEPLOY_BRANCH}"
-git pull --ff-only origin "${DEPLOY_BRANCH}"
+if [[ -n "${DEPLOY_SHA}" ]]; then
+  [[ "${DEPLOY_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid deploy SHA" >&2; exit 1; }
+  git merge-base --is-ancestor "${DEPLOY_SHA}" FETCH_HEAD
+  git checkout --detach "${DEPLOY_SHA}"
+else
+  git checkout --detach FETCH_HEAD
+fi
 
-test -f deploy/backend.env
+export BACKEND_CONFIG_FILE="${DEPLOY_PATH}/deploy/${DEPLOY_ENV}.env"
+export BACKEND_ENV_FILE="${HOME}/.config/dagestan-kitchen/${DEPLOY_ENV}.env"
+test -f "${BACKEND_CONFIG_FILE}"
+test -f "${BACKEND_ENV_FILE}"
 set -a
-. deploy/backend.env
+. "${BACKEND_CONFIG_FILE}"
+. "${BACKEND_ENV_FILE}"
 set +a
+: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the secret env file}"
+: "${DATABASE_URL:?Set DATABASE_URL in the secret env file}"
+: "${JWT_SECRET:?Set JWT_SECRET in the secret env file}"
 
-docker compose --env-file deploy/backend.env -f "${COMPOSE_FILE}" up -d --build
-docker compose --env-file deploy/backend.env -f "${COMPOSE_FILE}" exec -T api npx prisma migrate deploy
-docker compose --env-file deploy/backend.env -f "${COMPOSE_FILE}" exec -T api npm run seed:dishes
-docker compose --env-file deploy/backend.env -f "${COMPOSE_FILE}" ps
-curl --fail --silent --show-error http://localhost:${API_PORT:-3000}/api/health
+compose() {
+  docker compose -p "dagestan-${DEPLOY_ENV}" \
+    --env-file "${BACKEND_CONFIG_FILE}" --env-file "${BACKEND_ENV_FILE}" \
+    -f deploy/backend.compose.yml "$@"
+}
+
+compose up -d --build
+for attempt in $(seq 1 60); do
+  if curl --fail --silent "http://localhost:${API_PORT}/api/health"; then
+    echo
+    compose exec -T api npm run seed:dishes
+    compose ps
+    echo "[${DEPLOY_ENV}] deployed $(git rev-parse --short HEAD)"
+    exit 0
+  fi
+  sleep 2
+done
+
+echo "Health check failed for ${DEPLOY_ENV}" >&2
+compose logs --tail 50 api >&2
+exit 1
 REMOTE

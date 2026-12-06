@@ -1,1 +1,1 @@
-export * from "./CategoryDishListContent";
+export * from './CategoryDishListContent';

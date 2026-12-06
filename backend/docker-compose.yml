@@ -3,7 +3,7 @@ services:
   api:
     build: .
     ports:
-      - "3000:3000"
+      - '3000:3000'
     env_file:
       - .env.docker
     volumes:
@@ -20,7 +20,7 @@ services:
       POSTGRES_PASSWORD: SAMP2020
       POSTGRES_DB: dagestan_kitchen
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - db_data:/var/lib/postgresql/data
 
@@ -28,7 +28,7 @@ services:
     image: redis:7-alpine
     restart: always
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
 

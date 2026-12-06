@@ -2,7 +2,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class ReviewRecipeDraftDto {
-  @ApiProperty({ enum: ['approved', 'needs_changes', 'rejected'], example: 'approved' })
+  @ApiProperty({
+    enum: ['approved', 'needs_changes', 'rejected'],
+    example: 'approved',
+  })
   @IsIn(['approved', 'needs_changes', 'rejected'])
   action!: 'approved' | 'needs_changes' | 'rejected';
 

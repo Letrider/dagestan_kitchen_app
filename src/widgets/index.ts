@@ -1,2 +1,2 @@
-export * from "./dish-list";
-export * from "./home";
+export * from './dish-list';
+export * from './home';

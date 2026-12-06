@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
@@ -39,7 +39,9 @@ const localizeDish = (dish: DishWithTranslations, lang = 'ru') => {
     return baseDish;
   }
 
-  const translation = translations.find((item) => item.language === normalizedLanguage);
+  const translation = translations.find(
+    (item) => item.language === normalizedLanguage,
+  );
 
   if (!translation) {
     return baseDish;
@@ -50,7 +52,9 @@ const localizeDish = (dish: DishWithTranslations, lang = 'ru') => {
     name: translation.name || baseDish.name,
     info: translation.info ?? baseDish.info,
     steps: translation.steps.length ? translation.steps : baseDish.steps,
-    ingredients: translation.ingredients.length ? translation.ingredients : baseDish.ingredients,
+    ingredients: translation.ingredients.length
+      ? translation.ingredients
+      : baseDish.ingredients,
   };
 };
 
@@ -59,7 +63,7 @@ export class DishesService {
   constructor(
     private prisma: PrismaService,
     private redis: RedisService,
-  ) { }
+  ) {}
 
   async findAll(query: FindAllQuery = {}) {
     const lang = normalizeLanguage(query.lang);
@@ -92,47 +96,47 @@ export class DishesService {
     const where: Prisma.DishWhereInput = {
       ...(category
         ? {
-          categories: {
-            has: category.toLowerCase(),
-          },
-        }
+            categories: {
+              has: category.toLowerCase(),
+            },
+          }
         : {}),
       ...(search
         ? {
-          OR: [
-            {
-              name: {
-                contains: search,
-                mode: 'insensitive',
+            OR: [
+              {
+                name: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
               },
-            },
-            {
-              translations: {
-                some: {
-                  language: lang,
-                  name: {
-                    contains: search,
-                    mode: 'insensitive',
+              {
+                translations: {
+                  some: {
+                    language: lang,
+                    name: {
+                      contains: search,
+                      mode: 'insensitive',
+                    },
                   },
                 },
               },
-            },
-          ],
-        }
+            ],
+          }
         : {}),
       ...(typeof maxTime === 'number' && Number.isFinite(maxTime)
         ? {
-          time: {
-            lte: maxTime,
-          },
-        }
+            time: {
+              lte: maxTime,
+            },
+          }
         : {}),
       ...(metadataDishIds
         ? {
-          id: {
-            in: metadataDishIds,
-          },
-        }
+            id: {
+              in: metadataDishIds,
+            },
+          }
         : {}),
     };
 
@@ -216,16 +220,16 @@ export class DishesService {
       }),
       userId
         ? this.prisma.dishRating.findUnique({
-          where: {
-            userId_dishId: {
-              userId,
-              dishId,
+            where: {
+              userId_dishId: {
+                userId,
+                dishId,
+              },
             },
-          },
-          select: {
-            rating: true,
-          },
-        })
+            select: {
+              rating: true,
+            },
+          })
         : Promise.resolve(null),
     ]);
 
@@ -244,6 +248,15 @@ export class DishesService {
   }
 
   async setDishRating(dishId: string, userId: string, rating: number) {
+    const dish = await this.prisma.dish.findUnique({
+      where: { id: dishId },
+      select: { id: true },
+    });
+
+    if (!dish) {
+      throw new NotFoundException('Dish not found');
+    }
+
     await this.prisma.dishRating.upsert({
       where: {
         userId_dishId: {

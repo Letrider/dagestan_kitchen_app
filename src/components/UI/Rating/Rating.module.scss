@@ -1,27 +1,24 @@
-
 .stars {
-	display: flex;
-	align-items: center;
-	gap: vh(5);
+  display: flex;
+  align-items: center;
+  gap: vh(5);
 
-	padding-inline: vh(1);
-
-
+  padding-inline: vh(1);
 }
 
 .star path {
-	stroke-width: 2;
-	-webkit-text-stroke-color: #FF734A;
+  stroke-width: 2;
+  -webkit-text-stroke-color: #ff734a;
 }
 
 .ratingContainer {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .ratesText {
-	font-size: vh(12);
-	font-weight: 500;
-	color: #282828;
+  font-size: vh(12);
+  font-weight: 500;
+  color: #282828;
 }

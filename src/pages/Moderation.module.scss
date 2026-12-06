@@ -1,12 +1,10 @@
 .body {
   min-height: 100%;
-  padding: vh(16) vw(20) vh(28);
+  padding: vh(18) vw(20) vh(32);
   display: flex;
   flex-direction: column;
-  gap: vh(12);
-  background:
-    radial-gradient(circle at top right, rgba(255, 115, 74, 0.12), transparent 34%),
-    linear-gradient(180deg, #fffdf8 0%, #f7f8fb 100%);
+  gap: vh(16);
+  background: #f7f7f5;
 }
 
 .hero,
@@ -23,16 +21,21 @@
 }
 
 .hero {
-  padding: vh(14);
+  padding: vh(4) 0 vh(2);
+  border: none;
+  border-radius: 0;
+  background: transparent;
 
   h1 {
     margin: 0;
-    font-size: vh(24);
-    font-weight: 900;
+    font-size: vh(26);
+    font-weight: 800;
+    letter-spacing: vh(-0.5);
   }
 
   p {
-    margin: vh(6) 0 0;
+    max-width: vh(460);
+    margin: vh(5) 0 0;
     font-size: vh(13);
     line-height: 1.45;
     color: rgba(0, 0, 0, 0.64);
@@ -42,12 +45,22 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: vh(8);
+  gap: vh(4);
+  width: fit-content;
+  max-width: 100%;
+  padding: vh(4);
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(12);
+  background: #ecece9;
 }
 
 .toolbar {
   display: grid;
   gap: vh(10);
+  padding: vh(10);
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(16);
+  background: #fff;
 }
 
 .searchField {
@@ -65,8 +78,8 @@
   input {
     min-height: vh(42);
     border: vh(1) solid rgba(0, 0, 0, 0.12);
-    border-radius: vh(12);
-    background: rgba(255, 255, 255, 0.92);
+    border-radius: vh(10);
+    background: #f7f7f5;
     padding: 0 vh(12);
     font-size: vh(14);
     outline: none;
@@ -74,47 +87,50 @@
 }
 
 .summaryCard {
-  padding: vh(12) vh(14);
-  border: vh(1) solid rgba(0, 0, 0, 0.08);
-  border-radius: vh(16);
-  background: rgba(255, 255, 255, 0.88);
   display: flex;
-  flex-direction: column;
-  gap: vh(4);
+  align-items: center;
+  justify-content: center;
+  gap: vh(7);
+  min-height: vh(42);
+  padding: vh(8) vh(12);
+  border-radius: vh(10);
+  background: #282828;
+  color: #fff;
 
   strong {
-    font-size: vh(24);
-    font-weight: 900;
+    font-size: vh(18);
+    font-weight: 800;
   }
 
   span {
     font-size: vh(12);
-    color: rgba(0, 0, 0, 0.58);
+    color: rgba(255, 255, 255, 0.72);
     text-transform: uppercase;
   }
 }
 
 .filterBtn,
 .filterBtnActive {
-  min-height: vh(38);
+  min-height: vh(34);
   padding: 0 vh(12);
-  border-radius: vh(999);
-  border: vh(1) solid rgba(0, 0, 0, 0.12);
-  background: rgba(255, 255, 255, 0.82);
+  border: vh(1) solid transparent;
+  border-radius: vh(8);
+  background: transparent;
   color: rgba(0, 0, 0, 0.72);
   font-size: vh(12);
   font-weight: 800;
 }
 
 .filterBtnActive {
-  border-color: rgba(255, 115, 74, 0.32);
-  background: rgba(255, 115, 74, 0.12);
-  color: #d24f29;
+  border-color: rgba(0, 0, 0, 0.06);
+  background: #fff;
+  color: #282828;
+  box-shadow: 0 vh(1) vh(3) rgba(0, 0, 0, 0.08);
 }
 
 .layout {
   display: grid;
-  gap: vh(12);
+  gap: vh(16);
 }
 
 .queueColumn,
@@ -146,7 +162,7 @@
 .queueCard,
 .queueCardActive {
   width: 100%;
-  padding: vh(12);
+  padding: vh(12) vh(13);
   display: flex;
   flex-direction: column;
   gap: vh(6);
@@ -154,8 +170,8 @@
 }
 
 .queueCardActive {
-  border-color: rgba(255, 115, 74, 0.3);
-  box-shadow: 0 vh(12) vh(24) rgba(255, 115, 74, 0.08);
+  border-color: #282828;
+  box-shadow: 0 vh(4) vh(12) rgba(0, 0, 0, 0.07);
 }
 
 .queueCardHead {
@@ -173,8 +189,8 @@
     flex-shrink: 0;
     padding: vh(5) vh(8);
     border-radius: vh(999);
-    background: rgba(255, 115, 74, 0.12);
-    color: #d45b37;
+    background: #f2ede8;
+    color: #8d5133;
     font-size: vh(10);
   }
 }
@@ -195,7 +211,7 @@
 
 .paginationBtn {
   min-height: vh(40);
-  border-radius: vh(12);
+  border-radius: vh(10);
   border: vh(1) solid rgba(0, 0, 0, 0.12);
   background: rgba(255, 255, 255, 0.92);
   font-size: vh(13);
@@ -208,13 +224,13 @@
 .emptyState,
 .errorBox,
 .noticeBox {
-  padding: vh(14);
+  padding: vh(16);
 }
 
 .detailCard {
   display: flex;
   flex-direction: column;
-  gap: vh(14);
+  gap: vh(18);
 }
 
 .detailHeader {
@@ -225,8 +241,8 @@
 
   h2 {
     margin: 0;
-    font-size: vh(22);
-    font-weight: 900;
+    font-size: vh(21);
+    font-weight: 800;
   }
 
   p {
@@ -240,8 +256,8 @@
   flex-shrink: 0;
   padding: vh(6) vh(10);
   border-radius: vh(999);
-  background: rgba(255, 115, 74, 0.12);
-  color: #d45b37;
+  background: #f2ede8;
+  color: #8d5133;
   font-size: vh(11);
   font-weight: 900;
 }
@@ -253,9 +269,10 @@
 }
 
 .metaItem {
-  padding: vh(10);
-  border-radius: vh(12);
-  background: rgba(248, 250, 255, 0.92);
+  padding: vh(11);
+  border: vh(1) solid rgba(0, 0, 0, 0.07);
+  border-radius: vh(10);
+  background: #fafaf8;
   display: flex;
   flex-direction: column;
   gap: vh(4);
@@ -283,6 +300,11 @@
     color: rgba(0, 0, 0, 0.58);
   }
 
+  & + & {
+    padding-top: vh(16);
+    border-top: vh(1) solid rgba(0, 0, 0, 0.08);
+  }
+
   p {
     margin: 0;
     font-size: vh(14);
@@ -299,7 +321,7 @@
 .tag {
   padding: vh(6) vh(10);
   border-radius: vh(999);
-  background: rgba(0, 0, 0, 0.05);
+  background: #efefec;
   font-size: vh(11);
   font-weight: 800;
 }
@@ -333,8 +355,9 @@
 
 .historyCard {
   padding: vh(10);
-  border-radius: vh(12);
-  background: rgba(248, 250, 255, 0.92);
+  border: vh(1) solid rgba(0, 0, 0, 0.07);
+  border-radius: vh(10);
+  background: #fafaf8;
 
   p {
     margin: vh(6) 0 0;
@@ -360,7 +383,9 @@
 }
 
 .reviewCard {
-  border-style: dashed;
+  border-color: rgba(255, 115, 74, 0.38);
+  border-style: solid;
+  background: #fffaf7;
   display: flex;
   flex-direction: column;
   gap: vh(10);
@@ -379,8 +404,8 @@
   textarea {
     min-height: vh(100);
     border: vh(1) solid rgba(0, 0, 0, 0.16);
-    border-radius: vh(12);
-    background: rgba(248, 250, 255, 0.92);
+    border-radius: vh(10);
+    background: #fff;
     padding: vh(10);
     font-size: vh(14);
     resize: vertical;
@@ -397,7 +422,7 @@
 .needsChangesBtn,
 .rejectBtn {
   min-height: vh(42);
-  border-radius: vh(12);
+  border-radius: vh(10);
   border: vh(1) solid rgba(0, 0, 0, 0.12);
   color: #fff;
   font-size: vh(13);
@@ -405,15 +430,15 @@
 }
 
 .approveBtn {
-  background: #2d9d62;
+  background: #267c50;
 }
 
 .needsChangesBtn {
-  background: #f39c2c;
+  background: #b66b19;
 }
 
 .rejectBtn {
-  background: #dd5a52;
+  background: #b84842;
 }
 
 .errorBox {

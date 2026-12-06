@@ -16,6 +16,8 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { AuthUser } from '../auth/auth-user.type';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import { GetPlacementDto } from './dto/get-placement.dto';
 import { ListMonetizationCampaignsDto } from './dto/list-monetization-campaigns.dto';
 import { TrackMonetizationEventDto } from './dto/track-monetization-event.dto';
@@ -58,6 +60,8 @@ export class MonetizationController {
 
   @Get('admin/campaigns')
   @UseGuards(JwtAuthGuard)
+  @UseGuards(RolesGuard)
+  @Roles('admin')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'List monetization campaigns for admins' })
   listCampaigns(
@@ -69,6 +73,8 @@ export class MonetizationController {
 
   @Post('admin/campaigns')
   @UseGuards(JwtAuthGuard)
+  @UseGuards(RolesGuard)
+  @Roles('admin')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create monetization campaign as admin' })
   createCampaign(
@@ -80,6 +86,8 @@ export class MonetizationController {
 
   @Patch('admin/campaigns/:campaignId')
   @UseGuards(JwtAuthGuard)
+  @UseGuards(RolesGuard)
+  @Roles('admin')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update monetization campaign as admin' })
   updateCampaign(

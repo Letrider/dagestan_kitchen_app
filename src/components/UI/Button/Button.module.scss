@@ -1,23 +1,27 @@
 .button {
-	display: inline-flex;
-	padding: vh(9) vh(34);
-	background-color: #F5F6FF;
-	border-radius: vh(100);
+  display: inline-flex;
+  padding: vh(9) vh(34);
+  background-color: #f5f6ff;
+  border: 0;
+  border-radius: vh(100);
 
-	font-size: vh(15);
-	font-weight: 500;
-	cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  font-size: vh(15);
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .active {
-	background-color: #FF734A;
-	color: white;
+  background-color: #ff734a;
+  color: white;
 }
 
 .disabled {
-	color: #929292;
-	background-color: #E6E7EF;
-	cursor: not-allowed;
-	opacity: 0.65;
-	pointer-events: none;
+  color: #929292;
+  background-color: #e6e7ef;
+  cursor: not-allowed;
+  opacity: 0.65;
+  pointer-events: none;
 }

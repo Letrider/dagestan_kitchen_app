@@ -1,5 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import {
+  IsArray,
+  IsOptional,
+  IsString,
+  IsUrl,
+  MaxLength,
+} from 'class-validator';
 
 export class UpsertAuthorProfileDto {
   @ApiPropertyOptional({ example: 'Фатима Магомедова' })
@@ -8,7 +14,9 @@ export class UpsertAuthorProfileDto {
   @MaxLength(80)
   displayName?: string;
 
-  @ApiPropertyOptional({ example: 'Готовлю аварские и даргинские блюда по семейным рецептам.' })
+  @ApiPropertyOptional({
+    example: 'Готовлю аварские и даргинские блюда по семейным рецептам.',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(500)

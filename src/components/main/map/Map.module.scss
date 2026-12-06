@@ -1,17 +1,16 @@
 .bottom {
-    position: absolute;
-    bottom: 0;
-    height: vh(50);
-    width: 100%;
-    background-color: #FF734A;
-    z-index: 9999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  position: absolute;
+  bottom: 0;
+  height: vh(50);
+  width: 100%;
+  background-color: #ff734a;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
-
-    h1 {
-        font-size: vh(24);
-        color: white;
-    }
+  h1 {
+    font-size: vh(24);
+    color: white;
+  }
 }

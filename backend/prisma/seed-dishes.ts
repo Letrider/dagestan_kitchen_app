@@ -499,6 +499,92 @@ const dishes: Prisma.DishUncheckedCreateInput[] = [
   },
 ];
 
+// IDs retained for compatibility with the on-device catalogue.  The mobile
+// client can show these dishes from its local cache, so they must also exist
+// in PostgreSQL for favorites and ratings to satisfy foreign keys.
+const legacyClientDishes: Prisma.DishUncheckedCreateInput[] = [
+  {
+    id: 'kebab',
+    name: 'Шашлык',
+    categories: ['мясо', 'на гриле'],
+    time: 60,
+    imgClass: 'Shashlik_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+  {
+    id: 'hinkal',
+    name: 'Хинкал',
+    categories: ['тесто', 'традиционное'],
+    time: 90,
+    imgClass: 'Hinkal_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+  {
+    id: 'chudu_with_potato',
+    name: 'Чуду с мясом и картошкой',
+    categories: ['чуду', 'мучное'],
+    time: 40,
+    imgClass: 'Chudu_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+  {
+    id: 'chepalgash',
+    name: 'Чепалгаш',
+    categories: ['мучное', 'вегетарианское'],
+    time: 35,
+    imgClass: 'Chepalgash_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+  {
+    id: 'urbech',
+    name: 'Урбеч',
+    categories: ['десерт', 'здоровое питание'],
+    time: 15,
+    imgClass: 'Urbech_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+  {
+    id: 'kurze',
+    name: 'Курзе',
+    categories: ['мясо', 'тесто'],
+    time: 70,
+    imgClass: 'Kurze_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+  {
+    id: 'lak_pie',
+    name: 'Лакский пирог с тыквой и рисом',
+    categories: ['выпечка', 'традиционное'],
+    time: 60,
+    imgClass: 'LakPie_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+  {
+    id: 'kurut_soup',
+    name: 'Черкеска',
+    categories: ['суп', 'традиционное'],
+    time: 45,
+    imgClass: 'KurutSoup_FULL',
+    ingredients: [],
+    steps: [],
+    rate: 5,
+  },
+];
+
 const dishTranslations: DishTranslationSeed[] = [
   {
     dishId: 'dolma',
@@ -1462,7 +1548,7 @@ const loadContentDishFiles = async (): Promise<ContentDishSeed[]> => {
 
 async function main() {
   const contentDishes = await loadContentDishFiles();
-  const allDishes = [...dishes, ...contentDishes];
+  const allDishes = [...legacyClientDishes, ...dishes, ...contentDishes];
   const contentTranslations = contentDishes.flatMap(
     (dish) => dish.translations ?? [],
   );

@@ -1,1 +1,1 @@
-export { AuthRequiredModal } from "./AuthRequiredModal";
+export { AuthRequiredModal } from './AuthRequiredModal';

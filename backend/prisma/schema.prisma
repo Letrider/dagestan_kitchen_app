@@ -11,6 +11,8 @@ model User {
   email            String                  @unique
   password         String
   role             String                  @default("user")
+  name             String?
+  city             String?
   authorProfile    AuthorProfile?
   recipeDrafts     RecipeDraft[]
   moderationEvents RecipeModerationEvent[] @relation("ModeratorEvents")
@@ -46,7 +48,7 @@ model Dish {
 model AuthorProfile {
   id          String        @id @default(uuid())
   userId      String        @unique
-  displayName String
+  displayName String @unique
   bio         String?
   avatarUrl   String?
   links       String[]      @default([])

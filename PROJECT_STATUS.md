@@ -7,6 +7,7 @@
 **Dagestan Kitchen App** — это мобильное приложение для iOS на Ionic React, которое показывает рецепты дагестанской кухни, позволяет пользователям сохранять избранное, оценивать блюда, а авторам публиковать свои рецепты с системой модерации.
 
 **Стек технологий:**
+
 - **Frontend:** Ionic React, React 18, Vite, TypeScript, Sass, Capacitor для iOS
 - **Backend:** NestJS, Prisma ORM, PostgreSQL, Redis
 - **Тестирование:** Vitest (frontend), Jest (backend), Cypress (e2e)
@@ -53,6 +54,7 @@ backend/src/
 ### 1. Аутентификация и Авторизация
 
 **Реализовано:**
+
 - ✅ JWT-based аутентификация
 - ✅ Регистрация пользователя с email и паролем
 - ✅ Вход в аккаунт
@@ -60,11 +62,13 @@ backend/src/
 - ✅ Защита маршрутов на backend (guards)
 
 **Эндпоинты:**
+
 - `POST /api/auth/register` — регистрация
 - `POST /api/auth/login` — вход
 - `GET /api/auth/profile` — профиль текущего пользователя
 
 **Frontend:**
+
 - ✅ Страница регистрации (`Register.tsx`)
 - ✅ Страница логина (`Login.tsx`)
 - ✅ Выбор языка при первом входе (`ChooseLanguage.tsx`)
@@ -75,6 +79,7 @@ backend/src/
 ### 2. Каталог блюд
 
 **Реализовано:**
+
 - ✅ База данных ~50+ рецептов дагестанской кухни
 - ✅ Поиск по названию и категориям
 - ✅ Фильтрация по времени приготовления, категориям
@@ -83,6 +88,7 @@ backend/src/
 - ✅ Детальное описание шагов с временем приготовления
 
 **Модель данных:**
+
 ```prisma
 model Dish {
   id: string              # Уникальный идентификатор
@@ -102,12 +108,14 @@ model Dish {
 ```
 
 **Эндпоинты:**
+
 - `GET /api/dishes` — список всех блюд
 - `GET /api/dishes/:id` — детали блюда
 - `GET /api/dishes/search?q=name` — поиск
 - `GET /api/dishes/category/:category` — по категории
 
 **Frontend:**
+
 - ✅ Главная страница с лентой блюд (`Home.tsx`)
 - ✅ Детальная страница блюда с пошаговыми инструкциями (`Dish.tsx`)
 - ✅ Режим готовки с полноэкранным видом шагов (`CookMode.tsx`)
@@ -119,12 +127,14 @@ model Dish {
 ### 3. Избранные блюда
 
 **Реализовано:**
+
 - ✅ Сохранение в избранное с проверкой дубликатов
 - ✅ Удаление из избранного
 - ✅ Список всех избранных блюд пользователя
 - ✅ Синхронизация между устройством и серверком
 
 **Модель:**
+
 ```prisma
 model Favorite {
   id: string
@@ -136,11 +146,13 @@ model Favorite {
 ```
 
 **Эндпоинты:**
+
 - `GET /api/favorites` — список избранного пользователя
 - `POST /api/favorites/:dishId` — добавить в избранное
 - `DELETE /api/favorites/:dishId` — удалить из избранного
 
 **Frontend:**
+
 - ✅ Страница "Избранное" (`Favorites.tsx`)
 - ✅ Иконка добавления в избранное на каждой карточке
 - ✅ Локальное состояние синхронизируется с сервером
@@ -150,12 +162,14 @@ model Favorite {
 ### 4. Оценки и Реакции
 
 **Реализовано:**
+
 - ✅ Система рейтингов 1-5 звезд
 - ✅ Одна оценка на пользователя за блюдо
 - ✅ Эмодзи реакции (like/dislike)
 - ✅ Агрегация оценок для рекомендаций
 
 **Модели:**
+
 ```prisma
 model Reaction {
   id: string
@@ -177,6 +191,7 @@ model DishRating {
 ```
 
 **Эндпоинты:**
+
 - `POST /api/favorites/:dishId/rate` — оценить блюдо
 - `GET /api/dishes/:id/rating` — средняя оценка
 
@@ -185,12 +200,14 @@ model DishRating {
 ### 5. Профиль пользователя
 
 **Реализовано:**
+
 - ✅ Просмотр личного профиля
 - ✅ Просмотр авторского профиля
 - ✅ Редактирование профиля (имя, аватар, био)
 - ✅ Список рецептов автора
 
 **Модель:**
+
 ```prisma
 model User {
   id: string
@@ -212,12 +229,14 @@ model AuthorProfile {
 ```
 
 **Эндпоинты:**
+
 - `GET /api/users/profile` — профиль текущего пользователя
 - `GET /api/authors/:authorId` — профиль автора
 - `PATCH /api/users/profile` — обновить профиль
 - `GET /api/authors/:authorId/recipes` — рецепты автора
 
 **Frontend:**
+
 - ✅ Страница профиля (`Profile.tsx`)
 - ✅ Редактирование профиля
 - ✅ История рецептов пользователя
@@ -227,6 +246,7 @@ model AuthorProfile {
 ### 6. Авторство и Публикация Рецептов
 
 **Реализовано:**
+
 - ✅ Создание черновиков рецептов авторами
 - ✅ Полная форма с полями: названием, ингредиентами, шагами, временем, категориями
 - ✅ Загрузка изображений
@@ -235,6 +255,7 @@ model AuthorProfile {
 - ✅ Переводы на English и Français
 
 **Модель:**
+
 ```prisma
 model RecipeDraft {
   id: string
@@ -261,6 +282,7 @@ model RecipeDraft {
 ```
 
 **Эндпоинты:**
+
 - `GET /api/authors/my-drafts` — мои черновики
 - `POST /api/authors/drafts` — создать черновик
 - `PATCH /api/authors/drafts/:draftId` — обновить черновик
@@ -268,6 +290,7 @@ model RecipeDraft {
 - `DELETE /api/authors/drafts/:draftId` — удалить черновик
 
 **Frontend:**
+
 - ✅ Редактор черновиков рецептов (`AuthorDraftEditor.tsx`)
 - ✅ Студия автора с управлением рецептами (`AuthorStudio.tsx`)
 - ✅ Форма с полным редактированием всех полей
@@ -278,12 +301,14 @@ model RecipeDraft {
 ### 7. Система Модерации
 
 **Реализовано:**
+
 - ✅ Одобрение / отклонение рецептов модератором
 - ✅ Запросы на изменения с комментариями
 - ✅ История всех действий модерации
 - ✅ Уведомления автору о результатах
 
 **Модель:**
+
 ```prisma
 model RecipeModerationEvent {
   id: string
@@ -296,12 +321,14 @@ model RecipeModerationEvent {
 ```
 
 **Эндпоинты:**
+
 - `GET /api/moderation/pending` — рецепты в очереди (moderator only)
 - `POST /api/moderation/drafts/:draftId/approve` — одобрить
 - `POST /api/moderation/drafts/:draftId/reject` — отклонить
 - `POST /api/moderation/drafts/:draftId/request-changes` — запросить изменения
 
 **Frontend:**
+
 - ✅ Страница модерации (`Moderation.tsx`)
 - ✅ Очередь на одобрение/отклонение рецептов
 - ✅ История действий модератора
@@ -311,6 +338,7 @@ model RecipeModerationEvent {
 ### 8. Монетизация и Спонсорские Размещения
 
 **Реализовано:**
+
 - ✅ Система рекламных размещений (native ads)
 - ✅ Поддержка спонсорских карточек в разных местах приложения
 - ✅ Отслеживание впечатлений (impressions) через IntersectionObserver
@@ -319,6 +347,7 @@ model RecipeModerationEvent {
 - ✅ Redis-backed счетчики для аналитики
 
 **Размещения:**
+
 - **home_feed** — встроенный слот после 2-й карточки на главной
 - **home_yandex_banner** — адаптивный баннер Яндекса на главной (iOS)
 - **tourist_block** — размещение в блоке "must try"
@@ -328,6 +357,7 @@ model RecipeModerationEvent {
 - **app_open** — Яндекс App Open Ads при открытии приложения (iOS)
 
 **Модель:**
+
 ```prisma
 model MonetizationCampaign {
   id: string
@@ -351,6 +381,7 @@ model MonetizationCampaign {
 ```
 
 **Эндпоинты:**
+
 - `GET /api/monetization/placements/:placementId` — получить кампанию для размещения
 - `POST /api/monetization/events` — отправить событие (impression, click)
 - `GET /api/monetization/admin/campaigns` — список кампаний (admin)
@@ -358,11 +389,13 @@ model MonetizationCampaign {
 - `PATCH /api/monetization/admin/campaigns/:id` — обновить кампанию (admin)
 
 **Frontend:**
+
 - ✅ Компоненты рекламных карточек в разных местах
 - ✅ Отслеживание видимости через IntersectionObserver
 - ✅ CTA с отслеживанием клика
 
 **Без рекламы (intentional no-ad zones):**
+
 - режим готовки
 - пошаговые инструкции
 - избранное
@@ -375,12 +408,14 @@ model MonetizationCampaign {
 ### 9. Места (рестораны, заведения)
 
 **Реализовано:**
+
 - ✅ Список мест (заведений) рядом с пользователем
 - ✅ Интеграция с 2GIS Map GL для отображения на карте
 - ✅ Фильтрация мест по типам (ресторан, кафе, палатка и т.д.)
 - ✅ Сортировка по расстоянию
 
 **Модель:**
+
 ```prisma
 model Place {
   id: string
@@ -396,11 +431,13 @@ model Place {
 ```
 
 **Эндпоинты:**
+
 - `GET /api/places/nearby?lat=X&lng=Y&radius=R` — места рядом
 - `GET /api/places/:id` — детали места
 - `GET /api/places/search?q=name` — поиск мест
 
 **Frontend:**
+
 - ✅ Вкладка "Near" на странице блюда с картой
 - ✅ Список мест рядом на карте
 - ✅ Навигация к месту через Apple Maps / Google Maps
@@ -410,6 +447,7 @@ model Place {
 ### 10. Многоязычность (i18n)
 
 **Реализовано:**
+
 - ✅ Поддержка 3 языков: Русский, English, Français
 - ✅ Переводы на уровне блюд (recipes, ingredients, steps)
 - ✅ UI переводы через react-localization
@@ -417,11 +455,13 @@ model Place {
 - ✅ Выбор языка при первом входе
 
 **Языковые паки:**
+
 - Русский (по умолчанию)
 - English
 - Français
 
 **Frontend:**
+
 - ✅ Страница выбора языка (`ChooseLanguage.tsx`)
 - ✅ Переключатель языка в меню
 - ✅ Все UI элементы переведены
@@ -431,6 +471,7 @@ model Place {
 ### 11. Rate Limiting и Throttling
 
 **Реализовано:**
+
 - ✅ Global rate limiting на backend (120 запросов в 60 сек на IP)
 - ✅ Throttler Guard в NestJS
 - ✅ Защита от DDoS и брутфорса
@@ -440,6 +481,7 @@ model Place {
 ### 12. Health Check
 
 **Реализовано:**
+
 - ✅ Endpoint `/api/health` для проверки статуса сервера
 - ✅ Проверка соединения с БД
 - ✅ Мониторинг доступности
@@ -451,6 +493,7 @@ model Place {
 **Платформа:** PostgreSQL с ORM Prisma
 
 **Основные таблицы:**
+
 - `User` — пользователи системы
 - `AuthorProfile` — профили авторов
 - `Dish` — каталог блюд
@@ -472,6 +515,7 @@ model Place {
 ## 📱 iOS Функции (Capacitor)
 
 **Реализовано:**
+
 - ✅ Статус-бар и управление UI
 - ✅ Сплэш-скрин при запуске приложения
 - ✅ Локальные уведомления
@@ -489,12 +533,14 @@ model Place {
 ### Docker
 
 **Готово:**
+
 - ✅ `docker-compose.yml` для локальной разработки
 - ✅ `Dockerfile` для backend
 - ✅ `deploy/backend.compose.yml` для production
 - ✅ `deploy/backend.env.example` с переменными окружения
 
 **Команды:**
+
 ```bash
 # Локальная разработка
 npm run docker:up      # Поднять контейнеры
@@ -508,6 +554,7 @@ docker compose --env-file deploy/backend.env \
 ### iOS
 
 **Готово:**
+
 - ✅ Xcode проект в `ios/App/App.xcodeproj`
 - ✅ Capacitor синхронизация
 - ✅ Podfile с зависимостями
@@ -515,6 +562,7 @@ docker compose --env-file deploy/backend.env \
 - ✅ Поддержка Cloud разработки
 
 **Команды:**
+
 ```bash
 # Локальная разработка
 npm run cap:ios:cloud  # Build, sync, open в Xcode
@@ -529,6 +577,7 @@ node scripts/register-ios-local-plugins.mjs
 ## 🔧 Команды разработки
 
 **Frontend:**
+
 ```bash
 npm install              # Установить зависимости
 npm run dev              # Запустить dev-сервер (с proxy на backend)
@@ -539,6 +588,7 @@ npm run lint             # Проверить код
 ```
 
 **Backend:**
+
 ```bash
 cd backend
 npm install              # Установить зависимости
@@ -550,6 +600,7 @@ npm run migrate          # Запустить миграции Prisma
 ```
 
 **Одновременно:**
+
 ```bash
 npm run dev:all          # Frontend + Backend + примерно на одной консоли
 ```
@@ -558,16 +609,19 @@ npm run dev:all          # Frontend + Backend + примерно на одной
 
 ## ⚙️ Переменные окружения
 
-**Frontend (VITE_*):**
+**Frontend (VITE\_\*):**
+
 - `VITE_API_URL` — URL backend API (default: `http://localhost:3000`)
 
 **Backend (.env):**
+
 - `DATABASE_URL` — PostgreSQL подключение (required)
 - `JWT_SECRET` — Секрет для подписания JWT (required)
 - `REDIS_URL` — Redis для счетчиков (optional)
 - `NODE_ENV` — development / production
 
 **Пример:**
+
 ```env
 DATABASE_URL="postgresql://user:password@localhost:5432/dagestan_kitchen"
 JWT_SECRET="your-super-secret-key-change-in-production"
@@ -580,14 +634,17 @@ NODE_ENV="development"
 ## 📊 Тестирование
 
 **Unit тесты (Frontend):**
+
 - ✅ Vitest + @testing-library/react
 - Команда: `npm run test.unit -- --run`
 
 **E2E тесты:**
+
 - ✅ Cypress для полных сценариев
 - Команда: `npm run test.e2e`
 
 **Backend тесты:**
+
 - ✅ Jest + supertest
 - Команда: `npm --prefix backend test -- --runInBand`
 - Включены e2e spec в `backend/test/`
@@ -597,10 +654,12 @@ NODE_ENV="development"
 ## 🗺️ Интеграции
 
 ### 2GIS Map GL
+
 - ✅ Карты для отображения мест
 - ✅ Использовано на вкладке "Near" в деталях блюда
 
 ### Yandex (подготовлено, не полностью интегрировано)
+
 - ⏳ Yandex App Open Ads (скаффолд готов)
 - ⏳ Yandex адаптивные баннеры для iOS (скаффолд готов)
 - ⏳ Yandex Advertising Network (планируется для Phase 2)
@@ -624,17 +683,20 @@ NODE_ENV="development"
 ## 🚦 На что обратить внимание
 
 ### Текущее состояние кода
+
 - Frontend активно мигрирует с page-centric на feature-first архитектуру
 - Много "переходных" компонентов в `components/` параллельно с новой структурой в `features/` и `widgets/`
 - Это нормально и ожидается — миграция идет постепенно
 
 ### Готовые фичи можно развивать:
+
 - Монетизация готова к интеграции с Yandex SDK
 - Авторство и модерация готовы к расширению (например, верификация авторов)
 - Места (places) можно расширить в хранилище и функциях поиска
 - i18n поддерживает добавление новых языков без изменения кода
 
 ### Потенциальные улучшения:
+
 - Добавить больше рецептов (сейчас ~50)
 - Интегрировать полноценно Yandex Ads SDK через Capacitor plugin
 - Добавить push-уведомления (Capacitor готов)
@@ -646,6 +708,7 @@ NODE_ENV="development"
 ## ✨ Итоговое резюме
 
 **Готово и работает:**
+
 - ✅ Полная система аутентификации и авторизации
 - ✅ Каталог 50+ блюд дагестанской кухни
 - ✅ Избранные блюда и оценки
@@ -662,4 +725,4 @@ NODE_ENV="development"
 
 ---
 
-*Сгенерировано: 2 июня 2026*
+_Сгенерировано: 2 июня 2026_

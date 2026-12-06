@@ -1,2 +1,3 @@
-export * from "./MonetizationCard";
-export * from "./YandexInlineBannerSlot";
+export * from './AdfoxInlineSlot';
+export * from './MonetizationCard';
+export * from './YandexInlineBannerSlot';
