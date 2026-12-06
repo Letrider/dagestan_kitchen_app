@@ -17,6 +17,7 @@ import {
   APPROVED_RECIPE_SIZES,
 } from './dish-taxonomy';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
+import { RegisterAuthorDto } from './dto/register-author.dto';
 import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
 
 const EDITABLE_STATUSES = new Set(['draft', 'needs_changes']);
@@ -55,25 +56,15 @@ export class AuthorsService {
     const existing = await this.prisma.authorProfile.findUnique({
       where: { userId: user.sub },
     });
-    const displayName = dto.displayName?.trim() || existing?.displayName;
-
-    if (!displayName) {
+    if (!existing) {
       throw new BadRequestException(
-        'displayName is required to create author profile',
+        'Register as an author before editing your profile',
       );
     }
 
-    return this.prisma.authorProfile.upsert({
+    return this.prisma.authorProfile.update({
       where: { userId: user.sub },
-      create: {
-        userId: user.sub,
-        displayName,
-        bio: dto.bio,
-        avatarUrl: dto.avatarUrl,
-        links: dto.links ?? [],
-      },
-      update: {
-        displayName,
+      data: {
         bio: dto.bio,
         avatarUrl: dto.avatarUrl,
         links: dto.links,
@@ -84,6 +75,44 @@ export class AuthorsService {
         },
       },
     });
+  }
+
+  async checkDisplayNameAvailability(displayName?: string) {
+    const normalized = displayName?.trim();
+    if (!normalized || normalized.length < 3) return { available: false };
+    const existing = await this.prisma.authorProfile.findFirst({
+      where: { displayName: { equals: normalized, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    return { available: !existing };
+  }
+
+  async registerAuthor(user: AuthUser, dto: RegisterAuthorDto) {
+    this.assertRegisteredUser(user);
+    const displayName = dto.displayName.trim();
+    const existingProfile = await this.prisma.authorProfile.findUnique({
+      where: { userId: user.sub },
+    });
+    if (existingProfile)
+      throw new BadRequestException('Author profile already registered');
+    const { available } = await this.checkDisplayNameAvailability(displayName);
+    if (!available)
+      throw new BadRequestException('Author display name is already taken');
+
+    const profile = await this.prisma.authorProfile.create({
+      data: {
+        userId: user.sub,
+        displayName,
+        bio: dto.bio?.trim() || null,
+        links: [],
+      },
+      include: { drafts: { orderBy: { updatedAt: 'desc' } } },
+    });
+    await this.prisma.user.updateMany({
+      where: { id: user.sub, role: 'user' },
+      data: { role: 'author' },
+    });
+    return profile;
   }
 
   async listDrafts(user: AuthUser) {
@@ -362,6 +391,7 @@ export class AuthorsService {
         .filter(Boolean) ?? [],
     );
     const isModerator =
+      dbUser?.role === 'moderator' ||
       dbUser?.role === 'admin' ||
       adminEmails.has((dbUser?.email ?? '').toLowerCase());
 

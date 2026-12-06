@@ -1,0 +1,95 @@
+.page {
+  box-sizing: border-box;
+  width: min(100%, 600px);
+  min-height: 100%;
+  padding: vh(20) vw(20) calc(env(safe-area-inset-bottom, 0px) + vh(22));
+  display: flex;
+  flex-direction: column;
+  background: #f7f7f8;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.avatar {
+  width: vh(96);
+  height: vh(96);
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff0ea;
+  color: #ff734a;
+  font-size: vh(28);
+  font-weight: 800;
+}
+
+.name {
+  margin: vh(12) 0 0;
+  color: #292522;
+  font-size: vh(20);
+  font-weight: 800;
+}
+.avatarHint {
+  max-width: vh(230);
+  margin: vh(6) 0 vh(10);
+  color: rgba(0, 0, 0, 0.54);
+  font-size: vh(11);
+  line-height: 1.4;
+}
+
+.fields {
+  margin-top: vh(22);
+  padding: vh(14);
+  display: grid;
+  gap: vh(12);
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(16);
+  background: #fff;
+}
+
+.field {
+  display: grid;
+  gap: vh(6);
+}
+.fieldLabel {
+  color: rgba(0, 0, 0, 0.7);
+  font-size: vh(12);
+  font-weight: 700;
+}
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: vh(42);
+  border: vh(1) solid rgba(0, 0, 0, 0.16);
+  border-radius: vh(11);
+  background: #fbfbfc;
+  padding: 0 vh(11);
+  color: #24211f;
+  font: inherit;
+  outline: none;
+}
+.field input:focus {
+  border-color: #ff734a;
+  background: #fff;
+}
+.field input[aria-invalid='true'] {
+  border-color: #d55b4b;
+  background: #fff8f7;
+}
+.fieldError {
+  color: #bd4032;
+  font-size: vh(10);
+  line-height: 1.35;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: vh(24);
+  display: flex;
+  justify-content: center;
+}

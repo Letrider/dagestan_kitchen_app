@@ -19,6 +19,8 @@
 
 .hero {
   padding: vh(14);
+  background: #8b3f2d;
+  color: #fff;
 
   h1 {
     margin: 0;
@@ -30,8 +32,41 @@
     margin: vh(6) 0 0;
     font-size: vh(13);
     line-height: 1.45;
-    color: rgba(0, 0, 0, 0.64);
+    color: rgba(255, 255, 255, 0.78);
   }
+}
+
+.heroBadge {
+  display: inline-flex;
+  padding: vh(5) vh(9);
+  border-radius: vh(999);
+  background: #f7d6c8;
+  color: #6b2c1d;
+  font-size: vh(11);
+  font-weight: 800;
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: vh(8);
+  margin-top: vh(16);
+}
+.overview div {
+  padding: vh(9);
+  border-radius: vh(12);
+  background: #9d503c;
+}
+.overview strong,
+.overview span {
+  display: block;
+}
+.overview strong {
+  font-size: vh(18);
+}
+.overview span {
+  margin-top: vh(3);
+  font-size: vh(10);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .card {

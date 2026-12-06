@@ -1,133 +1,140 @@
 .body {
-	position: relative;
-	min-height: 100%;
-	padding: calc(env(safe-area-inset-top, 0px) + vh(28)) vh(18) calc(env(safe-area-inset-bottom, 0px) + vh(96));
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: vh(13);
-	background: #fff;
+  position: relative;
+  min-height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + vh(28)) vh(18)
+    calc(env(safe-area-inset-bottom, 0px) + vh(96));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: vh(13);
+  background: #fff;
 }
 
 .closeBtn {
-	position: absolute;
-	top: calc(env(safe-area-inset-top, 0px) + vh(14));
-	left: vh(18);
-	z-index: 2;
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + vh(14));
+  left: vh(18);
+  z-index: 2;
 }
 
 .logoContainer {
-	width: vh(104);
-	height: vh(104);
-	border-radius: vh(30);
-	background: #ff8a68;
-	margin-top: vh(20);
+  width: vh(104);
+  height: vh(104);
+  border-radius: vh(30);
+  background: #ff8a68;
+  margin-top: vh(20);
 }
 
 .title {
-	margin: 0;
-	font-size: vh(26);
-	font-weight: 700;
-	text-align: center;
+  margin: 0;
+  font-size: vh(26);
+  font-weight: 700;
+  text-align: center;
 }
 
 .card {
-	width: 100%;
-	max-width: vh(312);
-	border-radius: vh(14);
-	display: flex;
-	flex-direction: column;
-	gap: vh(13);
+  width: 100%;
+  max-width: vh(312);
+  border-radius: vh(14);
+  display: flex;
+  flex-direction: column;
+  gap: vh(13);
 }
 
 .subtitle {
-	margin: 0;
-	font-size: vh(14);
-	font-weight: 500;
-	text-align: center;
-	color: rgba(0, 0, 0, 0.75);
+  margin: 0;
+  font-size: vh(14);
+  font-weight: 500;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.75);
 }
 
 .field {
-	display: flex;
-	flex-direction: column;
-	gap: vh(5);
+  display: flex;
+  flex-direction: column;
+  gap: vh(5);
 
-	
-	span {
-		font-size: vh(13);
-		font-weight: 600;
-		color: rgba(0, 0, 0, 0.62);
-		padding-left: vh(12);
-	}
+  span {
+    font-size: vh(13);
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.62);
+    padding-left: vh(12);
+  }
 
-	input {
-		border: vh(1) solid #c6c6c6;
-		border-radius: vh(12);
-		background: linear-gradient(120deg, #EBEBEB, #EBEEFF);
-		padding: vh(15) vh(16);
-		height: vh(52);
-		font-weight: 500;
-		font-size: vh(15);
-		outline: none;
-	}
+  input {
+    border: vh(1) solid #c6c6c6;
+    border-radius: vh(12);
+    background: #f8f8fa;
+    padding: vh(15) vh(16);
+    height: vh(52);
+    font-weight: 500;
+    font-size: vh(15);
+    outline: none;
+  }
 }
 
 .error {
-	border: vh(1) solid rgba(255, 82, 82, 0.35);
-	border-radius: vh(10);
-	background: rgba(255, 82, 82, 0.1);
-	color: #d32f2f;
-	padding: vh(8) vh(10);
-	font-size: vh(12);
-	font-weight: 600;
+  border: vh(1) solid rgba(255, 82, 82, 0.35);
+  border-radius: vh(10);
+  background: rgba(255, 82, 82, 0.1);
+  color: #d32f2f;
+  padding: vh(8) vh(10);
+  font-size: vh(12);
+  font-weight: 600;
 }
 
 .primaryBtn {
-	position: absolute;
-	left: 50%;
-	transform: translateX(-50%);
-	bottom: calc(env(safe-area-inset-bottom, 0px) + vh(34));
-	width: min(calc(100% - vh(36)), vh(312));
-	height: vh(46);
-	border-radius: vh(10);
-	border: none;
-	font-size: vh(15);
-	font-weight: 700;
-	background: #ff734a;
-	color: #fff;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + vh(34));
+  width: min(calc(100% - vh(36)), vh(312));
+  height: vh(46);
+  border-radius: vh(10);
+  border: none;
+  font-size: vh(15);
+  font-weight: 700;
+  background: #ff734a;
+  color: #fff;
 
-	&:disabled {
-		opacity: 0.6;
-	}
+  &:disabled {
+    opacity: 0.6;
+  }
 }
 
 .switchRow {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: vh(8);
-	font-size: vh(12);
-	color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: vh(8);
+  font-size: vh(12);
+  color: rgba(0, 0, 0, 0.7);
 
-	span {
-		font-size: vh(13);
-		color: rgba(0, 0, 0, 0.62);
-	}
+  span {
+    font-size: vh(13);
+    color: rgba(0, 0, 0, 0.62);
+  }
 
-	button {
-		background: transparent;
-		border: none;
-		font-size: vh(13);
-		font-weight: 600;
-		color: #ff734a;
-	}
+  button {
+    background: transparent;
+    border: none;
+    font-size: vh(13);
+    font-weight: 600;
+    color: #ff734a;
+  }
 }
 
 .linkBtn {
-	background: transparent;
-	border: none;
-	font-size: vh(12);
-	font-weight: 700;
-	color: #ff734a;
+  background: transparent;
+  border: none;
+  font-size: vh(12);
+  font-weight: 700;
+  color: #ff734a;
+}
+
+.fieldHint {
+  padding-left: vh(12);
+  font-size: vh(10);
+  line-height: 1.35;
+  color: rgba(0, 0, 0, 0.48);
 }

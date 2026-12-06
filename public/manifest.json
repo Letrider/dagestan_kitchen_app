@@ -1,8 +1,8 @@
 {
-	"short_name": "DagestanKitchen",
-	"name": "Кухня Дагестана",
-	"start_url": ".",
-	"display": "standalone",
-	"theme_color": "#ffffff",
-	"background_color": "#ffffff"
+  "short_name": "DagestanKitchen",
+  "name": "Кухня Дагестана",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff"
 }

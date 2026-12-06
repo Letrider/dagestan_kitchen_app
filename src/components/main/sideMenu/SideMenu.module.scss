@@ -4,7 +4,11 @@
 
 .menuHeader {
   padding: calc(env(safe-area-inset-top, 0) + vh(24)) vw(18) vh(14);
-  background: linear-gradient(160deg, rgba(255, 115, 74, 0.2) 0%, rgba(82, 96, 255, 0.18) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 115, 74, 0.2) 0%,
+    rgba(82, 96, 255, 0.18) 100%
+  );
   border-bottom: vh(1) solid rgba(0, 0, 0, 0.08);
 }
 

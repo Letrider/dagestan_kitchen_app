@@ -1,0 +1,89 @@
+@use '../../../shared/styles/functions' as *;
+
+.slot {
+  width: 100%;
+  min-height: vh(122);
+  position: relative;
+  overflow: hidden;
+  border: vh(1) solid rgba(0, 0, 0, 0.14);
+  border-radius: vh(18);
+  background: #fff;
+  box-shadow: vh(4) vh(4) 0 rgba(0, 0, 0, 0.12);
+}
+
+.container {
+  width: 100%;
+  min-height: vh(122);
+  height: vh(122);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.placeholder {
+  min-height: vh(122);
+  padding: vh(14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: vh(10);
+  background: linear-gradient(
+    135deg,
+    rgba(238, 243, 255, 0.98) 0%,
+    rgba(226, 236, 255, 0.96) 100%
+  );
+  color: rgba(17, 19, 25, 0.74);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vh(6);
+}
+
+.badge,
+.sponsor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: vh(24);
+  padding: 0 vh(10);
+  border-radius: vh(999);
+  font-size: vh(10);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.badge {
+  background: rgba(17, 19, 25, 0.88);
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.sponsor {
+  background: rgba(255, 255, 255, 0.72);
+  border: vh(1) solid rgba(17, 19, 25, 0.08);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: vh(6);
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    font-size: vh(16);
+    font-weight: 900;
+    color: #111319;
+  }
+
+  p {
+    font-size: vh(12);
+    line-height: 1.45;
+  }
+}

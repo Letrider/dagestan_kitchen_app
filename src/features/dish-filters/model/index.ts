@@ -1,1 +1,1 @@
-export * from "./use-dish-filters";
+export * from './use-dish-filters';

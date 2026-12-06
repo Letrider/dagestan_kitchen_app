@@ -1,14 +1,14 @@
 .Logo {
-	width: vh(140);
-	height: vh(140);
+  width: vh(140);
+  height: vh(140);
 
-	transform: scale(1.5);
-	
-	rect {
-		width: vh(140);
-		height: vh(140);
-		rx: vh(40);
-		x: vh(30);
-		y: vh(29);
-	}
+  transform: scale(1.5);
+
+  rect {
+    width: vh(140);
+    height: vh(140);
+    rx: vh(40);
+    x: vh(30);
+    y: vh(29);
+  }
 }

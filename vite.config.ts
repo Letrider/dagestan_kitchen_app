@@ -42,7 +42,7 @@ export default defineConfig({
       },
       include: '**/*.svg?react',
     }),
-    legacy()
+    legacy(),
   ],
   server: {
     proxy: {
@@ -55,7 +55,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
-    }
+    },
   },
   css: {
     preprocessorOptions: {
@@ -64,8 +64,8 @@ export default defineConfig({
           @use "@/shared/styles/_functions.scss" as *;
         `,
         quietDeps: true,
-      }
-    }
+      },
+    },
   },
   test: {
     environment: 'jsdom',

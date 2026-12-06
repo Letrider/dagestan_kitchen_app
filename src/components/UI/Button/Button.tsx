@@ -1,38 +1,40 @@
 import s from './Button.module.scss';
 
 interface ButtonProps {
-	onClick?: () => void;
-	className?: string;
-	isActive?: boolean;
-	disabled?: boolean;
-	children?: React.ReactNode;
+  onClick?: () => void;
+  className?: string;
+  isActive?: boolean;
+  disabled?: boolean;
+  children?: React.ReactNode;
 }
 
 export const Button = ({
-	children,
-	className,
-	isActive = false,
-	onClick,
-	disabled = false,
-	...props
+  children,
+  className,
+  isActive = false,
+  onClick,
+  disabled = false,
+  ...props
 }: ButtonProps) => {
-	const buttonClassName = [
-		s['button'],
-		className,
-		isActive ? s['active'] : '',
-		disabled ? s['disabled'] : '',
-	]
-		.filter(Boolean)
-		.join(' ');
+  const buttonClassName = [
+    s['button'],
+    className,
+    isActive ? s['active'] : '',
+    disabled ? s['disabled'] : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-	return (
-		<div
-			className={buttonClassName}
-			onClick={disabled ? undefined : onClick}
-			aria-disabled={disabled}
-			{...props}
-		>
-			{children}
-		</div>
-	);
+  return (
+    <button
+      type="button"
+      className={buttonClassName}
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={isActive}
+      {...props}
+    >
+      {children}
+    </button>
+  );
 };

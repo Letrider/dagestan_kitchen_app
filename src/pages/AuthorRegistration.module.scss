@@ -1,0 +1,68 @@
+.body {
+  min-height: 100%;
+  padding: vh(18) vw(20);
+  display: grid;
+  gap: vh(14);
+  background: #f7f7f8;
+}
+.hero,
+.card {
+  border: vh(1) solid rgba(0, 0, 0, 0.08);
+  border-radius: vh(18);
+  background: #fff;
+  padding: vh(16);
+}
+.hero span {
+  color: #ff734a;
+  font-size: vh(28);
+}
+.hero h1 {
+  margin: vh(8) 0 vh(6);
+  font-size: vh(23);
+}
+.hero p {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.62);
+  line-height: 1.45;
+  font-size: vh(13);
+}
+.card {
+  display: grid;
+  gap: vh(12);
+}
+.card label {
+  display: grid;
+  gap: vh(6);
+  font-size: vh(12);
+  font-weight: 700;
+}
+.card input,
+.card textarea {
+  border: vh(1) solid rgba(0, 0, 0, 0.16);
+  border-radius: vh(12);
+  padding: vh(11);
+  font: inherit;
+}
+.card button {
+  min-height: vh(44);
+  border: 0;
+  border-radius: vh(12);
+  background: #ff734a;
+  color: #fff;
+  font-weight: 800;
+}
+.card button:disabled {
+  opacity: 0.45;
+}
+.available,
+.taken {
+  margin: 0;
+  font-size: vh(12);
+  font-weight: 700;
+}
+.available {
+  color: #17864c;
+}
+.taken {
+  color: #bd3838;
+}

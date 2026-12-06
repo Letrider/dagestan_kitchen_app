@@ -1,0 +1,73 @@
+.iconButton {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.16s ease,
+    opacity 0.16s ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: vw(2) solid currentColor;
+    outline-offset: vw(2);
+  }
+}
+
+.accent {
+  color: #fff;
+  background-color: #ff734a;
+  border: vw(1) solid rgba(0, 0, 0, 0.18);
+}
+
+.light {
+  color: #000;
+  background-color: #f5f6ff;
+  border: vw(1) solid #000;
+}
+
+.ghost {
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.xs {
+  width: vw(32);
+  height: vw(32);
+}
+
+.sm {
+  width: vw(40);
+  height: vw(40);
+}
+
+.md {
+  width: vw(60);
+  height: vw(60);
+}
+
+.lg {
+  width: vw(80);
+  height: vw(80);
+}
+
+.xl {
+  width: vw(100);
+  height: vw(100);
+}

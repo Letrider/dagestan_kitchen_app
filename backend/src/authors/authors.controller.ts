@@ -19,10 +19,16 @@ import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 import { AuthUser } from '../auth/auth-user.type';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import { AuthorsService } from './authors.service';
-import { CreateRecipeDraftDto, UpdateRecipeDraftDto } from './dto/recipe-draft.dto';
+import {
+  CreateRecipeDraftDto,
+  UpdateRecipeDraftDto,
+} from './dto/recipe-draft.dto';
 import { ReviewRecipeDraftDto } from './dto/review-recipe-draft.dto';
 import { UpsertAuthorProfileDto } from './dto/upsert-author-profile.dto';
+import { RegisterAuthorDto } from './dto/register-author.dto';
 import { ListModerationQueueDto } from './dto/list-moderation-queue.dto';
 
 type AuthenticatedRequest = Request & { user: AuthUser };
@@ -64,6 +70,23 @@ export class AuthorsController {
     @Body() dto: UpsertAuthorProfileDto,
   ) {
     return this.authorsService.upsertProfile(req.user, dto);
+  }
+
+  @Get('display-name-availability')
+  @ApiOperation({
+    summary: 'Check whether an author display name is available',
+  })
+  checkDisplayNameAvailability(@Query('displayName') displayName?: string) {
+    return this.authorsService.checkDisplayNameAvailability(displayName);
+  }
+
+  @Post('register')
+  @ApiOperation({ summary: 'Register current user as an author once' })
+  registerAuthor(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: RegisterAuthorDto,
+  ) {
+    return this.authorsService.registerAuthor(req.user, dto);
   }
 
   @Get('drafts')
@@ -133,6 +156,8 @@ export class AuthorsController {
   }
 
   @Get('moderation/queue')
+  @Roles('moderator', 'admin')
+  @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'List recipe drafts waiting for moderation' })
   listModerationQueue(
     @Req() req: AuthenticatedRequest,
@@ -142,6 +167,8 @@ export class AuthorsController {
   }
 
   @Post('moderation/:draftId/review')
+  @Roles('moderator', 'admin')
+  @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'Review recipe draft as moderator' })
   reviewDraft(
     @Req() req: AuthenticatedRequest,

@@ -6,7 +6,8 @@ services:
     env_file:
       - ${BACKEND_ENV_FILE:-./backend.env}
     ports:
-      - "${API_PORT:-3000}:3000"
+      - '${API_PORT:-3000}:3000'
+    command: ['sh', '-c', 'npx prisma migrate deploy && node dist/src/main.js']
     volumes:
       - backend_uploads:/app/uploads
     depends_on:
@@ -25,7 +26,11 @@ services:
     volumes:
       - backend_db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-dagestan_kitchen}"]
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-dagestan_kitchen}',
+        ]
       interval: 10s
       timeout: 5s
       retries: 5

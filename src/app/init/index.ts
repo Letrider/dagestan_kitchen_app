@@ -1,1 +1,1 @@
-export * from "./useAppBootstrap";
+export * from './useAppBootstrap';

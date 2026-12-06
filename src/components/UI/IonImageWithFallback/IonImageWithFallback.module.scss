@@ -1,26 +1,26 @@
 .fallback {
-	width: 100%;
-	height: 100%;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: vh(4);
-	border-radius: inherit;
-	background: var(--background-rgb-color);
-	color: var(--text-color);
-	text-align: center;
-	padding: vh(6);
-	box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: vh(4);
+  border-radius: inherit;
+  background: var(--background-rgb-color);
+  color: var(--text-color);
+  text-align: center;
+  padding: vh(6);
+  box-sizing: border-box;
 }
 
 .icon {
-	font-size: vh(22);
-	line-height: 1;
+  font-size: vh(22);
+  line-height: 1;
 }
 
 .text {
-	font-size: vh(10);
-	font-weight: 600;
-	line-height: 1.1;
+  font-size: vh(10);
+  font-weight: 600;
+  line-height: 1.1;
 }

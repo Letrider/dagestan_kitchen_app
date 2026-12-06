@@ -1,10 +1,10 @@
-import { ReactNode } from "react";
-import { AuthProvider } from "../../shared/hooks/use-auth";
+import { ReactNode } from 'react';
+import { AuthProvider } from '../../shared/hooks/use-auth';
 
 type AppProvidersProps = {
-	children: ReactNode;
+  children: ReactNode;
 };
 
 export const AppProviders = ({ children }: AppProvidersProps) => {
-	return <AuthProvider>{children}</AuthProvider>;
+  return <AuthProvider>{children}</AuthProvider>;
 };

@@ -1,118 +1,116 @@
-
 .imageContainer {
-	width: 100%;
-	// width: vh(307);
-	height: vh(322);
+  width: 100%;
+  // width: vh(307);
+  height: vh(322);
 
-	position: relative;
-	
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	margin-block: vh(33);
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-block: vh(33);
 }
 
 .dishImage {
-	position: relative;
-	width: vh(250);
-	height: vh(250);
-	transition: 2s ease;
-	object-fit: cover;
-	// filter: drop-shadow(0 0 vh(15) rgba($color: #FF734A, $alpha: 0.3));
+  position: relative;
+  width: vh(250);
+  height: vh(250);
+  transition: 2s ease;
+  object-fit: cover;
+  // filter: drop-shadow(0 0 vh(15) rgba($color: #FF734A, $alpha: 0.3));
 }
 
 .dishImage.near {
-	position: relative;
-	width: vh(322);
-	height: vh(316);
-	transform: translateX(vh(140));
+  position: relative;
+  width: vh(322);
+  height: vh(316);
+  transform: translateX(vh(140));
 
-	transition: 2s ease;
+  transition: 2s ease;
 }
 
 .arrowBase {
-	will-change: transform;
-  	transform: translateZ(0);
-	position: absolute;
-	display: flex;
-	flex-direction: column;
-	h1 {
-		position: relative;
-		margin: 0;
-		font-weight: 500;
-		font-size: vh(12);
-	}
-	svg {
-		position: relative;
-	}
+  will-change: transform;
+  transform: translateZ(0);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  h1 {
+    position: relative;
+    margin: 0;
+    font-weight: 500;
+    font-size: vh(12);
+  }
+  svg {
+    position: relative;
+  }
 }
 
 .arrowFallback {
-	@extend .arrowBase;
-	right: vh(20);
-	top: vh(20);
-	width: vh(140);
-	min-height: vh(100);
-	align-items: flex-end;
+  @extend .arrowBase;
+  right: vh(20);
+  top: vh(20);
+  width: vh(140);
+  min-height: vh(100);
+  align-items: flex-end;
 
-	h1 {
-		padding: vh(4) vh(8);
-		border-radius: vh(999);
-		background: rgba(255, 255, 255, 0.78);
-		border: vh(1) solid rgba(0, 0, 0, 0.12);
-		font-weight: 800;
-	}
+  h1 {
+    padding: vh(4) vh(8);
+    border-radius: vh(999);
+    background: rgba(255, 255, 255, 0.78);
+    border: vh(1) solid rgba(0, 0, 0, 0.12);
+    font-weight: 800;
+  }
 
-	svg {
-		width: vh(110);
-		height: vh(90);
-	}
+  svg {
+    width: vh(110);
+    height: vh(90);
+  }
 }
 
 .chudu-arrowA {
-	@extend .arrowBase;
-	bottom: vh(15);
-	left: vh(30);
-	width: vh(113);
-	height: vh(118);
+  @extend .arrowBase;
+  bottom: vh(15);
+  left: vh(30);
+  width: vh(113);
+  height: vh(118);
 
-	h1 {
-		left: vh(1);
-	}
+  h1 {
+    left: vh(1);
+  }
 
-	svg {
-		width: vh(103);
-		height: vh(99);
-		left: vh(10);
-		bottom: vh(5);
-	}
+  svg {
+    width: vh(103);
+    height: vh(99);
+    left: vh(10);
+    bottom: vh(5);
+  }
 }
 .chudu-arrowB {
-	@extend .arrowBase;
-	align-items: flex-end;
-	right: vh(30);
-	top: vh(15);
-	width: vh(153);
-	height: vh(140);
+  @extend .arrowBase;
+  align-items: flex-end;
+  right: vh(30);
+  top: vh(15);
+  width: vh(153);
+  height: vh(140);
 
-	h1 {
-		right: vh(5);
-	}
+  h1 {
+    right: vh(5);
+  }
 
-	svg {
-		width: vh(138);
-		height: vh(117);
-		right: vh(17);
-		top: vh(10);
-	}
+  svg {
+    width: vh(138);
+    height: vh(117);
+    right: vh(17);
+    top: vh(10);
+  }
 }
 
 .animated-dash path {
-	stroke-dasharray: 4 4;
-	stroke-dashoffset: 100;
-	animation: draw-dash 2s linear forwards;
+  stroke-dasharray: 4 4;
+  stroke-dashoffset: 100;
+  animation: draw-dash 2s linear forwards;
 }
-
 
 @keyframes draw-dash {
   to {
@@ -120,34 +118,33 @@
   }
 }
 
-
 .nearTextContainer {
-	will-change: transform;
-	transform: translateZ(0);
-	position: absolute;
-	display: flex;
-	flex-direction: column;
-	gap: vh(50);
-	left: 0;
+  will-change: transform;
+  transform: translateZ(0);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: vh(50);
+  left: 0;
 
-	&>.textContainer {
-		display: flex;
-		flex-direction: column;
-		gap: vh(5);
+  & > .textContainer {
+    display: flex;
+    flex-direction: column;
+    gap: vh(5);
 
-		&>* {
-			margin: 0;
-			padding: 0;
-		}
-	
-		&>p {
-			font-size: vh(15);
-			font-weight: 500;
-		}
+    & > * {
+      margin: 0;
+      padding: 0;
+    }
 
-		&>h1 {
-			font-size: vh(20);
-			font-weight: 900;
-		}
-	}
+    & > p {
+      font-size: vh(15);
+      font-weight: 500;
+    }
+
+    & > h1 {
+      font-size: vh(20);
+      font-weight: 900;
+    }
+  }
 }

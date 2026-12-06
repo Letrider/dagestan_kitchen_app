@@ -95,6 +95,10 @@ Allowed examples:
 - storage keys
 - generic utils
 - base types still used by both legacy and migrated code
+- UI primitives: `shared/ui/icons` (SVG icons that inherit `currentColor`) and `shared/ui/IconButton` (icon-only button with a required accessible `label`)
+- `shared/constants/images.ts` — the single source of food/category image paths (WebP)
+
+Do not add re-export wrappers in `shared/hooks` or `shared/data` for entity/feature code; import from `@/entities/*` and `@/features/*` directly. UI strings live in `shared/i18n/locales/{ru,en,fr}.ts`.
 
 `shared` is not a place for domain-specific business logic.
 
@@ -145,6 +149,7 @@ When migrating a feature:
 - `features/dish-filters`
 - `widgets/home`
 - `widgets/dish-list`
+- `widgets/author-draft-editor`
 - `pages/home`
 - `pages/dish-list`
 

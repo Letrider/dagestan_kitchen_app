@@ -1,1 +1,1 @@
-export * from "./DishListPage";
+export * from './DishListPage';

@@ -19,12 +19,12 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DishesService } from './dishes.service';
 import { SetDishRatingDto } from './dto/set-dish-rating.dto';
 
-type AuthenticatedRequest = Request & { user: AuthUser; };
+type AuthenticatedRequest = Request & { user: AuthUser };
 
 @Controller('dishes')
 @ApiTags('dishes')
 export class DishesController {
-  constructor(private readonly dishesService: DishesService) { }
+  constructor(private readonly dishesService: DishesService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get dishes with filters and pagination' })
@@ -49,9 +49,9 @@ export class DishesController {
       limit: limit ? Number(limit) : undefined,
       tags: tags
         ? tags
-          .split(',')
-          .map((tag) => tag.trim())
-          .filter(Boolean)
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter(Boolean)
         : undefined,
       mustTry: mustTry === 'true',
       vegetarianOnly: vegetarianOnly === 'true',
@@ -90,10 +90,7 @@ export class DishesController {
 
   @Get(':dishId')
   @ApiOperation({ summary: 'Get single dish by id' })
-  async findOne(
-    @Param('dishId') dishId: string,
-    @Query('lang') lang?: string,
-  ) {
+  async findOne(@Param('dishId') dishId: string, @Query('lang') lang?: string) {
     const dish = await this.dishesService.findOne(dishId, lang);
 
     if (!dish) {

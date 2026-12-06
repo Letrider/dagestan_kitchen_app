@@ -15,9 +15,7 @@
   padding-right: vw(6);
   border-radius: vw(50);
   border: vw(1) solid rgba(var(--ion-color-primary-rgb), 0.32);
-  background:
-    radial-gradient(circle at 16% 18%, rgba(var(--ion-color-primary-rgb), 0.2), transparent 56%),
-    linear-gradient(95deg, rgba(var(--ion-color-tertiary-rgb), 0.14) 0%, rgba(var(--ion-color-light-rgb), 0.97) 100%);
+  background: #fff;
   box-shadow:
     0 vh(7) vh(16) rgba(var(--ion-color-tertiary-rgb), 0.12),
     inset 0 0 0 vh(1) rgba(255, 255, 255, 0.58);
@@ -38,6 +36,7 @@
   width: vw(30);
   height: vw(30);
   flex-shrink: 0;
+  color: #767676;
 }
 
 .search-input {
@@ -53,30 +52,12 @@
   }
 }
 
-.clear-btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: vh(22);
-  height: vh(22);
-  border: vh(1) solid rgba(var(--ion-color-primary-rgb), 0.24);
-  border-radius: 50%;
-  background: rgba(var(--ion-color-primary-rgb), 0.1);
-  font-size: vh(11);
-  line-height: 1;
-  color: rgba(var(--ion-color-dark-rgb), 0.7);
-}
-
 .filter-icon {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: vw(60);
-  height: vw(60);
-  background: linear-gradient(155deg, var(--ion-color-primary) 0%, rgba(var(--ion-color-danger-rgb), 0.9) 100%);
-  border-radius: vw(100);
+  background: var(--ion-color-primary);
   border: vh(1) solid rgba(var(--ion-color-primary-rgb), 0.9);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
   box-shadow: 0 vh(5) vh(12) rgba(var(--ion-color-primary-rgb), 0.34);
 
   &:hover {
@@ -135,7 +116,11 @@
   font-size: vh(12);
   font-weight: 600;
   color: rgba(var(--ion-color-dark-rgb), 0.72);
-  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background-color 0.18s ease;
 
   &:hover {
     transform: translateY(vh(-1));
@@ -154,14 +139,17 @@
   padding: vh(8);
   background: rgba(255, 255, 255, 0.68);
   text-align: left;
-  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
 
   &::before {
-    content: "";
+    content: '';
     width: vh(3);
     height: 74%;
     border-radius: vh(99);
-    background: linear-gradient(180deg, var(--ion-color-primary) 0%, var(--ion-color-tertiary) 100%);
+    background: var(--ion-color-primary);
   }
 
   &:hover {
@@ -226,4 +214,88 @@
   border: vh(1) dashed rgba(var(--ion-color-medium-rgb), 0.35);
   border-radius: vh(12);
   background: rgba(var(--ion-color-light-rgb), 0.76);
+}
+
+.suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: vh(4);
+}
+
+.suggestion-card {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: vh(10);
+  padding: vh(7);
+  border: vh(1) solid transparent;
+  border-radius: vh(12);
+  background: transparent;
+  color: rgba(var(--ion-color-dark-rgb), 0.92);
+  text-align: left;
+  transition:
+    background-color 100ms ease-out,
+    transform 100ms ease-out;
+
+  &:active {
+    transform: scale(0.99);
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+  }
+}
+
+.suggestion-card--active {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.2);
+  background: rgba(var(--ion-color-primary-rgb), 0.07);
+}
+
+.suggestion-image {
+  width: vh(52);
+  height: vh(52);
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: vh(9);
+}
+
+.suggestion-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: vh(2);
+}
+
+.suggestion-name {
+  overflow: hidden;
+  color: rgba(var(--ion-color-dark-rgb), 0.92);
+  font-size: vh(13);
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-category {
+  overflow: hidden;
+  color: rgba(var(--ion-color-dark-rgb), 0.48);
+  font-size: vh(10);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-meta {
+  color: rgba(var(--ion-color-dark-rgb), 0.5);
+  font-size: vh(10);
+  font-weight: 600;
+}
+
+.suggestion-rating {
+  flex: 0 0 auto;
+  padding: vh(4) vh(6);
+  border-radius: vh(7);
+  background: #fff3df;
+  color: #bd761a;
+  font-size: vh(10);
+  font-weight: 750;
 }

@@ -295,7 +295,9 @@ export class MonetizationService {
     context: Pick<MonetizationPlacementContext, 'categoryTitle'>,
   ) {
     if (campaign.categories.length > 0) {
-      const normalizedCategory = normalizeComparableValue(context.categoryTitle);
+      const normalizedCategory = normalizeComparableValue(
+        context.categoryTitle,
+      );
 
       if (!normalizedCategory) {
         return false;
@@ -373,8 +375,8 @@ export class MonetizationService {
         id: matchedDbCampaign.id,
         campaignId: matchedDbCampaign.id,
         placementId: matchedDbCampaign.placementId as MonetizationPlacementId,
-        campaignType: matchedDbCampaign.campaignType as
-          MonetizationPlacementResponse['campaignType'],
+        campaignType:
+          matchedDbCampaign.campaignType as MonetizationPlacementResponse['campaignType'],
         sponsorName: matchedDbCampaign.sponsorName,
         title: applyContext(matchedDbCampaign.title, context),
         description: applyContext(matchedDbCampaign.description, context),
@@ -399,7 +401,10 @@ export class MonetizationService {
     };
   }
 
-  async listCampaigns(user: AuthUser, query: ListMonetizationCampaignsDto = {}) {
+  async listCampaigns(
+    user: AuthUser,
+    query: ListMonetizationCampaignsDto = {},
+  ) {
     await this.assertAdmin(user);
 
     return this.prisma.monetizationCampaign.findMany({

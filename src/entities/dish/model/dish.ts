@@ -1,4 +1,4 @@
-import { DishFilters as AppDishFilters, DishType } from "../../../shared/types";
+import { DishFilters as AppDishFilters, DishType } from '../../../shared/types';
 
 export type Dish = DishType;
 export type DishFilters = AppDishFilters;

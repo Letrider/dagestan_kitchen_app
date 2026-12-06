@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Кухня Дагестана',
   webDir: 'dist',
   server: {
-    androidScheme: 'https'
+    androidScheme: 'https',
   },
   plugins: {
     CapacitorHttp: {
@@ -18,8 +18,8 @@ const config: CapacitorConfig = {
       androidScaleType: 'CENTER_CROP',
       splashFullScreen: true,
       splashImmersive: true,
-    }
-  }
+    },
+  },
 };
 
 export default config;

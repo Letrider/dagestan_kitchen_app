@@ -1,40 +1,42 @@
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 type WakeLockSentinel = {
-	release: () => Promise<void>;
+  release: () => Promise<void>;
 };
 
 type WakeLockNavigator = Navigator & {
-	wakeLock?: {
-		request: (type: "screen") => Promise<WakeLockSentinel>;
-	};
+  wakeLock?: {
+    request: (type: 'screen') => Promise<WakeLockSentinel>;
+  };
 };
 
 export const useCookModeWakeLock = () => {
-	useEffect(() => {
-		let wakeLock: WakeLockSentinel | null = null;
-		let isDisposed = false;
+  useEffect(() => {
+    let wakeLock: WakeLockSentinel | null = null;
+    let isDisposed = false;
 
-		const requestWakeLock = async () => {
-			try {
-				const nextWakeLock = await (navigator as WakeLockNavigator).wakeLock?.request("screen");
+    const requestWakeLock = async () => {
+      try {
+        const nextWakeLock = await (
+          navigator as WakeLockNavigator
+        ).wakeLock?.request('screen');
 
-				if (isDisposed) {
-					await nextWakeLock?.release();
-					return;
-				}
+        if (isDisposed) {
+          await nextWakeLock?.release();
+          return;
+        }
 
-				wakeLock = nextWakeLock ?? null;
-			} catch {
-				wakeLock = null;
-			}
-		};
+        wakeLock = nextWakeLock ?? null;
+      } catch {
+        wakeLock = null;
+      }
+    };
 
-		void requestWakeLock();
+    void requestWakeLock();
 
-		return () => {
-			isDisposed = true;
-			void wakeLock?.release();
-		};
-	}, []);
+    return () => {
+      isDisposed = true;
+      void wakeLock?.release();
+    };
+  }, []);
 };

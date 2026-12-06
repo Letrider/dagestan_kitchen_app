@@ -1,8 +1,8 @@
-import { useEffect } from "react";
-import { initApp } from "../../shared/init/initApp";
+import { useEffect } from 'react';
+import { initApp } from '../../shared/init/initApp';
 
 export const useAppBootstrap = () => {
-	useEffect(() => {
-		void initApp();
-	}, []);
+  useEffect(() => {
+    void initApp();
+  }, []);
 };
