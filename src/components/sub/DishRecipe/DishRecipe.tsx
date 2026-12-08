@@ -5,7 +5,6 @@ import { AuthRequiredModal } from '../../../shared/ui/AuthRequiredModal';
 import { DishRecipeHeader } from './components/DishRecipeHeader';
 import { DishRecipeIngredientsSection } from './components/DishRecipeStepsSection';
 import { DishRecipeRatingSection } from './components/DishRecipeRatingSection';
-import { DishRecipeShoppingListSection } from './components/DishRecipeShoppingListSection';
 import { ShoppingUndoDialog } from './components/ShoppingUndoDialog';
 import s from './DishRecipe.module.scss';
 import { useDishRecipeNavigation } from './hooks/use-dish-recipe-navigation';
@@ -28,17 +27,14 @@ export const DishRecipe = ({ dish }: Props) => {
   const { servings, scaledIngredients, decreaseServings, increaseServings } =
     useDishRecipeServings(dish);
   const {
-    shoppingList,
     showRemoveLastAddedModal,
     hasAddedShoppingItems,
     shoppingButtonLabel,
     handleShoppingButtonClick,
-    toggleShoppingItem,
-    clearCheckedItems,
-    clearShoppingList,
+    hasStorageError,
+    alreadyAdded,
     closeRemoveLastAddedModal,
     removeLastAddedShoppingItems,
-    getShoppingItemAnimation,
   } = useDishRecipeShoppingList({
     dishId: dish.id,
     dishName: dish.name,
@@ -92,15 +88,8 @@ export const DishRecipe = ({ dish }: Props) => {
         hasAddedShoppingItems={hasAddedShoppingItems}
         shoppingButtonLabel={shoppingButtonLabel}
         onShoppingButtonClick={handleShoppingButtonClick}
-        sectionTransition={sectionTransition}
-      />
-
-      <DishRecipeShoppingListSection
-        shoppingList={shoppingList}
-        onClearChecked={clearCheckedItems}
-        onClearAll={clearShoppingList}
-        onToggleItem={toggleShoppingItem}
-        getShoppingItemAnimation={getShoppingItemAnimation}
+        hasStorageError={hasStorageError}
+        alreadyAdded={alreadyAdded}
         sectionTransition={sectionTransition}
       />
 

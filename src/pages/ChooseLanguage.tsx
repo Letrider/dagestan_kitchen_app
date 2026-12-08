@@ -1,5 +1,6 @@
-import { IonPage } from '@ionic/react';
+import { IonPage, useIonRouter } from '@ionic/react';
 import { useState } from 'react';
+import { APP_ROUTES } from '../shared/constants/routes';
 import { useAppNavigation } from '../shared/hooks/use-app-navigation';
 import { LogoIcon } from '../components/icons/LogoIcon/LogoIcon';
 import {
@@ -13,6 +14,7 @@ import { Languages } from '../shared/types';
 import s from './ChooseLanguage.module.scss';
 
 export const ChooseLanguage = () => {
+  const router = useIonRouter();
   const { reset } = useAppNavigation();
   const [currentLanguage, setCurrentLanguage] = useState<Languages>(
     i18n.getLanguage() as Languages,
@@ -29,7 +31,15 @@ export const ChooseLanguage = () => {
 
     try {
       await changeLanguageInStorage(currentLanguage);
-      reset('/home');
+      // Replacing with the previous route can leave Ionic's cached page visible.
+      if (
+        router.routeInfo.pushedByRoute === APP_ROUTES.home &&
+        router.canGoBack()
+      ) {
+        router.goBack();
+      } else {
+        reset(APP_ROUTES.home);
+      }
     } finally {
       setIsSaving(false);
     }

@@ -15,8 +15,8 @@ import s from './SideMenu.module.scss';
 type MenuTitleKey =
   | 'menuHome'
   | 'menuFavorites'
+  | 'menuShoppingList'
   | 'menuProfile'
-  | 'menuFilters'
   | 'menuLanguage'
   | 'menuModeration';
 
@@ -28,8 +28,8 @@ type MenuItem = {
 const baseMenuItems: MenuItem[] = [
   { path: '/home', titleKey: 'menuHome' as const },
   { path: '/favorites', titleKey: 'menuFavorites' as const },
+  { path: '/shopping-list', titleKey: 'menuShoppingList' as const },
   { path: '/profile', titleKey: 'menuProfile' as const },
-  { path: '/filters', titleKey: 'menuFilters' as const },
   { path: '/choose-language', titleKey: 'menuLanguage' as const },
 ];
 

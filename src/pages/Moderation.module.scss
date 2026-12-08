@@ -1,5 +1,7 @@
 .body {
   min-height: 100%;
+  max-width: 760px;
+  margin: 0 auto;
   padding: vh(18) vw(20) vh(32);
   display: flex;
   flex-direction: column;
@@ -76,7 +78,7 @@
   flex-direction: column;
   gap: vh(6);
 
-  span {
+  label {
     font-size: vh(12);
     font-weight: 900;
     color: rgba(0, 0, 0, 0.58);
@@ -90,7 +92,16 @@
     background: #f7f7f5;
     padding: 0 vh(12);
     font-size: vh(14);
-    outline: none;
+  }
+
+  input:focus-visible {
+    outline: vh(2) solid #d45d39;
+    outline-offset: vh(2);
+  }
+
+  small {
+    font-size: vh(11);
+    color: rgba(0, 0, 0, 0.58);
   }
 }
 
@@ -317,6 +328,7 @@
     margin: 0;
     font-size: vh(14);
     line-height: 1.55;
+    white-space: pre-line;
   }
 }
 
@@ -342,14 +354,12 @@
   gap: vh(8);
 
   li {
-    display: flex;
-    flex-direction: column;
-    gap: vh(3);
     font-size: vh(14);
     line-height: 1.45;
   }
 
   small {
+    display: block;
     font-size: vh(11);
     color: rgba(0, 0, 0, 0.54);
   }
@@ -359,6 +369,15 @@
   display: flex;
   flex-direction: column;
   gap: vh(8);
+}
+
+.historyDetails {
+  summary {
+    cursor: pointer;
+    margin-bottom: vh(8);
+    font-size: vh(13);
+    font-weight: 900;
+  }
 }
 
 .historyCard {
@@ -397,28 +416,6 @@
   display: flex;
   flex-direction: column;
   gap: vh(10);
-}
-
-.commentField {
-  display: flex;
-  flex-direction: column;
-  gap: vh(6);
-
-  span {
-    font-size: vh(12);
-    font-weight: 800;
-  }
-
-  textarea {
-    min-height: vh(100);
-    border: vh(1) solid rgba(0, 0, 0, 0.16);
-    border-radius: vh(10);
-    background: #fff;
-    padding: vh(10);
-    font-size: vh(14);
-    resize: vertical;
-    outline: none;
-  }
 }
 
 .actionRow {
@@ -482,11 +479,6 @@
   .toolbar {
     grid-template-columns: minmax(0, 1fr) vh(160);
     align-items: end;
-  }
-
-  .layout {
-    grid-template-columns: minmax(vw(240), vw(300)) minmax(0, 1fr);
-    align-items: start;
   }
 
   .actionRow {

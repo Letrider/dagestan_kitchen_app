@@ -2,7 +2,6 @@ import { IonContent, IonPage, useIonRouter } from '@ionic/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { useLocation } from 'react-router-dom';
-import { useDishRecipeShoppingList } from '../components/sub/DishRecipe/hooks/use-dish-recipe-shopping-list';
 import { useDishEngagement } from '../features/dish-engagement';
 import { CookingLiveActivity } from '../shared/native/cooking-live-activity';
 import { ReactionType } from '../shared/types';
@@ -52,15 +51,6 @@ export const CookMode = () => {
   const engagementDishIds = useMemo(() => (dish ? [dish.id] : []), [dish]);
   const { getReaction, setReaction, isAuthRequiredOpen, closeAuthRequired } =
     useDishEngagement(engagementDishIds);
-  const {
-    addIngredientsToShoppingList,
-    hasAddedShoppingItems,
-    shoppingButtonLabel,
-  } = useDishRecipeShoppingList({
-    dishId,
-    dishName: dish?.name ?? '',
-    scaledIngredients: servingsState.scaledIngredients,
-  });
   const selectedRating = dish ? getReaction(dish.id) : undefined;
 
   useCookModeWakeLock();
@@ -170,9 +160,6 @@ export const CookMode = () => {
           onResetTimer={timerState.resetTimer}
           onDecreaseServings={servingsState.decreaseServings}
           onIncreaseServings={servingsState.increaseServings}
-          shoppingButtonLabel={shoppingButtonLabel}
-          hasAddedShoppingItems={hasAddedShoppingItems}
-          onAddIngredientsToShoppingList={addIngredientsToShoppingList}
         />
         {isCompletionOpen && (
           <CookModeCompletionOverlay

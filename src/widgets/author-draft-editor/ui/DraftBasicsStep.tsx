@@ -1,4 +1,5 @@
 import { i18n } from '../../../shared/i18n/i18n';
+import { LineInputs } from '../../../shared/ui/line-inputs/LineInputs';
 import type { AuthorDraftEditorState } from '../model/use-author-draft-editor';
 import s from './AuthorDraftEditor.module.scss';
 
@@ -27,19 +28,16 @@ export const DraftBasicsStep = ({ editor }: Props) => {
         />
       </label>
 
-      <label className={s.field}>
-        <span>{i18n.authorDraftInfo}</span>
-        <textarea
-          value={form.info}
-          onChange={(event) => updateField('info', event.target.value)}
-          disabled={!canEdit}
-          rows={4}
-        />
-      </label>
+      <LineInputs
+        label={i18n.authorDraftInfo}
+        value={form.info}
+        onChange={(value) => updateField('info', value)}
+        disabled={!canEdit}
+      />
 
-      <section className={s.section}>
+      <details className={`${s.section} ${s.translations}`}>
+        <summary>{i18n.authorDraftTranslationsTitle}</summary>
         <div className={s.sectionHead}>
-          <h2>{i18n.authorDraftTranslationsTitle}</h2>
           <p>{i18n.authorDraftTranslationsSubtitle}</p>
         </div>
         <div className={s.translationGrid}>
@@ -47,7 +45,12 @@ export const DraftBasicsStep = ({ editor }: Props) => {
             const translation = form.translations[language];
 
             return (
-              <div key={language} className={s.translationCard}>
+              <div
+                key={language}
+                className={s.translationCard}
+                role="group"
+                aria-label={title}
+              >
                 <div className={s.translationTitle}>{title}</div>
                 <label className={s.field}>
                   <span>{i18n.authorDraftTranslationName}</span>
@@ -64,61 +67,40 @@ export const DraftBasicsStep = ({ editor }: Props) => {
                     placeholder={i18n.authorDraftTranslationNamePlaceholder}
                   />
                 </label>
-                <label className={s.field}>
-                  <span>{i18n.authorDraftTranslationInfo}</span>
-                  <textarea
-                    value={translation.info}
-                    onChange={(event) =>
-                      updateTranslationField(
-                        language,
-                        'info',
-                        event.target.value,
-                      )
-                    }
-                    disabled={!canEdit}
-                    rows={3}
-                    placeholder={i18n.authorDraftTranslationInfoPlaceholder}
-                  />
-                </label>
-                <label className={s.field}>
-                  <span>{i18n.authorDraftTranslationIngredients}</span>
-                  <textarea
-                    value={translation.ingredientsText}
-                    onChange={(event) =>
-                      updateTranslationField(
-                        language,
-                        'ingredientsText',
-                        event.target.value,
-                      )
-                    }
-                    disabled={!canEdit}
-                    rows={5}
-                    placeholder={
-                      i18n.authorDraftTranslationIngredientsPlaceholder
-                    }
-                  />
-                </label>
-                <label className={s.field}>
-                  <span>{i18n.authorDraftTranslationSteps}</span>
-                  <textarea
-                    value={translation.stepsText}
-                    onChange={(event) =>
-                      updateTranslationField(
-                        language,
-                        'stepsText',
-                        event.target.value,
-                      )
-                    }
-                    disabled={!canEdit}
-                    rows={5}
-                    placeholder={i18n.authorDraftTranslationStepsPlaceholder}
-                  />
-                </label>
+                <LineInputs
+                  label={i18n.authorDraftTranslationInfo}
+                  value={translation.info}
+                  onChange={(value) =>
+                    updateTranslationField(language, 'info', value)
+                  }
+                  disabled={!canEdit}
+                  placeholder={i18n.authorDraftTranslationInfoPlaceholder}
+                />
+                <LineInputs
+                  label={i18n.authorDraftTranslationIngredients}
+                  value={translation.ingredientsText}
+                  onChange={(value) =>
+                    updateTranslationField(language, 'ingredientsText', value)
+                  }
+                  disabled={!canEdit}
+                  placeholder={
+                    i18n.authorDraftTranslationIngredientsPlaceholder
+                  }
+                />
+                <LineInputs
+                  label={i18n.authorDraftTranslationSteps}
+                  value={translation.stepsText}
+                  onChange={(value) =>
+                    updateTranslationField(language, 'stepsText', value)
+                  }
+                  disabled={!canEdit}
+                  placeholder={i18n.authorDraftTranslationStepsPlaceholder}
+                />
               </div>
             );
           })}
         </div>
-      </section>
+      </details>
     </div>
   );
 };

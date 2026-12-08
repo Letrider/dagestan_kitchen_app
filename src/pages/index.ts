@@ -12,6 +12,8 @@ export * from './FilteredDishes';
 export * from './Home';
 export * from './Login';
 export * from './Moderation';
+export * from './ModerationDetail';
 export * from './Profile';
 export * from './PersonalDetails';
 export * from './Register';
+export * from './ShoppingList';

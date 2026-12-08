@@ -6,9 +6,6 @@ type CookModeIngredientsProps = {
   ingredients: string[];
   onDecreaseServings: () => void;
   onIncreaseServings: () => void;
-  shoppingButtonLabel: string;
-  hasAddedShoppingItems: boolean;
-  onAddIngredientsToShoppingList: () => void;
 };
 
 export const CookModeIngredients = ({
@@ -16,9 +13,6 @@ export const CookModeIngredients = ({
   ingredients,
   onDecreaseServings,
   onIncreaseServings,
-  shoppingButtonLabel,
-  hasAddedShoppingItems,
-  onAddIngredientsToShoppingList,
 }: CookModeIngredientsProps) => (
   <section className={s.ingredients}>
     <div className={s.ingredientsHead}>
@@ -35,14 +29,6 @@ export const CookModeIngredients = ({
         </button>
       </div>
     </div>
-    <button
-      type="button"
-      className={`${s.shoppingButton} ${hasAddedShoppingItems ? s.shoppingButtonAdded : ''}`}
-      onClick={onAddIngredientsToShoppingList}
-      disabled={hasAddedShoppingItems}
-    >
-      {shoppingButtonLabel}
-    </button>
     <ul>
       {ingredients.map((ingredient, index) => (
         <li key={`${ingredient}-${index}`}>{ingredient}</li>

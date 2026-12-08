@@ -74,6 +74,7 @@ export type RecipeModerationEvent = {
 
 export type ModerationQueueItem = AuthorDraft & {
   author: AuthorProfileSummary;
+  user?: { name: string | null };
   moderationEvents: RecipeModerationEvent[];
 };
 
@@ -313,4 +314,12 @@ export async function reviewModerationDraft(
     }),
     body: JSON.stringify(payload),
   });
+}
+
+export async function fetchModerationDraft(draftId: string) {
+  const token = getRequiredToken();
+  return requestApi<ModerationQueueItem>(
+    `/api/authors/moderation/${encodeURIComponent(draftId)}`,
+    { headers: buildAuthHeaders(token) },
+  );
 }

@@ -3,13 +3,18 @@ import { useState } from 'react';
 import { Header } from '../components/main';
 import { AppButton } from '../components/UI/AppButton';
 import { APP_ROUTES } from '../shared/constants/routes';
+import { getAuthoringErrorMessage } from '../shared/hooks/api/api-error-message';
+import { fetchAuthorProfile } from '../shared/hooks/api/authors';
 import { i18n } from '../shared/i18n/i18n';
 import { Languages } from '../shared/types';
+import { useNotifications } from '../shared/ui/notifications';
 import { useProfilePage } from './hooks/useProfilePage';
 import s from './Profile.module.scss';
 
 export const Profile = () => {
   const router = useIonRouter();
+  const { error: showError } = useNotifications();
+  const [openingAuthor, setOpeningAuthor] = useState(false);
   const {
     user,
     isGuest,
@@ -52,6 +57,22 @@ export const Profile = () => {
           : []),
       ];
 
+  const openAuthor = async () => {
+    if (openingAuthor) return;
+    setOpeningAuthor(true);
+    try {
+      const profile = await fetchAuthorProfile();
+      router.push(
+        profile ? APP_ROUTES.authorStudio : APP_ROUTES.authorRegistration,
+        'forward',
+      );
+    } catch (error) {
+      showError(getAuthoringErrorMessage(error, i18n.authorStudioLoadError));
+    } finally {
+      setOpeningAuthor(false);
+    }
+  };
+
   return (
     <IonPage data-route="/profile">
       <Header currentState="dish" title={i18n.routeUser} onExit={handleClose} />
@@ -91,6 +112,13 @@ export const Profile = () => {
             </section>
           ) : (
             <>
+              <AppButton
+                fullWidth
+                onClick={() => void openAuthor()}
+                disabled={openingAuthor}
+              >
+                {openingAuthor ? i18n.authLoading : i18n.authorStudioTitle}
+              </AppButton>
               <section className={s.section}>
                 <div className={s.sectionHead}>
                   <h2 className={s.sectionTitle}>{i18n.profilePersonal}</h2>

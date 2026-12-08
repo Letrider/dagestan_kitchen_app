@@ -109,6 +109,10 @@
   flex-direction: column;
   gap: vh(12);
 }
+.stepPanel[hidden],
+.reviewPanel[hidden] {
+  display: none;
+}
 .reviewPanel {
   padding: vh(16);
   border: vh(1) solid #e7c4b9;
@@ -144,6 +148,20 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: vh(10);
+}
+
+.translations {
+  display: block;
+
+  summary {
+    cursor: pointer;
+    font-size: vh(14);
+    font-weight: 900;
+  }
+
+  .translationGrid {
+    margin-top: vh(10);
+  }
 }
 
 .translationCard {
@@ -189,7 +207,6 @@
   }
 
   input,
-  textarea,
   select {
     width: 100%;
     border: vh(1) solid rgba(0, 0, 0, 0.16);
@@ -200,11 +217,9 @@
     line-height: 1.35;
     color: #10131a;
     outline: none;
-    resize: vertical;
   }
 
   input:disabled,
-  textarea:disabled,
   select:disabled {
     opacity: 0.72;
   }
@@ -301,8 +316,7 @@
   }
 
   input,
-  select,
-  textarea {
+  select {
     width: 100%;
     min-height: vh(42);
     border: vh(1) solid rgba(0, 0, 0, 0.16);
@@ -313,10 +327,6 @@
     color: #10131a;
     outline: none;
   }
-}
-
-.compactField textarea {
-  resize: vertical;
 }
 
 .ingredientNameField {
@@ -333,10 +343,7 @@
 
 .stepTextField {
   grid-area: text;
-
-  textarea {
-    min-height: vh(104);
-  }
+  min-width: 0;
 }
 
 .stepTimeField {

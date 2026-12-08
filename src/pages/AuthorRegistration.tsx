@@ -16,25 +16,50 @@ export const AuthorRegistration = () => {
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
   const [available, setAvailable] = useState<boolean | null>(null);
+  const [checkedName, setCheckedName] = useState('');
+  const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const value = displayName.trim();
     if (value.length < 3) {
       setAvailable(null);
+      setCheckedName('');
       return;
     }
+    let active = true;
     const timer = window.setTimeout(() => {
       void checkAuthorDisplayName(value)
-        .then((result) => setAvailable(result.available))
-        .catch(() => setAvailable(null));
+        .then((result) => {
+          if (active) {
+            setAvailable(result.available);
+            setCheckedName(value);
+            setError('');
+          }
+        })
+        .catch((cause) => {
+          if (active) {
+            setAvailable(null);
+            setCheckedName('');
+            setError(
+              getAuthoringErrorMessage(
+                cause,
+                i18n.authorRegistrationCheckError,
+              ),
+            );
+          }
+        });
     }, 350);
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [displayName]);
 
   const submit = async () => {
-    if (!available || saving) return;
+    if (!available || checkedName !== displayName.trim() || saving) return;
     setSaving(true);
+    setError('');
     try {
       await registerAuthor({
         displayName: displayName.trim(),
@@ -42,9 +67,7 @@ export const AuthorRegistration = () => {
       });
       router.push(APP_ROUTES.authorStudio, 'root', 'replace');
     } catch (cause) {
-      console.error(
-        getAuthoringErrorMessage(cause, 'Не удалось зарегистрировать автора.'),
-      );
+      setError(getAuthoringErrorMessage(cause, i18n.authorRegistrationError));
     } finally {
       setSaving(false);
     }
@@ -54,50 +77,55 @@ export const AuthorRegistration = () => {
     <IonPage data-route="/author/register">
       <Header
         currentState="dish"
-        title="Стать автором"
+        title={i18n.authorRegistrationTitle}
         onExit={() => router.push(APP_ROUTES.profile, 'back', 'replace')}
       />
       <IonContent fullscreen>
         <main className={s.body}>
           <section className={s.hero}>
             <span>✦</span>
-            <h1>Ваше имя в рецептах</h1>
-            <p>
-              Оно будет видно читателям и закрепится за вами. Изменить имя можно
-              только через поддержку.
-            </p>
+            <h1>{i18n.authorRegistrationHeading}</h1>
+            <p>{i18n.authorRegistrationHint}</p>
           </section>
           <section className={s.card}>
             <label>
-              Имя автора
+              {i18n.authorRegistrationName}
               <input
                 value={displayName}
                 maxLength={80}
                 onChange={(event) => setDisplayName(event.target.value)}
-                placeholder="Например, Амина Ахмедова"
+                placeholder={i18n.authorRegistrationNamePlaceholder}
               />
             </label>
-            {available !== null && (
+            {available !== null && checkedName === displayName.trim() && (
               <p className={available ? s.available : s.taken}>
-                {available ? '✓ Имя свободно' : 'Это имя уже занято'}
+                {available
+                  ? i18n.authorRegistrationAvailable
+                  : i18n.authorRegistrationTaken}
               </p>
             )}
             <label>
-              О себе{' '}
-              <textarea
+              {i18n.authorRegistrationBio}{' '}
+              <input
                 value={bio}
                 maxLength={500}
                 onChange={(event) => setBio(event.target.value)}
-                rows={4}
-                placeholder="Расскажите о своей кухне"
+                placeholder={i18n.authorRegistrationBioPlaceholder}
               />
             </label>
+            {error && (
+              <p className={s.taken} role="alert">
+                {error}
+              </p>
+            )}
             <AppButton
               fullWidth
               onClick={() => void submit()}
-              disabled={!available || saving}
+              disabled={
+                !available || checkedName !== displayName.trim() || saving
+              }
             >
-              {saving ? i18n.authLoading : 'Зарегистрировать автора'}
+              {saving ? i18n.authLoading : i18n.authorRegistrationSubmit}
             </AppButton>
           </section>
         </main>
