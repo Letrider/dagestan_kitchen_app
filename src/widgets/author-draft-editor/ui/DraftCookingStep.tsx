@@ -1,4 +1,5 @@
 import { i18n } from '../../../shared/i18n/i18n';
+import { LineInputs } from '../../../shared/ui/line-inputs/LineInputs';
 import { createId, onlyDigits } from '../model/draft-form';
 import type { AuthorDraftEditorState } from '../model/use-author-draft-editor';
 import s from './AuthorDraftEditor.module.scss';
@@ -29,18 +30,15 @@ export const DraftCookingStep = ({ editor }: Props) => {
           {form.steps.map((step, index) => (
             <div key={step.id} className={s.stepRow}>
               <div className={s.itemBadge}>{index + 1}</div>
-              <label className={`${s.compactField} ${s.stepTextField}`}>
-                <span>{i18n.authorDraftStepText}</span>
-                <textarea
+              <div className={s.stepTextField}>
+                <LineInputs
+                  label={i18n.authorDraftStepText}
                   value={step.text}
-                  onChange={(event) =>
-                    updateStep(step.id, { text: event.target.value })
-                  }
+                  onChange={(value) => updateStep(step.id, { text: value })}
                   disabled={!canEdit}
-                  rows={3}
                   placeholder={i18n.authorDraftStepText}
                 />
-              </label>
+              </div>
               <label className={`${s.compactField} ${s.stepTimeField}`}>
                 <span>{i18n.authorDraftStepSecondsShort}</span>
                 <input

@@ -363,3 +363,25 @@
 .orderHint {
   color: rgba(40, 40, 40, 0.68);
 }
+
+.orderPlayButton {
+  margin-top: vh(10);
+  min-height: vh(44);
+  padding: vh(8) vh(14);
+  border: vh(1) solid #000;
+  border-radius: vh(8);
+  background: #ff734a;
+  color: #fff;
+  font-size: vh(13);
+  font-weight: 700;
+  touch-action: manipulation;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: vh(3) solid #ff734a;
+    outline-offset: vh(2);
+  }
+}

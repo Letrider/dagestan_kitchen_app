@@ -1,0 +1,57 @@
+.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: vh(6);
+
+  legend {
+    padding: 0 0 vh(6);
+    font-size: vh(12);
+    font-weight: 800;
+    color: rgba(0, 0, 0, 0.72);
+  }
+}
+
+.row {
+  display: flex;
+  gap: vh(6);
+
+  input {
+    min-width: 0;
+    width: 100%;
+    min-height: vh(42);
+    border: vh(1) solid rgba(0, 0, 0, 0.16);
+    border-radius: vh(12);
+    background: #fff;
+    padding: vh(10);
+    font-size: vh(14);
+    color: #10131a;
+  }
+}
+
+.add,
+.remove {
+  min-height: vh(38);
+  padding: 0 vh(10);
+  border: vh(1) solid rgba(255, 115, 74, 0.35);
+  border-radius: vh(10);
+  background: #fff8f5;
+  color: #8b3f2d;
+  font-size: vh(12);
+  font-weight: 800;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.remove {
+  flex-shrink: 0;
+}
+
+.field :disabled {
+  opacity: 0.55;
+}

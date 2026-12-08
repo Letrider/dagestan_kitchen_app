@@ -1,0 +1,254 @@
+.body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  padding: vh(20) vw(20) vh(32);
+  display: flex;
+  flex-direction: column;
+  gap: vh(16);
+  background: linear-gradient(180deg, #fff 0%, #f8faff 100%);
+  color: #282828;
+
+  & > :not(.decoration):not(ion-alert) {
+    position: relative;
+    z-index: 1;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: vh(10) vh(14);
+    border: 1px solid #282828;
+    border-radius: vh(10);
+    background: linear-gradient(180deg, #fff 0%, #f3f5ff 100%);
+    color: #282828;
+    font-size: max(14px, vh(14));
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    ion-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: #ff734a;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  .decoration {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: #a4a9cc;
+    opacity: 0.13;
+
+    ion-icon {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+
+      &:nth-child(1) {
+        bottom: 8%;
+        left: 8%;
+        transform: rotate(-18deg);
+      }
+
+      &:nth-child(2) {
+        bottom: 19%;
+        right: 12%;
+        transform: rotate(20deg);
+      }
+
+      &:nth-child(3) {
+        bottom: 4%;
+        right: 10%;
+        transform: rotate(-15deg);
+      }
+    }
+  }
+
+  input:not([type='checkbox']) {
+    min-width: 0;
+    min-height: 48px;
+    padding: vh(10) vh(12);
+    border: 1px solid rgba(0, 0, 0, 0.28);
+    border-radius: vh(10);
+    background: #fff;
+    color: #282828;
+    font-size: max(16px, vh(16));
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #ff734a;
+    outline-offset: 2px;
+  }
+}
+
+.heading {
+  h1 {
+    margin: 0;
+    font-size: max(24px, vh(24));
+    font-weight: 800;
+  }
+
+  p {
+    margin: vh(6) 0 0;
+    font-size: max(14px, vh(14));
+    line-height: 1.5;
+    color: rgba(40, 40, 40, 0.7);
+  }
+}
+
+.addForm,
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: vh(10);
+
+  label {
+    font-size: max(14px, vh(14));
+    font-weight: 700;
+  }
+}
+
+.addForm {
+  padding: vh(16);
+  border: 1px solid #282828;
+  border-radius: vh(20);
+  background: linear-gradient(94deg, #f5f6ff 0%, #ebeeff 100%);
+  box-shadow: vw(4) vw(4) 0 rgba(0, 0, 0, 0.2);
+}
+
+.inputRow {
+  display: flex;
+  gap: vh(8);
+
+  input {
+    flex: 1;
+  }
+
+  button {
+    background: #ff734a;
+    color: #fff;
+
+    ion-icon {
+      color: #fff;
+    }
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: vh(10);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  padding: vh(14);
+  border: 1px solid rgba(40, 40, 40, 0.35);
+  border-radius: vh(16);
+  background: #fff;
+  box-shadow: 0 vh(3) 0 rgba(0, 0, 0, 0.07);
+}
+
+.itemLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: vh(12);
+  font-size: max(16px, vh(17));
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  input {
+    width: 22px;
+    height: 22px;
+    margin: 1px 0 0;
+    flex-shrink: 0;
+    accent-color: #ff734a;
+  }
+}
+
+.checked span {
+  color: rgba(40, 40, 40, 0.55);
+  text-decoration: line-through;
+}
+
+.itemActions,
+.bulkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vh(8);
+}
+
+.itemActions {
+  margin-top: vh(12);
+}
+
+.bulkActions button {
+  flex: 1 1 130px;
+}
+
+.empty,
+.error {
+  margin: 0;
+  padding: vh(20) vh(16);
+  border-radius: vh(16);
+  font-size: max(14px, vh(14));
+  line-height: 1.5;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: vh(10);
+  border: 1px dashed rgba(40, 40, 40, 0.35);
+  background: #fff;
+  color: rgba(40, 40, 40, 0.7);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff0e9;
+  color: #b44221;
+
+  ion-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.error {
+  color: #9c2015;
+  background: #fff0ed;
+}
+
+@media (max-width: 320px) {
+  .inputRow {
+    flex-direction: column;
+  }
+}

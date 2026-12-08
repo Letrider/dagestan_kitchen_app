@@ -16,9 +16,11 @@ import {
   FilteredDishes,
   Login,
   Moderation,
+  ModerationDetail,
   Profile,
   PersonalDetails,
   Register,
+  ShoppingList,
 } from '../../pages';
 import { DishListPage } from '../../pages/dish-list';
 import { HomePage } from '../../pages/home/HomePage';
@@ -154,9 +156,15 @@ const AppRouter = () => {
         />
         <Route exact path="/author" render={() => <AuthorStudio />} />
         <Route exact path="/moderation" render={() => <Moderation />} />
+        <Route
+          exact
+          path="/moderation/:draftId"
+          render={() => <ModerationDetail />}
+        />
         <Route exact path="/login" render={() => <Login />} />
         <Route exact path="/register" render={() => <Register />} />
         <Route exact path="/favorites" render={() => <Favorites />} />
+        <Route exact path="/shopping-list" render={() => <ShoppingList />} />
         <Route exact path="/filters" render={() => <Filter />} />
         <Route exact path="/">
           <InitialRoute />

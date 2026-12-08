@@ -1,6 +1,7 @@
 import { IonContent, IonPage } from '@ionic/react';
 import { Header } from '../components/main';
 import { i18n } from '../shared/i18n/i18n';
+import { getAuthorStudioStatusLabel } from './hooks/useAuthorStudioPage';
 import {
   DraftBasicsStep,
   DraftCookingStep,
@@ -44,7 +45,7 @@ export const AuthorDraftEditor = () => {
           <section className={s.hero}>
             <h1>{form.name || i18n.authorDraftEditorTitle}</h1>
             <p>{i18n.authorDraftEditorSubtitle}</p>
-            {draft?.status && <b>{draft.status}</b>}
+            {draft?.status && <b>{getAuthorStudioStatusLabel(draft.status)}</b>}
           </section>
 
           {isLoading ? (
@@ -61,7 +62,10 @@ export const AuthorDraftEditor = () => {
                   <span>{draft.moderatorComment}</span>
                 </div>
               )}
-              <nav className={s.stepper} aria-label="Шаги редактора">
+              <nav
+                className={s.stepper}
+                aria-label={i18n.authorDraftEditorStepsLabel}
+              >
                 {editorSteps.map((label, index) => (
                   <button
                     key={label}
@@ -73,6 +77,7 @@ export const AuthorDraftEditor = () => {
                           ? s.stepperDone
                           : s.stepperItem
                     }
+                    aria-current={index === editorStep ? 'step' : undefined}
                     onClick={() => setEditorStep(index)}
                   >
                     <span>{index + 1}</span>
@@ -90,12 +95,26 @@ export const AuthorDraftEditor = () => {
               <DraftPhotoStep editor={editor} />
 
               <div hidden={editorStep !== 4} className={s.reviewPanel}>
-                <strong>Проверьте рецепт перед отправкой</strong>
-                <span>Название: {form.name || 'не указано'}</span>
+                <strong>{i18n.authorDraftReviewTitle}</strong>
                 <span>
-                  Ингредиентов:{' '}
-                  {form.ingredients.filter((item) => item.name.trim()).length} ·
-                  шагов: {form.steps.filter((item) => item.text.trim()).length}
+                  {i18n.authorDraftReviewName}:{' '}
+                  {form.name || i18n.authorDraftReviewNotSet}
+                </span>
+                <span>
+                  {i18n.authorDraftReviewCounts
+                    .replace(
+                      '{ingredients}',
+                      String(
+                        form.ingredients.filter((item) => item.name.trim())
+                          .length,
+                      ),
+                    )
+                    .replace(
+                      '{steps}',
+                      String(
+                        form.steps.filter((item) => item.text.trim()).length,
+                      ),
+                    )}
                 </span>
               </div>
 
@@ -109,7 +128,7 @@ export const AuthorDraftEditor = () => {
                       : setEditorStep((current) => current - 1)
                   }
                 >
-                  {editorStep === 0 ? i18n.cookModePrevious : 'Назад'}
+                  {i18n.authorDraftBack}
                 </button>
                 <button
                   type="button"
@@ -133,7 +152,7 @@ export const AuthorDraftEditor = () => {
                     ? isSubmitting
                       ? i18n.profileSaving
                       : i18n.authorDraftSubmit
-                    : 'Далее'}
+                    : i18n.authorDraftNext}
                 </button>
               </div>
             </form>
@@ -150,11 +169,7 @@ export const AuthorDraftEditor = () => {
             }
           }}
         >
-          <div
-            className={s.confirmCard}
-            role="dialog"
-            aria-modal="true"
-          >
+          <div className={s.confirmCard} role="dialog" aria-modal="true">
             <h2>{i18n.authorDraftDeleteStepTitle}</h2>
             <p>{i18n.authorDraftDeleteStepText}</p>
             <div className={s.confirmActions}>

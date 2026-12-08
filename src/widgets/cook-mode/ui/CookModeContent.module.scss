@@ -175,8 +175,7 @@
 
 .timerActions button,
 .navigation button,
-.servingsControls button,
-.shoppingButton {
+.servingsControls button {
   border: vh(1) solid #000;
   border-radius: vh(8);
   background: #ff734a;
@@ -211,15 +210,6 @@
     font-size: vh(14);
     line-height: 1.42;
   }
-}
-
-.shoppingButton {
-  width: 100%;
-  margin-top: vh(12);
-}
-
-.shoppingButtonAdded {
-  background: #282828;
 }
 
 .ingredientsHead {

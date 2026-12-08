@@ -1,18 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useShoppingList } from '../../../../shared/hooks/use-shopping-list';
 import { i18n } from '../../../../shared/i18n/i18n';
 import { ShoppingListItem } from '../../../../shared/types';
-import { SHOPPING_LIST_KEY } from '../../../../shared/constants/storage-keys';
-
-type ShoppingItemAnimation = {
-  initial: { opacity: number; y: number; scale?: number };
-  animate: {
-    opacity: number;
-    y: number;
-    scale?: number | number[];
-    backgroundColor?: string[];
-  };
-  transition: { duration: number; times?: number[] };
-};
 
 type UseDishRecipeShoppingListParams = {
   dishId: string;
@@ -25,190 +14,73 @@ export const useDishRecipeShoppingList = ({
   dishName,
   scaledIngredients,
 }: UseDishRecipeShoppingListParams) => {
-  const [shoppingList, setShoppingList] = useState<ShoppingListItem[]>([]);
-  const [recentlyAddedShoppingIds, setRecentlyAddedShoppingIds] = useState<
-    string[]
-  >([]);
-  const [lastAddedShoppingIds, setLastAddedShoppingIds] = useState<string[]>(
-    [],
-  );
+  const { items, updateItems, hasStorageError } = useShoppingList();
+  const [lastAddedIds, setLastAddedIds] = useState<string[]>([]);
   const [showRemoveLastAddedModal, setShowRemoveLastAddedModal] =
     useState(false);
+  const [alreadyAdded, setAlreadyAdded] = useState(false);
 
   useEffect(() => {
-    const raw = localStorage.getItem(SHOPPING_LIST_KEY);
-
-    if (!raw) {
-      return;
-    }
-
-    try {
-      const parsed = JSON.parse(raw) as ShoppingListItem[];
-      setShoppingList(parsed);
-    } catch {
-      setShoppingList([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(SHOPPING_LIST_KEY, JSON.stringify(shoppingList));
-  }, [shoppingList]);
-
-  useEffect(() => {
-    if (!recentlyAddedShoppingIds.length) {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setRecentlyAddedShoppingIds([]);
-    }, 1600);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [recentlyAddedShoppingIds]);
-
-  useEffect(() => {
-    if (!lastAddedShoppingIds.length) {
-      if (showRemoveLastAddedModal) {
-        setShowRemoveLastAddedModal(false);
-      }
-      return;
-    }
-
-    const availableIds = new Set(shoppingList.map((item) => item.id));
-    const nextLastAddedIds = lastAddedShoppingIds.filter((id) =>
-      availableIds.has(id),
-    );
-
-    if (nextLastAddedIds.length !== lastAddedShoppingIds.length) {
-      setLastAddedShoppingIds(nextLastAddedIds);
-    }
-  }, [lastAddedShoppingIds, shoppingList, showRemoveLastAddedModal]);
+    const availableIds = new Set(items.map((item) => item.id));
+    setLastAddedIds((previous) => {
+      const remaining = previous.filter((id) => availableIds.has(id));
+      return remaining.length === previous.length ? previous : remaining;
+    });
+  }, [items]);
 
   const addIngredientsToShoppingList = () => {
-    const listPrefix = `${dishName} — `;
-    const existing = new Set(shoppingList.map((item) => item.text));
     const newItems: ShoppingListItem[] = [];
-
-    scaledIngredients.forEach((ingredient, index) => {
-      const text = `${listPrefix}${ingredient}`;
-
-      if (existing.has(text)) {
-        return;
-      }
-
-      newItems.push({
-        id: `${dishId}-${Date.now()}-${index}`,
-        text,
-        checked: false,
+    const saved = updateItems((current) => {
+      const existing = new Set(current.map((item) => item.text));
+      scaledIngredients.forEach((ingredient, index) => {
+        const text = `${dishName} — ${ingredient}`;
+        if (existing.has(text)) return;
+        existing.add(text);
+        newItems.push({
+          id: `${dishId}-${Date.now()}-${index}`,
+          text,
+          checked: false,
+        });
       });
+      return [...current, ...newItems];
     });
 
-    if (!newItems.length) {
-      return;
+    if (saved) {
+      setLastAddedIds(newItems.map((item) => item.id));
+      setAlreadyAdded(newItems.length === 0);
     }
-
-    const newItemIds = newItems.map((item) => item.id);
-    setRecentlyAddedShoppingIds(newItemIds);
-    setLastAddedShoppingIds(newItemIds);
-    setShoppingList((prev) => [...prev, ...newItems]);
   };
 
   const handleShoppingButtonClick = () => {
-    if (lastAddedShoppingIds.length) {
+    if (lastAddedIds.length) {
       setShowRemoveLastAddedModal(true);
-      return;
+    } else {
+      addIngredientsToShoppingList();
     }
-
-    addIngredientsToShoppingList();
-  };
-
-  const toggleShoppingItem = (id: string) => {
-    setShoppingList((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              checked: !item.checked,
-            }
-          : item,
-      ),
-    );
-  };
-
-  const clearCheckedItems = () => {
-    setShoppingList((prev) => prev.filter((item) => !item.checked));
-  };
-
-  const clearShoppingList = () => {
-    setShoppingList([]);
-    setRecentlyAddedShoppingIds([]);
-    setLastAddedShoppingIds([]);
-    setShowRemoveLastAddedModal(false);
-  };
-
-  const closeRemoveLastAddedModal = () => {
-    setShowRemoveLastAddedModal(false);
   };
 
   const removeLastAddedShoppingItems = () => {
-    if (!lastAddedShoppingIds.length) {
+    const removableIds = new Set(lastAddedIds);
+    if (
+      updateItems((current) =>
+        current.filter((item) => !removableIds.has(item.id)),
+      )
+    ) {
+      setLastAddedIds([]);
       setShowRemoveLastAddedModal(false);
-      return;
     }
-
-    const removableIds = new Set(lastAddedShoppingIds);
-    setShoppingList((prev) =>
-      prev.filter((item) => !removableIds.has(item.id)),
-    );
-    setRecentlyAddedShoppingIds([]);
-    setLastAddedShoppingIds([]);
-    setShowRemoveLastAddedModal(false);
-  };
-
-  const getShoppingItemAnimation = (itemId: string): ShoppingItemAnimation => {
-    if (recentlyAddedShoppingIds.includes(itemId)) {
-      return {
-        initial: { opacity: 0, y: 16, scale: 0.94 },
-        animate: {
-          opacity: 1,
-          y: 0,
-          scale: [0.94, 1.03, 1],
-          backgroundColor: [
-            'rgba(255, 255, 255, 0.75)',
-            'rgba(255, 115, 74, 0.22)',
-            'rgba(255, 255, 255, 0.75)',
-          ],
-        },
-        transition: {
-          duration: 0.62,
-          times: [0, 0.45, 1],
-        },
-      };
-    }
-
-    return {
-      initial: { opacity: 0, y: 6 },
-      animate: { opacity: 1, y: 0 },
-      transition: { duration: 0.2 },
-    };
   };
 
   return {
-    shoppingList,
     showRemoveLastAddedModal,
-    hasAddedShoppingItems: lastAddedShoppingIds.length > 0,
-    shoppingButtonLabel: lastAddedShoppingIds.length
+    hasAddedShoppingItems: lastAddedIds.length > 0,
+    shoppingButtonLabel: lastAddedIds.length
       ? i18n.addedToShoppingList
       : i18n.addToShoppingList,
-    addIngredientsToShoppingList,
+    hasStorageError,
+    alreadyAdded,
     handleShoppingButtonClick,
-    toggleShoppingItem,
-    clearCheckedItems,
-    clearShoppingList,
-    closeRemoveLastAddedModal,
+    closeRemoveLastAddedModal: () => setShowRemoveLastAddedModal(false),
     removeLastAddedShoppingItems,
-    getShoppingItemAnimation,
   };
 };

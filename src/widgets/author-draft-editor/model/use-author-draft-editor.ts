@@ -47,7 +47,13 @@ export const useAuthorDraftEditor = () => {
   const [error, setError] = useState('');
   const [stepToDeleteId, setStepToDeleteId] = useState<string | null>(null);
   const [editorStep, setEditorStep] = useState(0);
-  const editorSteps = ['Основа', 'Детали', 'Приготовление', 'Фото', 'Проверка'];
+  const editorSteps = [
+    i18n.authorDraftStepBasics,
+    i18n.authorDraftStepDetails,
+    i18n.authorDraftStepCooking,
+    i18n.authorDraftStepPhoto,
+    i18n.authorDraftStepReview,
+  ];
   const sizeOptions: Array<{ value: RecipeSize; label: string }> = useMemo(
     () => [
       { value: 'small', label: i18n.authorDraftSizeSmall },
